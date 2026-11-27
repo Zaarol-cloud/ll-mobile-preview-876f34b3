@@ -3,8 +3,14 @@ import {createReadonlyInstanceView} from './personal-chest-instance-view.mjs';
 const c=p.helpers;
 function options(value,allowed){if(!value||![Object.prototype,null].includes(Object.getPrototypeOf(value)))c.fail('INVALID_OPTIONS');const out={};for(const k of Reflect.ownKeys(value)){const d=Object.getOwnPropertyDescriptor(value,k);if(typeof k!=='string'||!allowed.includes(k)||!d.enumerable||!Object.hasOwn(d,'value'))c.fail('INVALID_OPTIONS');out[k]=d.value;}return out;}
 export function createChestAttemptAdapter(value={}){
- const config=options(value,['uid','databaseName','indexedDB','subtle']),owner=c.uid(config.uid),databaseName=config.databaseName,idb=config.indexedDB??globalThis.indexedDB,subtle=config.subtle??globalThis.crypto?.subtle;
+ const config=options(value,['uid','databaseName','indexedDB','subtle','now']),owner=c.uid(config.uid),databaseName=config.databaseName,idb=config.indexedDB??globalThis.indexedDB,subtle=config.subtle??globalThis.crypto?.subtle;
  if(typeof databaseName!=='string'||!/^lockloot-d203c2-[A-Za-z0-9_-]{1,100}$/.test(databaseName)||!idb?.open||typeof idb.databases!=='function')c.fail('ISOLATED_EXISTING_DATABASE_REQUIRED');
+ // Adapter-local metadata shares the debit transaction; wallet/receipt schemas stay intact.
+ const now=config.now??Date.now;if(typeof now!=='function')c.fail('INVALID_CLOCK');
+ const controlKey=c.canonical({uid:owner,kind:'ATTEMPT_CONTROL',id:'current'});
+ function clock(){const t=now();if(!Number.isSafeInteger(t)||t<0)c.fail('INVALID_CLOCK');return t;}
+ function controlRow(row){if(row===undefined)return null;const r=c.exact(row,['key','attemptControlVersion','uid','bookedAt','requestId']);if(r.key!==controlKey||r.attemptControlVersion!==1||r.uid!==owner||!Number.isSafeInteger(r.bookedAt)||r.bookedAt<0||typeof r.requestId!=='string'||!r.requestId)c.fail('INVALID_ATTEMPT_CONTROL');return r;}
+ function checkCooldown(row){if(row&&clock()-row.bookedAt<5000)throw Object.assign(Error('ATTEMPT_COOLDOWN'),{code:'ATTEMPT_COOLDOWN',retryAt:row.bookedAt+5000});}
  const view=createReadonlyInstanceView({uid:owner,databaseName,indexedDB:idb,subtle});let opened,closed=false,generation=0;
  const controls=new Set(),metrics={readRequests:0,writeRequests:0,completedReadTransactions:0,committedAttempts:0,verifiedReplays:0,abortedTransactions:0,metadataTransactions:0,maxReads:0,maxWrites:0,phases:[]};
  const ref=(kind,id='current')=>p.ref({uid:owner,kind,id});
@@ -20,20 +26,24 @@ export function createChestAttemptAdapter(value={}){
     tx.onabort=()=>{finished=true;cleanup();metrics.abortedTransactions++;mark('ABORTED');reject(failure||tx.error||Error('TRANSACTION_ABORTED'));};
     tx.oncomplete=()=>{finished=true;cleanup();if(!prepared)metrics.completedReadTransactions++;else if(readOnly)metrics.verifiedReplays++;else metrics.committedAttempts++;mark('COMPLETE');try{op.check();resolve(c.freeze(result));}catch(e){reject(e);}};
     op.control.signal.addEventListener('abort',onAbort,{once:true});op.check();
-    function get(reference,done){if(++reads>8)c.fail('READ_LIMIT');metrics.readRequests++;const key=p.key(reference),q=store.get(key);q.onsuccess=()=>{if(failure||finished)return;try{op.check();let document=null;if(q.result!==undefined){const row=c.exact(q.result,['key','document']);if(row.key!==key)c.fail('STORED_KEY_MISMATCH');document=p.document(row.document,reference);}observed.push({ref:reference,document});done(document);}catch(e){abort(e);}};}
+    function get(reference,done){if(++reads>9)c.fail('READ_LIMIT');metrics.readRequests++;const key=p.key(reference),q=store.get(key);q.onsuccess=()=>{if(failure||finished)return;try{op.check();let document=null;if(q.result!==undefined){const row=c.exact(q.result,['key','document']);if(row.key!==key)c.fail('STORED_KEY_MISMATCH');document=p.document(row.document,reference);}observed.push({ref:reference,document});done(document);}catch(e){abort(e);}};}
+    const controlRequest=store.get(controlKey);reads++;metrics.readRequests++;
+    controlRequest.onsuccess=()=>{if(failure||finished)return;try{op.check();const control=controlRow(controlRequest.result);
     if(prepared){let remaining=prepared.witnesses.length;for(const witness of prepared.witnesses)get(witness.ref,document=>{if(c.canonical(document)!==c.canonical(witness.document))c.fail('READSET_CHANGED');if(--remaining)return;op.check();const plan=prepared.plan;
       if(plan.writes.length&&observed.length!==(plan.writes.length===6?8:6))c.fail('INCOMPLETE_ATTEMPT_READSET');
       if(plan.writes.length&&!['ACTION,PLAYER','ACTION,ARCHIVE,CHEST,HEAD,PLAYER,REQUEST'].includes(plan.writes.map(d=>d.kind).sort().join(',')))c.fail('INVALID_ATTEMPT_WRITES');
+      if(plan.writes.length){checkCooldown(control);const bookedAt=clock();store.put({key:controlKey,attemptControlVersion:1,uid:owner,bookedAt,requestId:request.requestId});writes++;metrics.writeRequests++;}
       for(const document of plan.writes){op.check();const reference=ref(document.kind,document.id),key=p.key(reference),prior=observed.find(x=>p.key(x.ref)===key);if(!prior)c.fail('WRITE_WITHOUT_READ');p.document(document,reference);if(['ACTION','ARCHIVE','REQUEST'].includes(document.kind)?prior.document!==null||document.revision!==1:!prior.document||document.revision!==prior.document.revision+1)c.fail('INVALID_WRITE_REVISION');if(['ACTION','ARCHIVE','REQUEST'].includes(document.kind))store.add({key,document});else store.put({key,document});writes++;metrics.writeRequests++;}
       result={commitReceiptVersion:1,status:'COMMITTED',uid:owner,requestId:request.requestId,actionDigest:c.digest(plan.action),writeCount:plan.writes.length};
      });return;}
-    const finish=()=>{if(p.successAction(docs.action)||!docs.action&&docs.chest&&request.enteredCode===docs.chest.data.record.material.solutionCode){get(ref('ARCHIVE',request.chestId),archive=>{docs.archive=archive;get(ref('REQUEST',request.requestId),end=>{docs.end=end;result={docs,witnesses:observed};});});}else result={docs,witnesses:observed};};
+    const finish=()=>{if(p.successAction(docs.action)||!docs.action&&docs.chest&&request.enteredCode===docs.chest.data.record.material.solutionCode){get(ref('ARCHIVE',request.chestId),archive=>{docs.archive=archive;get(ref('REQUEST',request.requestId),end=>{docs.end=end;result={docs,witnesses:observed,control};});});}else result={docs,witnesses:observed,control};};
     get(ref('ACTION',request.requestId),action=>{docs.action=action;get(ref('HEAD'),head=>{docs.head=head;get(ref('PLAYER'),player=>{docs.player=player;get(ref('LOCAL_IDENTITY'),identity=>{docs.identity=identity;if(!head?.data.activeChestId){finish();return;}get(ref('CHEST',head.data.activeChestId),chest=>{if(!chest)c.fail('MISSING_ACTIVE_CHEST');docs.chest=chest;get(ref('REQUEST',chest.data.start.requestId),start=>{docs.start=start;finish();});});});});});});
+    }catch(e){abort(e);}};
    }catch(e){if(tx&&!finished)abort(e);else{cleanup();reject(e);}}
   });
  }
  const acknowledge=(receipt,request,plan)=>{const r=c.exact(receipt,['commitReceiptVersion','status','uid','requestId','actionDigest','writeCount']);if(r.commitReceiptVersion!==1||r.status!=='COMMITTED'||r.uid!==owner||r.requestId!==request.requestId||r.actionDigest!==c.digest(plan.action)||r.writeCount!==plan.writes.length)c.fail('ATTEMPT_COMMIT_RECEIPT_MISMATCH');};
- async function attempt(value,opts={}){const request=p.requireChestAttemptRequest(value),op=begin(opts);try{op.check();const db=await open();op.check();let frame=await phase(db,request,op),plan=await p.prepareAttempt(owner,request,frame.docs,{subtle,signal:op.control.signal,isCurrent:op.valid});op.check();let receipt;
+ async function attempt(value,opts={}){const request=p.requireChestAttemptRequest(value),op=begin(opts);try{op.check();const db=await open();op.check();let frame=await phase(db,request,op);if(!frame.docs.action)checkCooldown(frame.control);let plan=await p.prepareAttempt(owner,request,frame.docs,{subtle,signal:op.control.signal,isCurrent:op.valid});op.check();let receipt;
    try{receipt=await phase(db,request,op,{witnesses:frame.witnesses,plan});}catch(error){if(error.code!=='READSET_CHANGED')throw error;op.check();frame=await phase(db,request,op);op.check();if(!frame.docs.action)throw error;plan=await p.prepareAttempt(owner,request,frame.docs,{subtle,signal:op.control.signal,isCurrent:op.valid});if(plan.writes.length)c.fail('INVALID_REPLAY_RECOVERY');receipt=await phase(db,request,op,{witnesses:frame.witnesses,plan});}
    op.check();acknowledge(receipt,request,plan);const currentSnapshot=await view.snapshot({signal:op.control.signal,isCurrent:op.valid});op.check();return c.freeze({attemptResultVersion:1,committed:true,replayed:plan.replayed,receipt:plan.receipt,currentSnapshot});
   }finally{op.done();}}

@@ -63,7 +63,30 @@ gdjs.ShopSzeneCode.GDResourceHudLockpicksTextObjects1= [];
 gdjs.ShopSzeneCode.GDResourceHudLockpicksTextObjects2= [];
 
 
-gdjs.ShopSzeneCode.userFunc0xfa4f68 = function GDJSInlineCode(runtimeScene) {
+gdjs.ShopSzeneCode.userFunc0xa69240 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// Keep the existing 720x1280 shop complete on tall phones; restore all shared state on leave.
+const shopFitGame=runtimeScene.getGame();
+if(!runtimeScene.__lockLootShopFit){
+  const canvas=shopFitGame.getRenderer().getCanvas();
+  const remember=(element,keys)=>Object.fromEntries(keys.map(key=>[key,{value:element.style.getPropertyValue(key),priority:element.style.getPropertyPriority(key)}]));
+  const restore=(element,saved)=>{for(const [key,value] of Object.entries(saved)){if(value.value)element.style.setProperty(key,value.value,value.priority);else element.style.removeProperty(key);}};
+  const state={scene:runtimeScene,canvas,resolution:{width:shopFitGame.getGameResolutionWidth(),height:shopFitGame.getGameResolutionHeight(),adapt:shopFitGame.getAdaptGameResolutionAtRuntime()},canvasStyle:remember(canvas,['width','height','left','top','position']),htmlStyle:remember(document.documentElement,['background','background-color']),bodyStyle:remember(document.body,['background','background-color'])};
+  state.restore=()=>{restore(canvas,state.canvasStyle);restore(document.documentElement,state.htmlStyle);restore(document.body,state.bodyStyle);shopFitGame.setGameResolutionSize(state.resolution.width,state.resolution.height);shopFitGame.setAdaptGameResolutionAtRuntime(state.resolution.adapt);};
+  runtimeScene.__lockLootShopFit=state;shopFitGame.__lockLootShopFit=state;
+  if(!shopFitGame.__lockLootShopFitCleanup){
+    gdjs.registerRuntimeSceneUnloadingCallback(scene=>{const active=shopFitGame.__lockLootShopFit;if(active?.scene===scene){active.restore();delete scene.__lockLootShopFit;shopFitGame.__lockLootShopFit=null;}});
+    shopFitGame.__lockLootShopFitCleanup=true;
+  }
+}
+shopFitGame.setAdaptGameResolutionAtRuntime(false);
+if(shopFitGame.getGameResolutionWidth()!==720||shopFitGame.getGameResolutionHeight()!==1280)shopFitGame.setGameResolutionSize(720,1280);
+const shopFitScale=Math.min(window.innerWidth/720,window.innerHeight/1280),shopFitWidth=Math.max(1,Math.floor(720*shopFitScale)),shopFitHeight=Math.max(1,Math.floor(1280*shopFitScale));
+const shopFitStyle={position:'fixed',left:Math.floor((window.innerWidth-shopFitWidth)/2)+'px',top:Math.floor((window.innerHeight-shopFitHeight)/2)+'px',width:shopFitWidth+'px',height:shopFitHeight+'px'};
+for(const [key,value] of Object.entries(shopFitStyle))runtimeScene.__lockLootShopFit.canvas.style.setProperty(key,value,'important');
+for(const element of [document.documentElement,document.body]){element.style.setProperty('background','#170d06','important');element.style.setProperty('background-color','#170d06','important');}
+};
+gdjs.ShopSzeneCode.userFunc0x1098110 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-051/L&L-059: Zentrale, fail-closed Backendumgebung und letzte Lösung.
 const backendGame = runtimeScene.getGame();
@@ -459,7 +482,7 @@ for (const badge of runtimeScene.getObjects("StagingBadge")) {
 }
 // Unmarked environments retain their existing independent runtime.
 };
-gdjs.ShopSzeneCode.userFunc0xa512e8 = function GDJSInlineCode(runtimeScene) {
+gdjs.ShopSzeneCode.userFunc0xfe5938 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Eine zentrale, lokale und szenenübergreifende Musiksteuerung für alle aktiven Spielerszenen.
 const musicGame = runtimeScene.getGame();
@@ -686,7 +709,7 @@ if (!musicGame[musicControllerKey]) {
 }
 musicGame[musicControllerKey].updateForScene(runtimeScene);
 };
-gdjs.ShopSzeneCode.userFunc0xa6e208 = function GDJSInlineCode(runtimeScene) {
+gdjs.ShopSzeneCode.userFunc0xf99fa8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Zentrales lokales Lokalisierungssystem; keine Cloud- oder Firebase-Abhängigkeit.
 const localizationGame = runtimeScene.getGame();
@@ -729,7 +752,7 @@ gdjs.ShopSzeneCode.mapOfGDgdjs_9546ShopSzeneCode_9546GDShopTabCookiesObjects1Obj
 gdjs.ShopSzeneCode.mapOfGDgdjs_9546ShopSzeneCode_9546GDShopTabLockpicksObjects1Objects = Hashtable.newFrom({"ShopTabLockpicks": gdjs.ShopSzeneCode.GDShopTabLockpicksObjects1});
 gdjs.ShopSzeneCode.mapOfGDgdjs_9546ShopSzeneCode_9546GDShopCardFrameObjects1Objects = Hashtable.newFrom({"ShopCardFrame": gdjs.ShopSzeneCode.GDShopCardFrameObjects1});
 gdjs.ShopSzeneCode.mapOfGDgdjs_9546ShopSzeneCode_9546GDShopPremiumPanelObjects1Objects = Hashtable.newFrom({"ShopPremiumPanel": gdjs.ShopSzeneCode.GDShopPremiumPanelObjects1});
-gdjs.ShopSzeneCode.userFunc0xfdf568 = function GDJSInlineCode(runtimeScene) {
+gdjs.ShopSzeneCode.userFunc0xfd4820 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-044: Zentralen Shopkatalog laden, Wallet anzeigen und Käufe sicher deaktiviert lassen.
 const shopVariables = runtimeScene.getVariables();
@@ -898,7 +921,7 @@ if (shopState && shopAction) {
 };
 gdjs.ShopSzeneCode.mapOfGDgdjs_9546ShopSzeneCode_9546GDShopCalendarButtonObjects1Objects = Hashtable.newFrom({"ShopCalendarButton": gdjs.ShopSzeneCode.GDShopCalendarButtonObjects1});
 gdjs.ShopSzeneCode.mapOfGDgdjs_9546ShopSzeneCode_9546GDShopBackButtonObjects1Objects = Hashtable.newFrom({"ShopBackButton": gdjs.ShopSzeneCode.GDShopBackButtonObjects1});
-gdjs.ShopSzeneCode.userFunc0xfaa878 = function GDJSInlineCode(runtimeScene) {
+gdjs.ShopSzeneCode.userFunc0xe21790 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Statische Shop-Spielertexte aus dem zentralen Katalog.
 const i18n = runtimeScene.getGame().__lockLootI18n;
@@ -911,7 +934,7 @@ if (!runtimeScene.__lockLootL047Shop || runtimeScene.__lockLootL047Shop !== i18n
   const state = runtimeScene.__lockLootShopScene; if (state && typeof shopRender === "function") shopRender(state);
 }
 };
-gdjs.ShopSzeneCode.userFunc0xa4ea08 = function GDJSInlineCode(runtimeScene) {
+gdjs.ShopSzeneCode.userFunc0xe1d0e8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-048: Zentrales, rein lesendes Ressourcen-HUD aus bestätigten Serverantworten.
 const resourceHudGame = runtimeScene.getGame();
@@ -998,7 +1021,7 @@ gdjs.ShopSzeneCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.ShopSzeneCode.userFunc0xfa4f68(runtimeScene);
+gdjs.ShopSzeneCode.userFunc0xa69240(runtimeScene);
 
 }
 
@@ -1006,7 +1029,7 @@ gdjs.ShopSzeneCode.userFunc0xfa4f68(runtimeScene);
 {
 
 
-gdjs.ShopSzeneCode.userFunc0xa512e8(runtimeScene);
+gdjs.ShopSzeneCode.userFunc0x1098110(runtimeScene);
 
 }
 
@@ -1014,7 +1037,15 @@ gdjs.ShopSzeneCode.userFunc0xa512e8(runtimeScene);
 {
 
 
-gdjs.ShopSzeneCode.userFunc0xa6e208(runtimeScene);
+gdjs.ShopSzeneCode.userFunc0xfe5938(runtimeScene);
+
+}
+
+
+{
+
+
+gdjs.ShopSzeneCode.userFunc0xf99fa8(runtimeScene);
 
 }
 
@@ -1098,7 +1129,7 @@ if (isConditionTrue_0) {
 {
 
 
-gdjs.ShopSzeneCode.userFunc0xfdf568(runtimeScene);
+gdjs.ShopSzeneCode.userFunc0xfd4820(runtimeScene);
 
 }
 
@@ -1144,7 +1175,7 @@ if (isConditionTrue_0) {
 {
 
 
-gdjs.ShopSzeneCode.userFunc0xfaa878(runtimeScene);
+gdjs.ShopSzeneCode.userFunc0xe21790(runtimeScene);
 
 }
 
@@ -1152,7 +1183,7 @@ gdjs.ShopSzeneCode.userFunc0xfaa878(runtimeScene);
 {
 
 
-gdjs.ShopSzeneCode.userFunc0xa4ea08(runtimeScene);
+gdjs.ShopSzeneCode.userFunc0xe1d0e8(runtimeScene);
 
 }
 

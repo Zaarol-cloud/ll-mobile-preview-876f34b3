@@ -2,77 +2,146 @@ gdjs.MainMenuCode = {};
 gdjs.MainMenuCode.localVariables = [];
 gdjs.MainMenuCode.idToCallbackMap = new Map();
 gdjs.MainMenuCode.GDMainMenuTitleObjects1= [];
+gdjs.MainMenuCode.GDMainMenuTitleObjects2= [];
 gdjs.MainMenuCode.GDMainMenuSkyObjects1= [];
+gdjs.MainMenuCode.GDMainMenuSkyObjects2= [];
 gdjs.MainMenuCode.GDMainMenuSeaObjects1= [];
+gdjs.MainMenuCode.GDMainMenuSeaObjects2= [];
 gdjs.MainMenuCode.GDMainMenuCloudObjects1= [];
+gdjs.MainMenuCode.GDMainMenuCloudObjects2= [];
 gdjs.MainMenuCode.GDMainMenuFarIslandsObjects1= [];
+gdjs.MainMenuCode.GDMainMenuFarIslandsObjects2= [];
 gdjs.MainMenuCode.GDMainMenuPalmObjects1= [];
+gdjs.MainMenuCode.GDMainMenuPalmObjects2= [];
 gdjs.MainMenuCode.GDMainMenuVegetationObjects1= [];
+gdjs.MainMenuCode.GDMainMenuVegetationObjects2= [];
 gdjs.MainMenuCode.GDMainMenuBeachObjects1= [];
+gdjs.MainMenuCode.GDMainMenuBeachObjects2= [];
 gdjs.MainMenuCode.GDMainMenuWaveObjects1= [];
+gdjs.MainMenuCode.GDMainMenuWaveObjects2= [];
 gdjs.MainMenuCode.GDMainMenuChestLidObjects1= [];
+gdjs.MainMenuCode.GDMainMenuChestLidObjects2= [];
 gdjs.MainMenuCode.GDMainMenuChestBaseObjects1= [];
+gdjs.MainMenuCode.GDMainMenuChestBaseObjects2= [];
 gdjs.MainMenuCode.GDMainMenuTreasureObjects1= [];
+gdjs.MainMenuCode.GDMainMenuTreasureObjects2= [];
 gdjs.MainMenuCode.GDMainMenuParrotObjects1= [];
+gdjs.MainMenuCode.GDMainMenuParrotObjects2= [];
 gdjs.MainMenuCode.GDMainMenuPirateObjects1= [];
+gdjs.MainMenuCode.GDMainMenuPirateObjects2= [];
 gdjs.MainMenuCode.GDMainMenuSparkleObjects1= [];
+gdjs.MainMenuCode.GDMainMenuSparkleObjects2= [];
 gdjs.MainMenuCode.GDMainMenuSandMoundObjects1= [];
+gdjs.MainMenuCode.GDMainMenuSandMoundObjects2= [];
 gdjs.MainMenuCode.GDMainMenuBackSandPileObjects1= [];
+gdjs.MainMenuCode.GDMainMenuBackSandPileObjects2= [];
 gdjs.MainMenuCode.GDMainMenuForegroundObjects1= [];
+gdjs.MainMenuCode.GDMainMenuForegroundObjects2= [];
 gdjs.MainMenuCode.GDMainMenuButtonObjects1= [];
+gdjs.MainMenuCode.GDMainMenuButtonObjects2= [];
 gdjs.MainMenuCode.GDMainMenuLogoObjects1= [];
+gdjs.MainMenuCode.GDMainMenuLogoObjects2= [];
 gdjs.MainMenuCode.GDBackgroundObjects1= [];
+gdjs.MainMenuCode.GDBackgroundObjects2= [];
 gdjs.MainMenuCode.GDMainMenuCoveObjects1= [];
+gdjs.MainMenuCode.GDMainMenuCoveObjects2= [];
 gdjs.MainMenuCode.GDMainMenuPirateShipObjects1= [];
+gdjs.MainMenuCode.GDMainMenuPirateShipObjects2= [];
 gdjs.MainMenuCode.GDMainMenuRowboatObjects1= [];
+gdjs.MainMenuCode.GDMainMenuRowboatObjects2= [];
 gdjs.MainMenuCode.GDMainMenuDetailPlantObjects1= [];
+gdjs.MainMenuCode.GDMainMenuDetailPlantObjects2= [];
 gdjs.MainMenuCode.GDMainMenuDetailDriftwoodObjects1= [];
+gdjs.MainMenuCode.GDMainMenuDetailDriftwoodObjects2= [];
 gdjs.MainMenuCode.GDMainMenuDetailShellPinkObjects1= [];
+gdjs.MainMenuCode.GDMainMenuDetailShellPinkObjects2= [];
 gdjs.MainMenuCode.GDMainMenuDetailShellConchObjects1= [];
+gdjs.MainMenuCode.GDMainMenuDetailShellConchObjects2= [];
 gdjs.MainMenuCode.GDMainMenuDetailShellBrokenObjects1= [];
+gdjs.MainMenuCode.GDMainMenuDetailShellBrokenObjects2= [];
 gdjs.MainMenuCode.GDMainMenuDetailStarfishObjects1= [];
+gdjs.MainMenuCode.GDMainMenuDetailStarfishObjects2= [];
 gdjs.MainMenuCode.GDMainMenuDetailStoneGrayObjects1= [];
+gdjs.MainMenuCode.GDMainMenuDetailStoneGrayObjects2= [];
 gdjs.MainMenuCode.GDMainMenuDetailStoneGoldObjects1= [];
+gdjs.MainMenuCode.GDMainMenuDetailStoneGoldObjects2= [];
 gdjs.MainMenuCode.GDMainMenuDetailStoneDarkObjects1= [];
+gdjs.MainMenuCode.GDMainMenuDetailStoneDarkObjects2= [];
 gdjs.MainMenuCode.GDMainMenuPlayButtonObjects1= [];
+gdjs.MainMenuCode.GDMainMenuPlayButtonObjects2= [];
 gdjs.MainMenuCode.GDMainMenuLastSolutionButtonObjects1= [];
+gdjs.MainMenuCode.GDMainMenuLastSolutionButtonObjects2= [];
 gdjs.MainMenuCode.GDMainMenuLastSolutionTextObjects1= [];
+gdjs.MainMenuCode.GDMainMenuLastSolutionTextObjects2= [];
 gdjs.MainMenuCode.GDMainMenuShopButtonObjects1= [];
+gdjs.MainMenuCode.GDMainMenuShopButtonObjects2= [];
 gdjs.MainMenuCode.GDMainMenuMusicButtonObjects1= [];
+gdjs.MainMenuCode.GDMainMenuMusicButtonObjects2= [];
 gdjs.MainMenuCode.GDMainMenuLanguageButtonObjects1= [];
+gdjs.MainMenuCode.GDMainMenuLanguageButtonObjects2= [];
 gdjs.MainMenuCode.GDMainMenuChestCrestObjects1= [];
+gdjs.MainMenuCode.GDMainMenuChestCrestObjects2= [];
 gdjs.MainMenuCode.GDMainMenuPlayTextObjects1= [];
+gdjs.MainMenuCode.GDMainMenuPlayTextObjects2= [];
 gdjs.MainMenuCode.GDMainMenuShopTextObjects1= [];
+gdjs.MainMenuCode.GDMainMenuShopTextObjects2= [];
 gdjs.MainMenuCode.GDMainMenuMusicStateTextObjects1= [];
+gdjs.MainMenuCode.GDMainMenuMusicStateTextObjects2= [];
 gdjs.MainMenuCode.GDMainMenuLanguageStateTextObjects1= [];
+gdjs.MainMenuCode.GDMainMenuLanguageStateTextObjects2= [];
 gdjs.MainMenuCode.GDMainMenuUtilityHintTextObjects1= [];
+gdjs.MainMenuCode.GDMainMenuUtilityHintTextObjects2= [];
 gdjs.MainMenuCode.GDMainMenuLanguagePanelObjects1= [];
+gdjs.MainMenuCode.GDMainMenuLanguagePanelObjects2= [];
 gdjs.MainMenuCode.GDMainMenuLanguagePanelTitleObjects1= [];
+gdjs.MainMenuCode.GDMainMenuLanguagePanelTitleObjects2= [];
 gdjs.MainMenuCode.GDMainMenuLanguageDeButtonObjects1= [];
+gdjs.MainMenuCode.GDMainMenuLanguageDeButtonObjects2= [];
 gdjs.MainMenuCode.GDMainMenuLanguageEnButtonObjects1= [];
+gdjs.MainMenuCode.GDMainMenuLanguageEnButtonObjects2= [];
 gdjs.MainMenuCode.GDMainMenuLanguageDeTextObjects1= [];
+gdjs.MainMenuCode.GDMainMenuLanguageDeTextObjects2= [];
 gdjs.MainMenuCode.GDMainMenuLanguageEnTextObjects1= [];
+gdjs.MainMenuCode.GDMainMenuLanguageEnTextObjects2= [];
 gdjs.MainMenuCode.GDStagingBadgeObjects1= [];
+gdjs.MainMenuCode.GDStagingBadgeObjects2= [];
 gdjs.MainMenuCode.GDMenuBookPaperObjects1= [];
+gdjs.MainMenuCode.GDMenuBookPaperObjects2= [];
 gdjs.MainMenuCode.GDMenuBookPlaceObjects1= [];
+gdjs.MainMenuCode.GDMenuBookPlaceObjects2= [];
 gdjs.MainMenuCode.GDMenuBookNameObjects1= [];
+gdjs.MainMenuCode.GDMenuBookNameObjects2= [];
 gdjs.MainMenuCode.GDMenuBookChestsLabelObjects1= [];
+gdjs.MainMenuCode.GDMenuBookChestsLabelObjects2= [];
 gdjs.MainMenuCode.GDMenuBookChestsCountObjects1= [];
+gdjs.MainMenuCode.GDMenuBookChestsCountObjects2= [];
 gdjs.MainMenuCode.GDMenuBookConsumedLabelObjects1= [];
+gdjs.MainMenuCode.GDMenuBookConsumedLabelObjects2= [];
 gdjs.MainMenuCode.GDMenuBookCookieIconObjects1= [];
+gdjs.MainMenuCode.GDMenuBookCookieIconObjects2= [];
 gdjs.MainMenuCode.GDMenuBookCookieCountObjects1= [];
+gdjs.MainMenuCode.GDMenuBookCookieCountObjects2= [];
 gdjs.MainMenuCode.GDMenuBookLockpickIconObjects1= [];
+gdjs.MainMenuCode.GDMenuBookLockpickIconObjects2= [];
 gdjs.MainMenuCode.GDMenuBookLockpickCountObjects1= [];
+gdjs.MainMenuCode.GDMenuBookLockpickCountObjects2= [];
 gdjs.MainMenuCode.GDMenuBookStatusObjects1= [];
+gdjs.MainMenuCode.GDMenuBookStatusObjects2= [];
 gdjs.MainMenuCode.GDResourceHudCookieFrameObjects1= [];
+gdjs.MainMenuCode.GDResourceHudCookieFrameObjects2= [];
 gdjs.MainMenuCode.GDResourceHudLockpickFrameObjects1= [];
+gdjs.MainMenuCode.GDResourceHudLockpickFrameObjects2= [];
 gdjs.MainMenuCode.GDResourceHudCookieIconObjects1= [];
+gdjs.MainMenuCode.GDResourceHudCookieIconObjects2= [];
 gdjs.MainMenuCode.GDResourceHudLockpickIconObjects1= [];
+gdjs.MainMenuCode.GDResourceHudLockpickIconObjects2= [];
 gdjs.MainMenuCode.GDResourceHudCookiesTextObjects1= [];
+gdjs.MainMenuCode.GDResourceHudCookiesTextObjects2= [];
 gdjs.MainMenuCode.GDResourceHudLockpicksTextObjects1= [];
+gdjs.MainMenuCode.GDResourceHudLockpicksTextObjects2= [];
 
 
-gdjs.MainMenuCode.userFunc0xa52ac0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0x10a1370 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-051/L&L-059: Zentrale, fail-closed Backendumgebung und letzte Lösung.
 const backendGame = runtimeScene.getGame();
@@ -468,7 +537,7 @@ for (const badge of runtimeScene.getObjects("StagingBadge")) {
 }
 // Unmarked environments retain their existing independent runtime.
 };
-gdjs.MainMenuCode.userFunc0xa6e158 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xa69240 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Eine zentrale, lokale und szenenübergreifende Musiksteuerung für alle aktiven Spielerszenen.
 const musicGame = runtimeScene.getGame();
@@ -695,7 +764,7 @@ if (!musicGame[musicControllerKey]) {
 }
 musicGame[musicControllerKey].updateForScene(runtimeScene);
 };
-gdjs.MainMenuCode.userFunc0xa6e208 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xa67c70 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-061: Das bestehende Hauptmenü bleibt im lokalen und mobilen Hochformat vollständig sichtbar.
 const journalMenuGame = runtimeScene.getGame();
@@ -787,7 +856,7 @@ if (typeof document !== "undefined") for (const element of [document.documentEle
   element.style.setProperty("background-color", "#102f36", "important");
 }
 };
-gdjs.MainMenuCode.userFunc0xa6ed58 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xa6a8c0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Zentrales lokales Lokalisierungssystem; keine Cloud- oder Firebase-Abhängigkeit.
 const localizationGame = runtimeScene.getGame();
@@ -826,11 +895,11 @@ if (!localizationGame.__lockLootI18n) {
 const sceneLocalization = localizationGame.__lockLootI18n;
 localizationGame.getVariables().get("localizationLanguage").setString(sceneLocalization.language);
 };
-gdjs.MainMenuCode.userFunc0xa6f678 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xa51d00 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Initialisierung und Laufzeitaktualisierung erfolgen zentral über MusicController_Events.
 };
-gdjs.MainMenuCode.userFunc0xa54200 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xa560c8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-024: Rein visuelle Steuerung des modularen Hauptmenüs.
 // Die bestehende modulare Welt und alle anderen Szenen bleiben unverändert.
@@ -899,7 +968,7 @@ for (let index = 0; index < sparkles.length; index += 1) {
 
 
 };
-gdjs.MainMenuCode.userFunc0xa54d60 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0x109f9c0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-046/L&L-047/L&L-052/L&L-059: Hauptnavigation, persistente Musik, Sprachwahl und serverautoritative letzte Lösung.
 const menuGame = runtimeScene.getGame();
@@ -1079,14 +1148,14 @@ if (!menuPortraitNoticeVisible && gdjs.evtTools.input.isMouseButtonReleased(runt
   else if (cursorOnMenuObject(languageButton)) menuState.languagePanelOpen = !menuState.languagePanelOpen;
   else if (!menuState.languagePanelOpen && cursorOnMenuObject(playButton)) {const personal=menuGame.__lockLootPersonalRuntime;if(personal?.phase==='error'){if(personal.bridge){personal.phase='loading';void personal.bridge.retryStartup().catch(()=>{personal.phase='error';});}else personal.retryRequested=true;}else if(!personal||personal.phase==='ready')gdjs.evtTools.runtimeScene.replaceScene(runtimeScene,personal?'PersonalSelectionScene':'TrainingScene',false);}
   else if (!menuState.languagePanelOpen && lastSolutionEnabled && cursorOnMenuObject(lastSolutionButton)) void (menuGame.__lockLootPersonalRuntime?.phase === 'ready' ? menuGame.__lockLootPersonalRuntime.bridge.openLastSolution(runtimeScene) : loadLastSolution(true));
-  else if (!menuState.languagePanelOpen && cursorOnMenuObject(shopButton)) gdjs.evtTools.runtimeScene.replaceScene(runtimeScene, "TreasureCalendarScene", false);
+  else if (!menuState.languagePanelOpen && cursorOnMenuObject(shopButton)) gdjs.evtTools.runtimeScene.replaceScene(runtimeScene, "ShopSzene", false);
   else if (!menuState.languagePanelOpen && cursorOnMenuObject(musicButton)) {
     if (menuController) menuController.setEnabled(runtimeScene, !menuController.state.musicEnabled);
     menuState.musicEnabled = menuController ? menuController.state.musicEnabled : false;
   } else if (menuState.languagePanelOpen) menuState.languagePanelOpen = false;
 }
 };
-gdjs.MainMenuCode.userFunc0xa509e8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xa67188 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-061 MENU-BOOK CORE: exakt derselbe geprüfte Journal-Controller.
 const menuBookCoreGame = runtimeScene.getGame();
@@ -1424,7 +1493,7 @@ module.exports = Object.freeze({URLS, createLocalJournalTransport, createJournal
   menuBookCoreGame.__lockLootJournalCore = module.exports;
 }
 };
-gdjs.MainMenuCode.userFunc0xa533a0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xa23c48 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-061 MENU-BOOK VIEW
 // L&L-061: Kompaktes Hauptmenübuch mit verifiziertem Platz 1.
@@ -1712,7 +1781,7 @@ if (menuBookState.active && menuBookCurrent() && !menuBookPanelOpen &&
   }
 }
 };
-gdjs.MainMenuCode.userFunc0xa58328 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xa532d0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const personal = runtimeScene.getGame().__lockLootPersonalRuntime;
 if (personal?.phase === 'ready') { personal.bridge.noWallet(runtimeScene); if (runtimeScene.getName() === 'TrainingScene') personal.bridge.tickTraining(runtimeScene); }
@@ -1722,7 +1791,7 @@ gdjs.MainMenuCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.MainMenuCode.userFunc0xa52ac0(runtimeScene);
+gdjs.MainMenuCode.userFunc0x10a1370(runtimeScene);
 
 }
 
@@ -1730,7 +1799,7 @@ gdjs.MainMenuCode.userFunc0xa52ac0(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xa6e158(runtimeScene);
+gdjs.MainMenuCode.userFunc0xa69240(runtimeScene);
 
 }
 
@@ -1738,7 +1807,7 @@ gdjs.MainMenuCode.userFunc0xa6e158(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xa6e208(runtimeScene);
+gdjs.MainMenuCode.userFunc0xa67c70(runtimeScene);
 
 }
 
@@ -1746,7 +1815,7 @@ gdjs.MainMenuCode.userFunc0xa6e208(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xa6ed58(runtimeScene);
+gdjs.MainMenuCode.userFunc0xa6a8c0(runtimeScene);
 
 }
 
@@ -1754,7 +1823,7 @@ gdjs.MainMenuCode.userFunc0xa6ed58(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xa6f678(runtimeScene);
+gdjs.MainMenuCode.userFunc0xa51d00(runtimeScene);
 
 }
 
@@ -1762,7 +1831,7 @@ gdjs.MainMenuCode.userFunc0xa6f678(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xa54200(runtimeScene);
+gdjs.MainMenuCode.userFunc0xa560c8(runtimeScene);
 
 }
 
@@ -1770,7 +1839,7 @@ gdjs.MainMenuCode.userFunc0xa54200(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xa54d60(runtimeScene);
+gdjs.MainMenuCode.userFunc0x109f9c0(runtimeScene);
 
 }
 
@@ -1778,7 +1847,7 @@ gdjs.MainMenuCode.userFunc0xa54d60(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xa509e8(runtimeScene);
+gdjs.MainMenuCode.userFunc0xa67188(runtimeScene);
 
 }
 
@@ -1786,7 +1855,7 @@ gdjs.MainMenuCode.userFunc0xa509e8(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xa533a0(runtimeScene);
+gdjs.MainMenuCode.userFunc0xa23c48(runtimeScene);
 
 }
 
@@ -1794,7 +1863,20 @@ gdjs.MainMenuCode.userFunc0xa533a0(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xa58328(runtimeScene);
+gdjs.MainMenuCode.userFunc0xa532d0(runtimeScene);
+
+}
+
+
+{
+
+
+let isConditionTrue_0 = false;
+isConditionTrue_0 = false;
+/* Unknown instruction - skipped. */if (isConditionTrue_0) {
+{gdjs.evtsExt__LockLootPrivacy__DisableMetrics.func(runtimeScene, null);
+}
+}
 
 }
 
@@ -1805,145 +1887,283 @@ gdjs.MainMenuCode.func = function(runtimeScene) {
 runtimeScene.getOnceTriggers().startNewFrame();
 
 gdjs.MainMenuCode.GDMainMenuTitleObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuTitleObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuSkyObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuSkyObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuSeaObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuSeaObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuCloudObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuCloudObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuFarIslandsObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuFarIslandsObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuPalmObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuPalmObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuVegetationObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuVegetationObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuBeachObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuBeachObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuWaveObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuWaveObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuChestLidObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuChestLidObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuChestBaseObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuChestBaseObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuTreasureObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuTreasureObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuParrotObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuParrotObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuPirateObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuPirateObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuSparkleObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuSparkleObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuSandMoundObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuSandMoundObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuBackSandPileObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuBackSandPileObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuForegroundObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuForegroundObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuButtonObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuButtonObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuLogoObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuLogoObjects2.length = 0;
 gdjs.MainMenuCode.GDBackgroundObjects1.length = 0;
+gdjs.MainMenuCode.GDBackgroundObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuCoveObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuCoveObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuPirateShipObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuPirateShipObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuRowboatObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuRowboatObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuDetailPlantObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuDetailPlantObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuDetailDriftwoodObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuDetailDriftwoodObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuDetailShellPinkObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuDetailShellPinkObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuDetailShellConchObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuDetailShellConchObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuDetailShellBrokenObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuDetailShellBrokenObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuDetailStarfishObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuDetailStarfishObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuDetailStoneGrayObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuDetailStoneGrayObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuDetailStoneGoldObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuDetailStoneGoldObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuDetailStoneDarkObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuDetailStoneDarkObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuPlayButtonObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuPlayButtonObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuLastSolutionButtonObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuLastSolutionButtonObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuLastSolutionTextObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuLastSolutionTextObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuShopButtonObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuShopButtonObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuMusicButtonObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuMusicButtonObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuLanguageButtonObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuLanguageButtonObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuChestCrestObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuChestCrestObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuPlayTextObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuPlayTextObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuShopTextObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuShopTextObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuMusicStateTextObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuMusicStateTextObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuLanguageStateTextObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuLanguageStateTextObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuUtilityHintTextObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuUtilityHintTextObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuLanguagePanelObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuLanguagePanelObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuLanguagePanelTitleObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuLanguagePanelTitleObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuLanguageDeButtonObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuLanguageDeButtonObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuLanguageEnButtonObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuLanguageEnButtonObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuLanguageDeTextObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuLanguageDeTextObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuLanguageEnTextObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuLanguageEnTextObjects2.length = 0;
 gdjs.MainMenuCode.GDStagingBadgeObjects1.length = 0;
+gdjs.MainMenuCode.GDStagingBadgeObjects2.length = 0;
 gdjs.MainMenuCode.GDMenuBookPaperObjects1.length = 0;
+gdjs.MainMenuCode.GDMenuBookPaperObjects2.length = 0;
 gdjs.MainMenuCode.GDMenuBookPlaceObjects1.length = 0;
+gdjs.MainMenuCode.GDMenuBookPlaceObjects2.length = 0;
 gdjs.MainMenuCode.GDMenuBookNameObjects1.length = 0;
+gdjs.MainMenuCode.GDMenuBookNameObjects2.length = 0;
 gdjs.MainMenuCode.GDMenuBookChestsLabelObjects1.length = 0;
+gdjs.MainMenuCode.GDMenuBookChestsLabelObjects2.length = 0;
 gdjs.MainMenuCode.GDMenuBookChestsCountObjects1.length = 0;
+gdjs.MainMenuCode.GDMenuBookChestsCountObjects2.length = 0;
 gdjs.MainMenuCode.GDMenuBookConsumedLabelObjects1.length = 0;
+gdjs.MainMenuCode.GDMenuBookConsumedLabelObjects2.length = 0;
 gdjs.MainMenuCode.GDMenuBookCookieIconObjects1.length = 0;
+gdjs.MainMenuCode.GDMenuBookCookieIconObjects2.length = 0;
 gdjs.MainMenuCode.GDMenuBookCookieCountObjects1.length = 0;
+gdjs.MainMenuCode.GDMenuBookCookieCountObjects2.length = 0;
 gdjs.MainMenuCode.GDMenuBookLockpickIconObjects1.length = 0;
+gdjs.MainMenuCode.GDMenuBookLockpickIconObjects2.length = 0;
 gdjs.MainMenuCode.GDMenuBookLockpickCountObjects1.length = 0;
+gdjs.MainMenuCode.GDMenuBookLockpickCountObjects2.length = 0;
 gdjs.MainMenuCode.GDMenuBookStatusObjects1.length = 0;
+gdjs.MainMenuCode.GDMenuBookStatusObjects2.length = 0;
 gdjs.MainMenuCode.GDResourceHudCookieFrameObjects1.length = 0;
+gdjs.MainMenuCode.GDResourceHudCookieFrameObjects2.length = 0;
 gdjs.MainMenuCode.GDResourceHudLockpickFrameObjects1.length = 0;
+gdjs.MainMenuCode.GDResourceHudLockpickFrameObjects2.length = 0;
 gdjs.MainMenuCode.GDResourceHudCookieIconObjects1.length = 0;
+gdjs.MainMenuCode.GDResourceHudCookieIconObjects2.length = 0;
 gdjs.MainMenuCode.GDResourceHudLockpickIconObjects1.length = 0;
+gdjs.MainMenuCode.GDResourceHudLockpickIconObjects2.length = 0;
 gdjs.MainMenuCode.GDResourceHudCookiesTextObjects1.length = 0;
+gdjs.MainMenuCode.GDResourceHudCookiesTextObjects2.length = 0;
 gdjs.MainMenuCode.GDResourceHudLockpicksTextObjects1.length = 0;
+gdjs.MainMenuCode.GDResourceHudLockpicksTextObjects2.length = 0;
 
 gdjs.MainMenuCode.eventsList0(runtimeScene);
 gdjs.MainMenuCode.GDMainMenuTitleObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuTitleObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuSkyObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuSkyObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuSeaObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuSeaObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuCloudObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuCloudObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuFarIslandsObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuFarIslandsObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuPalmObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuPalmObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuVegetationObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuVegetationObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuBeachObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuBeachObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuWaveObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuWaveObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuChestLidObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuChestLidObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuChestBaseObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuChestBaseObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuTreasureObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuTreasureObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuParrotObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuParrotObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuPirateObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuPirateObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuSparkleObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuSparkleObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuSandMoundObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuSandMoundObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuBackSandPileObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuBackSandPileObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuForegroundObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuForegroundObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuButtonObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuButtonObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuLogoObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuLogoObjects2.length = 0;
 gdjs.MainMenuCode.GDBackgroundObjects1.length = 0;
+gdjs.MainMenuCode.GDBackgroundObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuCoveObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuCoveObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuPirateShipObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuPirateShipObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuRowboatObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuRowboatObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuDetailPlantObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuDetailPlantObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuDetailDriftwoodObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuDetailDriftwoodObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuDetailShellPinkObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuDetailShellPinkObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuDetailShellConchObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuDetailShellConchObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuDetailShellBrokenObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuDetailShellBrokenObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuDetailStarfishObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuDetailStarfishObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuDetailStoneGrayObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuDetailStoneGrayObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuDetailStoneGoldObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuDetailStoneGoldObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuDetailStoneDarkObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuDetailStoneDarkObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuPlayButtonObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuPlayButtonObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuLastSolutionButtonObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuLastSolutionButtonObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuLastSolutionTextObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuLastSolutionTextObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuShopButtonObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuShopButtonObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuMusicButtonObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuMusicButtonObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuLanguageButtonObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuLanguageButtonObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuChestCrestObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuChestCrestObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuPlayTextObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuPlayTextObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuShopTextObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuShopTextObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuMusicStateTextObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuMusicStateTextObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuLanguageStateTextObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuLanguageStateTextObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuUtilityHintTextObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuUtilityHintTextObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuLanguagePanelObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuLanguagePanelObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuLanguagePanelTitleObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuLanguagePanelTitleObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuLanguageDeButtonObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuLanguageDeButtonObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuLanguageEnButtonObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuLanguageEnButtonObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuLanguageDeTextObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuLanguageDeTextObjects2.length = 0;
 gdjs.MainMenuCode.GDMainMenuLanguageEnTextObjects1.length = 0;
+gdjs.MainMenuCode.GDMainMenuLanguageEnTextObjects2.length = 0;
 gdjs.MainMenuCode.GDStagingBadgeObjects1.length = 0;
+gdjs.MainMenuCode.GDStagingBadgeObjects2.length = 0;
 gdjs.MainMenuCode.GDMenuBookPaperObjects1.length = 0;
+gdjs.MainMenuCode.GDMenuBookPaperObjects2.length = 0;
 gdjs.MainMenuCode.GDMenuBookPlaceObjects1.length = 0;
+gdjs.MainMenuCode.GDMenuBookPlaceObjects2.length = 0;
 gdjs.MainMenuCode.GDMenuBookNameObjects1.length = 0;
+gdjs.MainMenuCode.GDMenuBookNameObjects2.length = 0;
 gdjs.MainMenuCode.GDMenuBookChestsLabelObjects1.length = 0;
+gdjs.MainMenuCode.GDMenuBookChestsLabelObjects2.length = 0;
 gdjs.MainMenuCode.GDMenuBookChestsCountObjects1.length = 0;
+gdjs.MainMenuCode.GDMenuBookChestsCountObjects2.length = 0;
 gdjs.MainMenuCode.GDMenuBookConsumedLabelObjects1.length = 0;
+gdjs.MainMenuCode.GDMenuBookConsumedLabelObjects2.length = 0;
 gdjs.MainMenuCode.GDMenuBookCookieIconObjects1.length = 0;
+gdjs.MainMenuCode.GDMenuBookCookieIconObjects2.length = 0;
 gdjs.MainMenuCode.GDMenuBookCookieCountObjects1.length = 0;
+gdjs.MainMenuCode.GDMenuBookCookieCountObjects2.length = 0;
 gdjs.MainMenuCode.GDMenuBookLockpickIconObjects1.length = 0;
+gdjs.MainMenuCode.GDMenuBookLockpickIconObjects2.length = 0;
 gdjs.MainMenuCode.GDMenuBookLockpickCountObjects1.length = 0;
+gdjs.MainMenuCode.GDMenuBookLockpickCountObjects2.length = 0;
 gdjs.MainMenuCode.GDMenuBookStatusObjects1.length = 0;
+gdjs.MainMenuCode.GDMenuBookStatusObjects2.length = 0;
 gdjs.MainMenuCode.GDResourceHudCookieFrameObjects1.length = 0;
+gdjs.MainMenuCode.GDResourceHudCookieFrameObjects2.length = 0;
 gdjs.MainMenuCode.GDResourceHudLockpickFrameObjects1.length = 0;
+gdjs.MainMenuCode.GDResourceHudLockpickFrameObjects2.length = 0;
 gdjs.MainMenuCode.GDResourceHudCookieIconObjects1.length = 0;
+gdjs.MainMenuCode.GDResourceHudCookieIconObjects2.length = 0;
 gdjs.MainMenuCode.GDResourceHudLockpickIconObjects1.length = 0;
+gdjs.MainMenuCode.GDResourceHudLockpickIconObjects2.length = 0;
 gdjs.MainMenuCode.GDResourceHudCookiesTextObjects1.length = 0;
+gdjs.MainMenuCode.GDResourceHudCookiesTextObjects2.length = 0;
 gdjs.MainMenuCode.GDResourceHudLockpicksTextObjects1.length = 0;
+gdjs.MainMenuCode.GDResourceHudLockpicksTextObjects2.length = 0;
 
 
 return;

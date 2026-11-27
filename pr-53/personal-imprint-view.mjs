@@ -2,34 +2,39 @@
 const provider = Object.freeze({name:'Sven Majunke',street:'im Pfarrgarten 3',city:'73770 Denkendorf',country:'Deutschland',email:'sven.majunke@hotmail.de'});
 
 export function createImprintView() {
-  let scene=null,button=null,dialog=null,disposed=false;
+  let scene=null,footer=null,imprintButton=null,privacyButton=null,dialog=null,disposed=false,lastOpener=null;
   const element=(tag,text,style={})=>{const e=document.createElement(tag);if(text)e.textContent=text;Object.assign(e.style,style);return e;};
   const stop=e=>e.stopPropagation();
-  const isolate=node=>{for(const type of ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click','keydown','keyup'])node.addEventListener(type,stop);};
-  const english=()=>scene?.getGame().__lockLootI18n?.language==='en';
-  function close(){if(!dialog)return;const old=dialog;dialog=null;old.close();old.remove();button?.focus({preventScroll:true});}
-  function open(){
-    if(disposed||dialog||!scene||scene.getName()!=='MainMenu')return;
-    const en=english(),panel=element('dialog',null,{boxSizing:'border-box',width:'calc(100% - 32px)',maxWidth:'400px',maxHeight:'calc(100% - 32px)',padding:'24px',border:'2px solid #a77b30',borderRadius:'14px',background:'#fff3d3',color:'#302619',fontFamily:'Arial, sans-serif',fontSize:'18px',lineHeight:'1.55',boxShadow:'0 12px 48px #0008',overflowY:'auto'});
-    panel.dataset.lockLootImprint='dialog';panel.setAttribute('aria-labelledby','lockloot-imprint-title');panel.setAttribute('aria-modal','true');panel.lang=en?'en':'de';
-    const title=element('h1',en?'Legal notice':'Impressum',{fontSize:'25px',margin:'0 0 20px',color:'#193b43'});title.id='lockloot-imprint-title';
-    const address=element('p',null,{margin:'0 0 18px'});
-    for(const [i,line] of [provider.name,provider.street,provider.city,en?'Germany':provider.country].entries()){if(i)address.append(document.createElement('br'));address.append(document.createTextNode(line));}
-    const email=element('a',provider.email,{color:'#16566b',overflowWrap:'anywhere'});email.href='mailto:'+provider.email;
-    const contact=element('p',null,{margin:'0 0 24px'});contact.append(email);
-    const exit=element('button',en?'Close':'Schließen',{display:'block',width:'100%',minHeight:'44px',border:'1px solid #245361',borderRadius:'8px',background:'#193f4e',color:'#fff3d3',font:'bold 17px Arial, sans-serif',cursor:'pointer'});exit.type='button';exit.autofocus=true;
-    exit.addEventListener('click',close);panel.addEventListener('cancel',e=>{e.preventDefault();close();});
-    isolate(panel);panel.append(title,address,contact,exit);document.body.append(panel);dialog=panel;panel.showModal();exit.focus();
+  const isolate=node=>{for(const type of ['pointerdown','pointerup','pointermove','pointercancel','mousedown','mouseup','touchstart','touchend','touchmove','touchcancel','click','dblclick','keydown','keyup'])node.addEventListener(type,stop);};
+  const en=()=>scene?.getGame().__lockLootI18n?.language==='en';
+  const t=key=>scene.getGame().__lockLootI18n.t('legal.'+key);
+  function close(restore=true){if(!dialog)return;const old=dialog;dialog=null;old.close();old.remove();if(restore)lastOpener?.focus({preventScroll:true});}
+  function external(label,url){const a=element('a',label,{color:'#16566b',display:'inline-block',padding:'10px 0',minHeight:'44px',boxSizing:'border-box',overflowWrap:'anywhere'});a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.referrerPolicy='no-referrer';return a;}
+  function address(panel){const p=element('p',null,{margin:'8px 0 12px'});for(const [i,line]of [provider.name,provider.street,provider.city,en()?'Germany':provider.country].entries()){if(i)p.append(document.createElement('br'));p.append(document.createTextNode(line));}panel.append(p);const mail=external(provider.email,'mailto:'+provider.email);mail.removeAttribute('target');panel.append(mail);}
+  function link(label,run){const b=element('button',label,{padding:'8px 4px',minHeight:'44px',border:'0',background:'transparent',color:'#16566b',font:'inherit',textDecoration:'underline',textUnderlineOffset:'3px',cursor:'pointer'});b.type='button';b.addEventListener('click',run);return b;}
+  function open(kind='imprint',nested=false){
+    if(disposed||!scene||scene.getName()!=='ShopSzene')return;close(false);
+    const panel=element('dialog',null,{boxSizing:'border-box',width:'calc(100% - 24px)',maxWidth:'440px',maxHeight:'calc(100% - 24px)',padding:'20px',border:'2px solid #a77b30',borderRadius:'14px',background:'#fff3d3',color:'#302619',fontFamily:'Arial, sans-serif',fontSize:'17px',lineHeight:'1.55',boxShadow:'0 12px 48px #0008',overflowY:'auto',overscrollBehavior:'contain'});
+    panel.dataset.lockLootLegalView=kind;if(kind==='imprint')panel.dataset.lockLootImprint='dialog';panel.lang=en()?'en':'de';panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','lockloot-legal-title');
+    const back=()=>nested?open('privacy'):close(),header=element('div',null,{display:'flex',alignItems:'center',gap:'12px',marginBottom:'16px'}),topBack=link(t('back'),back);topBack.dataset.legalBack='';topBack.style.flex='0 0 auto';
+    const title=element('h1',t(kind==='privacy'?'privacy':kind==='purchases'?'purchases':'imprint'),{fontSize:'24px',lineHeight:'1.2',margin:'0',color:'#193b43',overflowWrap:'anywhere'});title.id='lockloot-legal-title';title.tabIndex=-1;header.append(topBack,title);panel.append(header);
+    const section=(heading,body)=>{panel.append(element('h2',t(heading),{fontSize:'19px',lineHeight:'1.3',margin:'22px 0 8px',color:'#193b43'}));if(body)panel.append(element('p',t(body),{margin:'0 0 14px'}));};
+    if(kind==='imprint'){address(panel);const privacyLink=link(t('privacy'),()=>open('privacy'));privacyLink.style.display='block';privacyLink.style.marginTop='12px';panel.append(privacyLink);}
+    else if(kind==='privacy'){
+      section('scope','intro');section('controller');address(panel);section('local_title','local_body');panel.append(element('p',t('local_delete')));section('basis_title','basis_body');section('hosting_title','hosting_body');panel.append(external(t('github_link'),'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement'));section('metrics_title','metrics_body');section('controller','contact_body');section('rights_title','rights_body');
+      const purchases=link(t('purchases'),()=>open('purchases',true));purchases.dataset.legalPurchases='';purchases.style.display='block';panel.append(purchases);
+    }else{
+      section('purchase_status','purchase_demo');section('play_title','play_body');section('refunds_title','refunds_body');panel.append(external(t('refunds_link'),en()?'https://support.google.com/googleplay/answer/15576634?hl=en':'https://support.google.com/googleplay/answer/15576634?hl=de'));
+    }
+    const exit=element('button',nested?t('back'):t('shop'),{display:'block',width:'100%',minHeight:'46px',marginTop:'20px',padding:'8px',border:'1px solid #245361',borderRadius:'8px',background:'#193f4e',color:'#fff3d3',font:'bold 17px Arial, sans-serif',cursor:'pointer'});exit.type='button';exit.dataset.legalClose='';exit.addEventListener('click',back);panel.addEventListener('cancel',e=>{e.preventDefault();back();});isolate(panel);panel.append(exit);document.body.append(panel);dialog=panel;panel.showModal();title.focus({preventScroll:true});panel.scrollTop=0;
   }
-  function leave(owner){if(owner&&owner!==scene)return;close();button?.remove();button=null;scene=null;}
+  function leave(owner){if(owner&&owner!==scene)return;close(false);footer?.remove();footer=null;imprintButton=null;privacyButton=null;lastOpener=null;scene=null;}
   function tick(next){
-    if(disposed)return;
-    if(next?.getName()!=='MainMenu'){leave();return;}
-    if(scene!==next){leave();scene=next;}
-    if(!button){button=element('button',null,{position:'fixed',zIndex:'9999',boxSizing:'border-box',width:'112px',height:'36px',padding:'0',border:'0',borderRadius:'6px',background:'transparent',color:'#382411',font:'13px Arial, sans-serif',textDecoration:'underline',textUnderlineOffset:'3px',cursor:'pointer',touchAction:'manipulation'});button.type='button';button.dataset.lockLootImprint='button';button.addEventListener('click',open);isolate(button);document.body.append(button);}
-    button.textContent=english()?'Legal notice':'Impressum';
-    const rect=scene.getGame().getRenderer().getCanvas().getBoundingClientRect();
-    button.style.left=(rect.left+(rect.width-112)/2)+'px';button.style.top=(rect.bottom-38)+'px';
+    if(disposed)return;if(next?.getName()!=='ShopSzene'){leave();return;}if(scene!==next){leave();scene=next;}
+    if(!footer){footer=element('nav',null,{position:'fixed',zIndex:'9999',boxSizing:'border-box',display:'flex',alignItems:'center',gap:'8px',height:'44px'});footer.dataset.lockLootLegalFooter='';
+      const add=(kind)=>{const b=element('button',null,{flex:'1 1 0',minWidth:'0',height:'44px',boxSizing:'border-box',position:'relative',padding:'0 4px',lineHeight:'26px',border:'0',borderRadius:'6px',background:'transparent',color:'#ffe3a2',textShadow:'0 1px 2px #000,0 0 3px #000',font:'14px Arial, sans-serif',whiteSpace:'nowrap',textDecoration:'underline',textUnderlineOffset:'3px',cursor:'pointer',touchAction:'manipulation'});b.type='button';b.addEventListener('click',()=>{lastOpener=b;open(kind);});footer.append(b);return b;};imprintButton=add('imprint');imprintButton.dataset.lockLootImprint='button';const separator=element('span','·',{color:'#ffe3a2',font:'18px Arial, sans-serif',textShadow:'0 1px 2px #000'});separator.setAttribute('aria-hidden','true');footer.append(separator);privacyButton=add('privacy');privacyButton.dataset.lockLootPrivacy='button';isolate(footer);document.body.append(footer);}
+    imprintButton.textContent=t('imprint');privacyButton.textContent=t('privacy');footer.setAttribute('aria-label',en()?'Legal information':'Rechtliche Informationen');
+    const rect=scene.getGame().getRenderer().getCanvas().getBoundingClientRect(),width=Math.min(300,Math.max(0,rect.width-12));footer.style.width=width+'px';footer.style.left=(rect.left+(rect.width-width)/2)+'px';footer.style.top=(rect.bottom-48)+'px';for(const b of [imprintButton,privacyButton])b.style.fontSize=width<240?'12px':'14px';
   }
   return Object.freeze({tick,leave,close,dispose(){leave();disposed=true;}});
 }

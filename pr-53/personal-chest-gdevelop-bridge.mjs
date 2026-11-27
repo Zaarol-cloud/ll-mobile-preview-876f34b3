@@ -54,6 +54,18 @@ export function createCodeDraftStore({storage=()=>globalThis.localStorage,databa
 }
 
 
+// Pointer ownership is independent of GDevelop's repeated per-frame release flag.
+export function createPrimaryLockGesture({surface,context,inside}) {
+  const pointers=new Set(),control=new AbortController();let held=null,queued=null;
+  const cancel=()=>{held=null;queued=null;};
+  const listen=(type,fn)=>surface.addEventListener(type,fn,{capture:true,signal:control.signal});
+  listen('pointerdown',e=>{pointers.add(e.pointerId);queued=null;if(pointers.size!==1||!e.isPrimary||e.button!==0){held=null;return;}const c=context();held=c&&e.target===c.canvas&&inside(e,c)?{...c,pointerId:e.pointerId}:null;});
+  listen('pointerup',e=>{const c=context(),h=held;held=null;if(h&&pointers.size===1&&e.pointerId===h.pointerId&&e.isPrimary&&e.button===0&&c?.scene===h.scene&&c?.chestId===h.chestId&&e.target===h.canvas&&inside(e,h))queued=h;else queued=null;pointers.delete(e.pointerId);});
+  listen('pointercancel',e=>{pointers.delete(e.pointerId);cancel();});
+  listen('touchcancel',()=>{pointers.clear();cancel();});listen('blur',()=>{pointers.clear();cancel();});
+  return Object.freeze({cancel,take(scene,chestId){const q=queued;queued=null;return q?.scene===scene&&q?.chestId===chestId;},dispose(){cancel();pointers.clear();control.abort();}});
+}
+
 export function createGDevelopBridge() {
   if(globalThis.__lockLootD2PersonalExport?.bridgeVersion!==BRIDGE_VERSION)throw Error('PERSONAL_EXPORT_REQUIRED');
   const environment={href:location.href,marker:globalThis.__lockLootD2PersonalExport};
@@ -62,8 +74,14 @@ export function createGDevelopBridge() {
   // Fixed isolated target. Source access is confined to the original progress key.
   const owner='d2-personal-local-v1',databaseName='lockloot-d203c2-b4-1',config={uid:owner,databaseName};
   const drafts=createCodeDraftStore(config);
+  let lockUntil=0;
+  const lockGesture=createPrimaryLockGesture({surface:window,context:()=>{
+    const scene=visibleScene,state=scene?.__lockLootPersonalTraining;
+    if(!scene||!current(scene)||scene.getName()!=='TrainingScene'||!startupReady()||state?.phase!=='ready'||state.controller||state.needsFresh||notebook.open||overlay||releaseBarrier>0||Date.now()<lockUntil&&retryRequests.get(state)?.kind!=='ATTEMPT_CHEST')return null;
+    return {scene,chestId:state.chest?.chestId,canvas:scene.getGame().getRenderer().getCanvas()};
+  },inside:(e,c)=>{const r=c.canvas.getBoundingClientRect(),game=c.scene.getGame();return r.width>0&&r.height>0&&hit(one(c.scene,'Lock_Sprite'),(e.clientX-r.left)*game.getGameResolutionWidth()/r.width,(e.clientY-r.top)*game.getGameResolutionHeight()/r.height);}});
   function saveDraft(scene){const state=scene?.__lockLootPersonalTraining;if(!state?.draftInitialized||state.phase==='closed'||!state.chest)return;const code=scene.getVariables().get('enteredCode').getAsString();if(code===state.draftCode||!new RegExp('^[0-9]{'+state.chest.selection.codeLength+'}$').test(code))return;state.draftCode=code;state.draftUnsaved=!drafts.write(state.chest,code);}
-  const notebook=createNotebookView({...config,onModalChange:open=>{if(!open)releaseBarrier=Math.max(releaseBarrier,6);const scene=visibleScene;if(scene?.getName()==='TrainingScene'){scene.getVariables().get('backendAction').setString('');scene.getVariables().get('backendRequestPending').setBoolean(true);}}});
+  const notebook=createNotebookView({...config,onModalChange:open=>{lockGesture.cancel();if(!open)releaseBarrier=Math.max(releaseBarrier,6);const scene=visibleScene;if(scene?.getName()==='TrainingScene'){scene.getVariables().get('backendAction').setString('');scene.getVariables().get('backendRequestPending').setBoolean(true);}}});
   let startup=null,rawSolutions=null,journalConfig=null,startupLoad=null,startupFailure=null,closed=false,suspended=false,lifetime=new AbortController(),bridgePhase='LOADING',bridgeFailure=null;
   let rawCalendar=null,calendarGuard=null,calendarLevels=null,calendarView=null;
   const fetchControl=new AbortController();
@@ -121,7 +139,7 @@ export function createGDevelopBridge() {
   const retryRequests=new WeakMap();
   let overlay=null,releaseBarrier=0;
   function closeOverlay(){if(!overlay)return;const old=overlay;overlay=null;old.control.abort();old.root.remove();releaseBarrier=3;if(old.scene.__lockLootPersonalTraining)old.scene.getVariables().get('backendRequestPending').setBoolean(true);}
-  function showCrewDialog(scene,kind){
+  function showCrewDialog(scene,kind){lockGesture.cancel();
     closeOverlay();const state=scene.__lockLootPersonalSelection,training=scene.__lockLootPersonalTraining,t=(key,p={})=>translate(scene,key,p),control=new AbortController(),root=document.createElement('div');
     if(state){state.controller?.abort();state.controller=null;state.refreshPending=false;state.nextRefresh=0;}
     root.dataset.lockLootCrewDialog=kind;Object.assign(root.style,{position:'fixed',inset:'0',zIndex:'100000',background:'rgba(9,34,44,.88)',display:'flex',alignItems:'center',justifyContent:'center',padding:'16px',boxSizing:'border-box',touchAction:'none'});
@@ -182,11 +200,11 @@ export function createGDevelopBridge() {
     if(scene.getName()==='MainMenu'&&pendingSolutionScene!==scene){const menu=menuRefresh.get(scene),reopen=menu?.opening===true;if(menu){menu.controller?.abort();menu.pending=false;menu.next=0;}solutionQuerySerial++;if(reopen)void openLastSolution(scene);}
     if(scene.getName()==='SolutionScene')void refreshSolutionScene(scene,true);
   }
-  const visibilityChanged=()=>{if(document.visibilityState==='visible')wakeVisibleScene();};
+  const visibilityChanged=()=>{lockGesture.cancel();if(document.visibilityState==='visible')wakeVisibleScene();};
   window.addEventListener('focus',wakeVisibleScene);document.addEventListener('visibilitychange',visibilityChanged);
-  function abortPersonalPurchase(scene){saveDraft(scene);notebook.leave(scene);imprint.leave(scene);const decoration=scene.__lockLootPersonalSelection?.decoration;if(decoration){decoration.parent?.removeChild(decoration);decoration.destroy();scene.__lockLootPersonalSelection.decoration=null;}calendarView?.leave(scene);journal?.leave(scene);if(overlay?.scene===scene)closeOverlay();scene.__lockLootPersonalTraining?.controller?.abort();scene.__lockLootPersonalTraining?.refreshController?.abort();scene.__lockLootPersonalSelection?.controller?.abort();solutionRefresh?.abort();solutionRefresh=null;solutionNext=0;const menu=menuRefresh.get(scene);menu?.controller?.abort();if(menu){menu.pending=false;menu.opening=false;menu.next=0;}solutionQuerySerial++;pendingSolutionScene=null;lastSolution=null;if(solutionHandoffScene===scene)solutionHandoffScene=null;else openedSolution=null;}
+  function abortPersonalPurchase(scene){lockGesture.cancel();saveDraft(scene);notebook.leave(scene);imprint.leave(scene);const decoration=scene.__lockLootPersonalSelection?.decoration;if(decoration){decoration.parent?.removeChild(decoration);decoration.destroy();scene.__lockLootPersonalSelection.decoration=null;}calendarView?.leave(scene);journal?.leave(scene);if(overlay?.scene===scene)closeOverlay();scene.__lockLootPersonalTraining?.controller?.abort();scene.__lockLootPersonalTraining?.refreshController?.abort();scene.__lockLootPersonalSelection?.controller?.abort();solutionRefresh?.abort();solutionRefresh=null;solutionNext=0;const menu=menuRefresh.get(scene);menu?.controller?.abort();if(menu){menu.pending=false;menu.opening=false;menu.next=0;}solutionQuerySerial++;pendingSolutionScene=null;lastSolution=null;if(solutionHandoffScene===scene)solutionHandoffScene=null;else openedSolution=null;}
   gdjs.callbacksRuntimeSceneUnloading.push(abortPersonalPurchase);
-  function clearStartupViews(){lifetime.abort();solutionRefresh?.abort();solutionRefresh=null;solutionNext=0;bridgePhase='SUSPENDED';wallet=null;lastSolution=null;openedSolution=null;pendingSolutionScene=null;closeOverlay();const scene=visibleScene?.getGame()?.getSceneStack()?.getCurrentScene?.()||visibleScene;if(scene){abortPersonalPurchase(scene);delete scene.__lockLootPersonalTraining;delete scene.__lockLootPersonalSelection;delete scene.__lockLootSolutionState;menuRefresh.delete(scene);if(scene.getName()==='SolutionScene'){
+  function clearStartupViews(){lockGesture.cancel();lifetime.abort();solutionRefresh?.abort();solutionRefresh=null;solutionNext=0;bridgePhase='SUSPENDED';wallet=null;lastSolution=null;openedSolution=null;pendingSolutionScene=null;closeOverlay();const scene=visibleScene?.getGame()?.getSceneStack()?.getCurrentScene?.()||visibleScene;if(scene){abortPersonalPurchase(scene);delete scene.__lockLootPersonalTraining;delete scene.__lockLootPersonalSelection;delete scene.__lockLootSolutionState;menuRefresh.delete(scene);if(scene.getName()==='SolutionScene'){
     for(let i=0;i<12;i++){text(scene,'SolutionDigit'+i,'—');text(scene,'SolutionPositionLabel'+i,'');}
     for(let i=0;i<10;i++)text(scene,'SolutionHintText'+i,'');for(let i=0;i<4;i++)text(scene,'SolutionTermLabel'+i,'');
     for(const name of ['SolutionDialogText','SolutionDialogCalculation','SolutionDialogResult','SolutionDialogIntermediate','SolutionDialogSplitLeft','SolutionDialogSplitRight','SolutionPageTitle','SolutionPageIndicator'])text(scene,name,'');
@@ -392,9 +410,10 @@ export function createGDevelopBridge() {
     const draftWarning=state.draftUnsaved?(scene.getGame().__lockLootI18n.language==='en'?'Your code is saved only for this session.':'Deine Zahlen bleiben nur für diese Sitzung gespeichert.'):'';
     notebook.tick(scene,state,{blocked:!!overlay,message:[state.message?t(state.message):'',draftWarning].filter(Boolean).join('\n')});
     for(const name of ['PersonalTrainingStatusPlate','TxtStatus'])one(scene,name)?.hide(!!state.chest);
-    if(notebook.open||overlay?.scene===scene||releaseBarrier>0){vars.get('backendAction').setString('');vars.get('backendRequestPending').setBoolean(true);if(releaseBarrier>0)releaseBarrier--;return;}
+    if(notebook.open||overlay?.scene===scene||releaseBarrier>0){lockGesture.cancel();vars.get('backendAction').setString('');vars.get('backendRequestPending').setBoolean(true);if(releaseBarrier>0)releaseBarrier--;return;}
     if(state.phase==='ready'&&!state.controller&&!state.needsFresh)vars.get('backendRequestPending').setBoolean(false);
-    const action=vars.get('backendAction').getAsString();vars.get('backendAction').setString('');
+    const legacyAction=vars.get('backendAction').getAsString();vars.get('backendAction').setString('');
+    const action=lockGesture.take(scene,state.chest?.chestId)?'attempt':legacyAction==='attempt'?'':legacyAction;
     if(gdjs.evtTools.input.isMouseButtonReleased(scene,'Left')){
       const x=gdjs.evtTools.input.getCursorX(scene,'UI',0),y=gdjs.evtTools.input.getCursorY(scene,'UI',0);
       if(['HintPrevButton','HintNextButton'].some(n=>hit(one(scene,n),x,y)))state.showFeedback=false;
@@ -407,6 +426,7 @@ export function createGDevelopBridge() {
       else if(action==='attempt'&&wallet.lockpicks<1)state.message='no_lockpick';
       else{
         state.refreshController?.abort();state.refreshController=null;state.refreshPending=false;const token=++state.serial;
+        if(action==='attempt'&&!retry)lockUntil=Date.now()+5000;
         state.phase=action==='hint'?'buying':'attempting';state.message=action==='hint'?'purchase_pending':'checking';state.controller=new AbortController();
         vars.get('backendRequestPending').setBoolean(true);
         let request=retry;
@@ -425,13 +445,13 @@ export function createGDevelopBridge() {
           }).catch(async error=>{
             if(!current(scene)||state.serial!==token)return;
             if(['CAS_CONFLICT','HEAD_CHEST_MISMATCH','READSET_CHANGED'].includes(error.code)){
-              retryRequests.delete(state);
+              retryRequests.delete(state);if(action==='attempt')lockUntil=0;
               try{const fresh=await view.snapshot({isCurrent:()=>current(scene)&&state.serial===token});if(current(scene)&&state.serial===token){state.showFeedback=false;state.message='stale_retry';state.phase='ready';applySnapshot(fresh);}}
               catch{if(current(scene)){state.phase='error';state.message='error';}}
             }else if(current(scene)){
-              const permanent=['INSUFFICIENT_COOKIES','INSUFFICIENT_LOCKPICKS','INVALID_ATTEMPT_CODE','SUCCESS_PENDING_B','HEAD_CHEST_MISMATCH'].includes(error.code);
-              if(permanent)retryRequests.delete(state);
-              state.phase='ready';state.showFeedback=false;state.message=error.code==='INSUFFICIENT_COOKIES'?'not_enough':error.code==='INSUFFICIENT_LOCKPICKS'?'no_lockpick':error.code==='SUCCESS_PENDING_B'?'success_pending':error.code==='INVALID_ATTEMPT_CODE'?'invalid_code':action==='attempt'?'attempt_retry':'action_retry';
+              const permanent=['INSUFFICIENT_COOKIES','INSUFFICIENT_LOCKPICKS','INVALID_ATTEMPT_CODE','SUCCESS_PENDING_B','HEAD_CHEST_MISMATCH','ATTEMPT_COOLDOWN'].includes(error.code);
+              if(permanent){retryRequests.delete(state);if(action==='attempt')lockUntil=error.code==='ATTEMPT_COOLDOWN'&&Number.isSafeInteger(error.retryAt)?error.retryAt:0;}
+              state.phase='ready';state.showFeedback=false;state.message=error.code==='ATTEMPT_COOLDOWN'?null:error.code==='INSUFFICIENT_COOKIES'?'not_enough':error.code==='INSUFFICIENT_LOCKPICKS'?'no_lockpick':error.code==='SUCCESS_PENDING_B'?'success_pending':error.code==='INVALID_ATTEMPT_CODE'?'invalid_code':action==='attempt'?'attempt_retry':'action_retry';
             }
           }).finally(()=>{if(state.serial===token){state.controller=null;if(current(scene))vars.get('backendRequestPending').setBoolean(!!overlay||releaseBarrier>0);}});
         }catch{retryRequests.delete(state);state.controller=null;state.phase='ready';state.message='invalid_code';vars.get('backendRequestPending').setBoolean(false);}
@@ -464,5 +484,5 @@ export function createGDevelopBridge() {
     for(const name of ['Debug_CorrectCode','Debug_EnteredCode','Debug_digitValue','Debug_digit','TxtCode_richtig','TxtCode_falsch'])for(const o of scene.getObjects(name)){if(o.setString)o.setString('');o.hide();}
   }
   async function openLastSolution(scene){if(!current(scene))return;const menu=menuRefresh.get(scene);menu?.controller?.abort();if(menu){menu.pending=true;menu.opening=true;menu.next=Infinity;}const token=++solutionQuerySerial;lastSolution=null;openedSolution=null;pendingSolutionScene=null;try{const s=await solutions.lastSolution({isCurrent:()=>current(scene)&&token===solutionQuerySerial});if(current(scene)&&token===solutionQuerySerial&&s.status==='AVAILABLE'){lastSolution=c.freeze(s.solution);openedSolution=lastSolution;pendingSolutionScene=scene;}}catch{if(current(scene)&&token===solutionQuerySerial)lastSolution=null;}finally{if(menu&&token===solutionQuerySerial){menu.pending=!!pendingSolutionScene;menu.opening=false;menu.next=Date.now()+1000;}}}
-  return Object.freeze({bridgeVersion:BRIDGE_VERSION,get ready(){return ready;},observeScene:scene=>{visibleScene=scene;imprint.tick(scene);if(scene.getName()!=='TrainingScene')notebook.leave();if(scene.getName()==='SolutionScene'&&Date.now()>=solutionNext)void refreshSolutionScene(scene);},startupState:()=>Object.freeze({...startupState(),legacySolutionConnected:startupReady()&&!!rawSolutions,calendarMode:startupReady()&&rawCalendar?'FREE_LOCAL':'PRESERVE_ONLY'}),retryStartup,preservedAssets:()=>startupReady()?startup.assets():null,preview,start,restore:service.restore,tickSelection,tickTraining,noWallet,tickCalendar,tickJournal,saveJournalAlias,recheckJournal,lastSolutionAvailable:()=>startupReady()&&!!lastSolution,openLastSolution,solutionController:Object.freeze({currentSnapshot:()=>startupReady()?openedSolution:null}),async close(){notebook.dispose();imprint.dispose();closed=true;fetchControl.abort();clearStartupViews();window.removeEventListener('storage',journalStorageChanged);window.removeEventListener('focus',wakeVisibleScene);window.removeEventListener('pagehide',pageHidden);window.removeEventListener('pageshow',pageShown);document.removeEventListener('visibilitychange',visibilityChanged);const i=gdjs.callbacksRuntimeSceneUnloading.indexOf(abortPersonalPurchase);if(i>=0)gdjs.callbacksRuntimeSceneUnloading.splice(i,1);await Promise.all([startup?.close(),journal?.close(),calendarView?.close(),calendarGuard?.close(),rawCalendar?.close(),view.close(),buyer.close(),attempts.close(),solutions.close(),service.close()]);}});
+  return Object.freeze({bridgeVersion:BRIDGE_VERSION,get ready(){return ready;},observeScene:scene=>{visibleScene=scene;imprint.tick(scene);if(scene.getName()!=='TrainingScene')notebook.leave();if(scene.getName()==='SolutionScene'&&Date.now()>=solutionNext)void refreshSolutionScene(scene);},startupState:()=>Object.freeze({...startupState(),legacySolutionConnected:startupReady()&&!!rawSolutions,calendarMode:startupReady()&&rawCalendar?'FREE_LOCAL':'PRESERVE_ONLY'}),retryStartup,preservedAssets:()=>startupReady()?startup.assets():null,preview,start,restore:service.restore,tickSelection,tickTraining,noWallet,tickCalendar,tickJournal,saveJournalAlias,recheckJournal,lastSolutionAvailable:()=>startupReady()&&!!lastSolution,openLastSolution,solutionController:Object.freeze({currentSnapshot:()=>startupReady()?openedSolution:null}),async close(){lockGesture.dispose();notebook.dispose();imprint.dispose();closed=true;fetchControl.abort();clearStartupViews();window.removeEventListener('storage',journalStorageChanged);window.removeEventListener('focus',wakeVisibleScene);window.removeEventListener('pagehide',pageHidden);window.removeEventListener('pageshow',pageShown);document.removeEventListener('visibilitychange',visibilityChanged);const i=gdjs.callbacksRuntimeSceneUnloading.indexOf(abortPersonalPurchase);if(i>=0)gdjs.callbacksRuntimeSceneUnloading.splice(i,1);await Promise.all([startup?.close(),journal?.close(),calendarView?.close(),calendarGuard?.close(),rawCalendar?.close(),view.close(),buyer.close(),attempts.close(),solutions.close(),service.close()]);}});
 }
