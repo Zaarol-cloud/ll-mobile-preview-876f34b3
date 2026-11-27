@@ -6,7 +6,8 @@ const CSS = `
 .ll-notebook button:focus-visible{outline:3px solid #00aeb4;outline-offset:2px}
 .ll-note-mini{position:fixed;z-index:10001;border:0;background:transparent center/100% 100% no-repeat;color:#342212;padding:0;font-family:Georgia,serif;display:grid;grid-template-rows:24% 46% 20%;align-content:center;text-align:center;padding-left:10%;padding-right:8%}
 .ll-note-mini strong{font-style:italic;font-size:1em;align-self:center}
-.ll-note-mini .ll-mini-digits{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);font-size:1.24em;font-style:italic;line-height:1.1;align-items:center}
+.ll-note-mini .ll-mini-digits{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;font-size:1.24em;font-style:italic;line-height:1.1}
+.ll-note-mini .ll-mini-digits span{flex:0 0 20%;height:50%;display:grid;place-items:center}
 .ll-note-mini small{font-family:Arial,sans-serif;font-size:.72em;align-self:center;transform:translateY(-4px)}
 .ll-note-struck{color:#8a6a43;text-decoration:line-through;text-decoration-thickness:1.5px;text-decoration-color:#745433}
 .ll-note-target{position:fixed;z-index:10000;padding:0;border:0;background:transparent;touch-action:none}
@@ -63,8 +64,9 @@ export function createNotebookView({databaseName,uid,onModalChange=()=>{}}) {
     miniTitle.textContent=positionTitle(notes.selected);
     miniCaption.textContent=label('Antippen: alle Notizen','Tap: all notes');
     mini.setAttribute('aria-label',positionTitle(notes.selected)+'. '+label('Alle Notizen öffnen','Open all notes'));
-    // Keep the familiar 0–4 / 5–9 positions; eliminated candidates leave blank slots.
-    miniDigits.forEach((e,d)=>{e.style.visibility=notes.masks[notes.selected]&(1<<d)?'visible':'hidden';});
+    // Remaining candidates keep numeric order, centered in rows of at most five.
+    miniDigits.forEach((e,d)=>{e.textContent=String(d);e.style.display=notes.masks[notes.selected]&(1<<d)?'':'none';});
+    if(!notes.masks[notes.selected]){miniDigits[0].textContent='—';miniDigits[0].style.display='';}
     for(let i=0;i<cards.length;i++){
       const card=cards[i];card.setAttribute('aria-pressed',String(i===notes.selected));card.setAttribute('aria-label',positionTitle(i));card.firstChild.textContent=en()?'Pos. '+(i+1):positionTitle(i);
       const digits=card.lastChild;digits.replaceChildren();for(let d=0;d<10;d++)if(notes.masks[i]&(1<<d))digits.append(el('span','',String(d)));
