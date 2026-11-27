@@ -114,7 +114,7 @@ export function createNotebookView({databaseName,uid,onModalChange=()=>{}}) {
     const layer=scene.getLayer('Interaction');
     targets.forEach((button,i)=>{const slot=slots[i];if(!slot||slot.isHidden()){button.hidden=true;return;}button.hidden=false;const a=layer.convertInverseCoords(slot.getX(),slot.getY()-55),b=layer.convertInverseCoords(slot.getX()+slot.getWidth(),slot.getY()-9);place(button,a[0],a[1],b[0]-a[0],b[1]-a[1]);});
     const slot=slots[notes.selected];marker.hidden=!slot||slot.isHidden();if(slot){const a=layer.convertInverseCoords(slot.getX()-3,slot.getY()-3),b=layer.convertInverseCoords(slot.getX()+slot.getWidth()+3,slot.getY()+slot.getHeight()+3);place(marker,a[0],a[1],b[0]-a[0],b[1]-a[1]);}
-    toast.style.left=(r.left+25*sx)+'px';toast.style.top=(r.top+1215*sy)+'px';toast.style.width=(550*sx)+'px';
+    toast.style.left=(r.left+25*sx)+'px';toast.style.top=(r.bottom-6*sy)+'px';toast.style.transform='translateY(-100%)';toast.style.width=(550*sx)+'px';
   }
   function leave(next) {if(next&&next!==scene)return;close();root?.remove();style?.remove();root=mini=marker=toast=style=null;targets=[];miniDigits=[];scene=null;owner=null;notes=null;chest=null;lastSignature='';}
   function tick(next,state,{blocked:externalBlocked=false,message=''}={}) {

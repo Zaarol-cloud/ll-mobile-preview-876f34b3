@@ -41,6 +41,19 @@ const hit = (o,x,y) => {
 };
 const selectionInput = s => c.selectionInput(s);
 
+// User input only: never a solution, purchase, wallet or shared progress record.
+export function createCodeDraftStore({storage=()=>globalThis.localStorage,databaseName,uid}) {
+  if(!databaseName||!uid)throw Error('INVALID_DRAFT_OWNER');
+  const memory=new Map(),unsaved=new Set();
+  function key(chest){const length=chest?.selection?.codeLength;if(typeof chest?.chestId!=='string'||!chest.chestId||![8,10,12].includes(length))throw Error('INVALID_DRAFT_CHEST');return 'lockloot.code-draft.v1:'+JSON.stringify([databaseName,uid,chest.chestId,length]);}
+  const valid=(chest,code)=>typeof code==='string'&&code.length===chest.selection.codeLength&&/^[0-9]+$/.test(code);
+  function read(chest){const k=key(chest);if(unsaved.has(k))return {code:memory.get(k)??null,persistent:false};try{const raw=storage().getItem(k);if(raw===null){memory.set(k,null);return {code:null,persistent:true};}const data=JSON.parse(raw);if(data?.version!==1||!valid(chest,data.code)){memory.set(k,null);return {code:null,persistent:true};}memory.set(k,data.code);return {code:data.code,persistent:true};}catch{return {code:memory.get(k)??null,persistent:false};}}
+  function write(chest,code){const k=key(chest);if(!valid(chest,code))throw Error('INVALID_DRAFT_CODE');memory.set(k,code);try{storage().setItem(k,JSON.stringify({version:1,code}));unsaved.delete(k);return true;}catch{unsaved.add(k);return false;}}
+  function remove(chest){const k=key(chest);memory.set(k,null);try{storage().removeItem(k);unsaved.delete(k);}catch{unsaved.add(k);}}
+  return Object.freeze({read,write,remove});
+}
+
+
 export function createGDevelopBridge() {
   if(globalThis.__lockLootD2PersonalExport?.bridgeVersion!==BRIDGE_VERSION)throw Error('PERSONAL_EXPORT_REQUIRED');
   const environment={href:location.href,marker:globalThis.__lockLootD2PersonalExport};
@@ -48,6 +61,8 @@ export function createGDevelopBridge() {
   const imprint=createImprintView();
   // Fixed isolated target. Source access is confined to the original progress key.
   const owner='d2-personal-local-v1',databaseName='lockloot-d203c2-b4-1',config={uid:owner,databaseName};
+  const drafts=createCodeDraftStore(config);
+  function saveDraft(scene){const state=scene?.__lockLootPersonalTraining;if(!state?.draftInitialized||state.phase==='closed'||!state.chest)return;const code=scene.getVariables().get('enteredCode').getAsString();if(code===state.draftCode||!new RegExp('^[0-9]{'+state.chest.selection.codeLength+'}$').test(code))return;state.draftCode=code;state.draftUnsaved=!drafts.write(state.chest,code);}
   const notebook=createNotebookView({...config,onModalChange:open=>{if(!open)releaseBarrier=Math.max(releaseBarrier,6);const scene=visibleScene;if(scene?.getName()==='TrainingScene'){scene.getVariables().get('backendAction').setString('');scene.getVariables().get('backendRequestPending').setBoolean(true);}}});
   let startup=null,rawSolutions=null,journalConfig=null,startupLoad=null,startupFailure=null,closed=false,suspended=false,lifetime=new AbortController(),bridgePhase='LOADING',bridgeFailure=null;
   let rawCalendar=null,calendarGuard=null,calendarLevels=null,calendarView=null;
@@ -169,7 +184,7 @@ export function createGDevelopBridge() {
   }
   const visibilityChanged=()=>{if(document.visibilityState==='visible')wakeVisibleScene();};
   window.addEventListener('focus',wakeVisibleScene);document.addEventListener('visibilitychange',visibilityChanged);
-  function abortPersonalPurchase(scene){notebook.leave(scene);imprint.leave(scene);const decoration=scene.__lockLootPersonalSelection?.decoration;if(decoration){decoration.parent?.removeChild(decoration);decoration.destroy();scene.__lockLootPersonalSelection.decoration=null;}calendarView?.leave(scene);journal?.leave(scene);if(overlay?.scene===scene)closeOverlay();scene.__lockLootPersonalTraining?.controller?.abort();scene.__lockLootPersonalTraining?.refreshController?.abort();scene.__lockLootPersonalSelection?.controller?.abort();solutionRefresh?.abort();solutionRefresh=null;solutionNext=0;const menu=menuRefresh.get(scene);menu?.controller?.abort();if(menu){menu.pending=false;menu.opening=false;menu.next=0;}solutionQuerySerial++;pendingSolutionScene=null;lastSolution=null;if(solutionHandoffScene===scene)solutionHandoffScene=null;else openedSolution=null;}
+  function abortPersonalPurchase(scene){saveDraft(scene);notebook.leave(scene);imprint.leave(scene);const decoration=scene.__lockLootPersonalSelection?.decoration;if(decoration){decoration.parent?.removeChild(decoration);decoration.destroy();scene.__lockLootPersonalSelection.decoration=null;}calendarView?.leave(scene);journal?.leave(scene);if(overlay?.scene===scene)closeOverlay();scene.__lockLootPersonalTraining?.controller?.abort();scene.__lockLootPersonalTraining?.refreshController?.abort();scene.__lockLootPersonalSelection?.controller?.abort();solutionRefresh?.abort();solutionRefresh=null;solutionNext=0;const menu=menuRefresh.get(scene);menu?.controller?.abort();if(menu){menu.pending=false;menu.opening=false;menu.next=0;}solutionQuerySerial++;pendingSolutionScene=null;lastSolution=null;if(solutionHandoffScene===scene)solutionHandoffScene=null;else openedSolution=null;}
   gdjs.callbacksRuntimeSceneUnloading.push(abortPersonalPurchase);
   function clearStartupViews(){lifetime.abort();solutionRefresh?.abort();solutionRefresh=null;solutionNext=0;bridgePhase='SUSPENDED';wallet=null;lastSolution=null;openedSolution=null;pendingSolutionScene=null;closeOverlay();const scene=visibleScene?.getGame()?.getSceneStack()?.getCurrentScene?.()||visibleScene;if(scene){abortPersonalPurchase(scene);delete scene.__lockLootPersonalTraining;delete scene.__lockLootPersonalSelection;delete scene.__lockLootSolutionState;menuRefresh.delete(scene);if(scene.getName()==='SolutionScene'){
     for(let i=0;i<12;i++){text(scene,'SolutionDigit'+i,'—');text(scene,'SolutionPositionLabel'+i,'');}
@@ -354,16 +369,18 @@ export function createGDevelopBridge() {
         scene.__lockLootTrainingBackend={personalBridgeVersion:1,currentChest:{chestId:chest.chestId,codeLength:chest.selection.codeLength,profileId:chest.selection.profileId,packageCount:chest.selection.packageCount,hintGeneratorVersion:4},hintState:chest.hintState,endLocked:false};
         vars.get('activeCodeLength').setNumber(chest.selection.codeLength);
         vars.get('backendInitState').setString('personal-ready');
-        for(let i=0;i<12;i++){vars.get('digit'+i+'Value').setNumber(0);const d=one(scene,'digit'+i);if(d)d.setString('0');}
-        vars.get('enteredCode').setString('0'.repeat(chest.selection.codeLength));
+        const draft=drafts.read(chest),code=draft.code??'0'.repeat(chest.selection.codeLength);
+        for(let i=0;i<12;i++){const value=code[i]??'0';vars.get('digit'+i+'Value').setNumber(Number(value));const d=one(scene,'digit'+i);if(d)d.setString(value);}
+        vars.get('enteredCode').setString(code);state.draftCode=code;state.draftUnsaved=!draft.persistent;state.draftInitialized=true;
       }).catch(()=>{if(current(scene)){state.phase='error';vars.get('backendInitState').setString('personal-error');}});
     }
     const state=scene.__lockLootPersonalTraining;
     if(state.navigate){const target=state.navigate;state.navigate=null;gdjs.evtTools.runtimeScene.replaceScene(scene,target,false);return;}
     for(const name of ['CrewCodeButton','CrewCodeButtonPlate'])one(scene,name)?.hide(true);
     if(state.phase==='closed'){notebook.leave(scene);vars.get('backendAction').setString('');for(const name of ['PersonalTrainingStatusPlate','TxtStatus'])one(scene,name)?.hide(true);return;}
+    saveDraft(scene);
     function applySnapshot(result){wallet=result.wallet;state.snapshot=result;
-      if(!result.chest||result.activeChestId!==state.chest?.chestId){state.phase='closed';state.navigate='MainMenu';scene.__lockLootTrainingBackend.endLocked=true;vars.get('chestEndLocked').setBoolean(true);vars.get('backendAction').setString('');resetStartRequest();return;}
+      if(!result.chest||result.activeChestId!==state.chest?.chestId){if(state.chest)drafts.remove(state.chest);state.phase='closed';state.navigate='MainMenu';scene.__lockLootTrainingBackend.endLocked=true;vars.get('chestEndLocked').setBoolean(true);vars.get('backendAction').setString('');resetStartRequest();return;}
       const changedFeedback=result.personal.activeAttempts.bookedAttemptCount!==state.chestAttemptCount;state.chestAttemptCount=result.personal.activeAttempts.bookedAttemptCount;state.chest=result.chest;scene.__lockLootTrainingBackend.hintState=result.chest.hintState;if(changedFeedback&&result.personal.activeAttempts.lastFeedback)state.showFeedback=true;
     }
     // A scene never keeps spending against a chest closed in another tab.
@@ -372,7 +389,8 @@ export function createGDevelopBridge() {
     state.wake=()=>{if(state.phase!=='ready'||state.controller)return;state.refreshController?.abort();state.refreshPending=false;state.needsFresh=true;refresh();};
     if(state.phase==='ready'&&!state.refreshPending&&Date.now()>=state.nextRefresh)refresh();
     if(state.chest?.selection.modeId==='CREW'){const plate=move(scene,'CrewCodeButtonPlate',402,24,288,96),caption=move(scene,'CrewCodeButton',420,42,252,55);plate?.hide(false);caption?.hide(false);if(caption){caption.setCharacterSize(28);caption.setColor('255;244;206');caption.setY(72);}text(scene,'CrewCodeButton',t('crew_code'));if(!notebook.open&&!overlay&&releaseBarrier===0&&state.phase==='ready'&&!state.needsFresh&&gdjs.evtTools.input.isMouseButtonReleased(scene,'Left')&&hit(plate,gdjs.evtTools.input.getCursorX(scene,'UI',0),gdjs.evtTools.input.getCursorY(scene,'UI',0)))showCrewDialog(scene,'code');}
-    notebook.tick(scene,state,{blocked:!!overlay,message:state.message?t(state.message):''});
+    const draftWarning=state.draftUnsaved?(scene.getGame().__lockLootI18n.language==='en'?'Your code is saved only for this session.':'Deine Zahlen bleiben nur für diese Sitzung gespeichert.'):'';
+    notebook.tick(scene,state,{blocked:!!overlay,message:[state.message?t(state.message):'',draftWarning].filter(Boolean).join('\n')});
     for(const name of ['PersonalTrainingStatusPlate','TxtStatus'])one(scene,name)?.hide(!!state.chest);
     if(notebook.open||overlay?.scene===scene||releaseBarrier>0){vars.get('backendAction').setString('');vars.get('backendRequestPending').setBoolean(true);if(releaseBarrier>0)releaseBarrier--;return;}
     if(state.phase==='ready'&&!state.controller&&!state.needsFresh)vars.get('backendRequestPending').setBoolean(false);
@@ -402,7 +420,7 @@ export function createGDevelopBridge() {
             if(action==='attempt'&&result.receipt.outcome==='SUCCESS'){
               // The verified receipt supplies the closed presentation. Its
               // current snapshot intentionally has no newly invented chest.
-              resetStartRequest();lastSolution=null;openedSolution=null;state.snapshot=snapshot;state.phase='closed';state.showFeedback=false;scene.__lockLootTrainingBackend.chestEnd=c.freeze(result.receipt.summary);scene.__lockLootTrainingBackend.endLocked=true;vars.get('chestEndLocked').setBoolean(true);vars.get('backendAction').setString('');
+              drafts.remove(state.chest);resetStartRequest();lastSolution=null;openedSolution=null;state.snapshot=snapshot;state.phase='closed';state.showFeedback=false;scene.__lockLootTrainingBackend.chestEnd=c.freeze(result.receipt.summary);scene.__lockLootTrainingBackend.endLocked=true;vars.get('chestEndLocked').setBoolean(true);vars.get('backendAction').setString('');
             }else{state.phase='ready';state.showFeedback=action==='attempt';applySnapshot(snapshot);if(action==='hint'&&snapshot.chest)vars.get('displayedHintIndex').setNumber((snapshot.chest.hintState.purchasedPackageCount-1)*2);}
           }).catch(async error=>{
             if(!current(scene)||state.serial!==token)return;
