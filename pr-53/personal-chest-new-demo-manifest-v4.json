@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "kind": "isolated-new-demo-generator-v2",
-  "baselinePath": "prototypes/firebase-lock-attempt/tests/new-demo-browser-source-baseline-20261103.json",
-  "baselineHash": "b5e589db01f51637f157dd17aa3f3a45c8a5ced3c838d985dbd8a52c0bb2ab5b",
-  "moduleCount": 26,
+  "kind": "isolated-new-demo-generator-v4",
+  "baselinePath": "prototypes/firebase-lock-attempt/tests/new-demo-browser-source-baseline-package-order-20261127.json",
+  "baselineHash": "86f07285069e3d0437a9e5dbffe36f0e30f912e9dd70d8a3c1694e32dc2ec63c",
+  "moduleCount": 27,
   "entry": "prototypes/firebase-lock-attempt/functions/src/hints/personal-hint-assignment.cjs",
   "sourceHashes": {
     "prototypes/firebase-lock-attempt/functions/src/code-length-contract.cjs": "2d73a3a0d420c4a091a5641fbe8f440002343d1227013de52bd5a5dace5604ff",
     "prototypes/firebase-lock-attempt/functions/src/hints/beginner-information.cjs": "e214eb93f58ee1d161a19187d436615a5ae16fb653fba874fe0774c3c1a2615b",
-    "prototypes/firebase-lock-attempt/functions/src/hints/extended-hint-generator.cjs": "68ad831974f84240fd6cbe672680cfa3b00480811f358f73bc5a11a82e8f373f",
+    "prototypes/firebase-lock-attempt/functions/src/hints/extended-hint-generator.cjs": "6a9410f395f9e29d9bac46717f1ad37a06c7a416b6b19d44121ca6e11dc3412f",
     "prototypes/firebase-lock-attempt/functions/src/hints/gdevelop-generator-core-v2.cjs": "21318d42f4dee0c678e353525f3d71c3ff8353d3dfa123a8e88ec6a48f9bfb21",
     "prototypes/firebase-lock-attempt/functions/src/hints/gdevelop-generator-core-v3.cjs": "aeb3229bbf96fe81eb81c928a9d5e9c43016390207b8a953beadd7f03663d1ec",
     "prototypes/firebase-lock-attempt/functions/src/hints/gdevelop-generator-core.cjs": "74127d3684f2d0918ee9a916fcf327a3d7c8a33b88cd262a6cb3803d2834ecc4",
@@ -16,6 +16,7 @@
     "prototypes/firebase-lock-attempt/functions/src/hints/hint-localization.cjs": "2539575d731a73c1b1b580fde6dde48461e9ac16825a2c0c0918b7ddb86d4a8c",
     "prototypes/firebase-lock-attempt/functions/src/hints/new-demo-core-pair-memo.cjs": "9929344e50eeec2af85e5b66d0a01d8795fd3df5fcb504c3423a20555e297d3a",
     "prototypes/firebase-lock-attempt/functions/src/hints/new-demo-local-pair-cache.cjs": "aa5e759d01c611a97e9390b5e2193eae9d24508575411ba8b9724bf27769c315",
+    "prototypes/firebase-lock-attempt/functions/src/hints/new-demo-package-order.cjs": "50b2128968a6fcab3672c228912dd14aa06049a69420c7082ed7a0848ea1ba2f",
     "prototypes/firebase-lock-attempt/functions/src/hints/new-demo-precise-wording.cjs": "0e994fcbec008ee8f856f15e38a7ca7675646c2455fbcced3a744cb6e905ac56",
     "prototypes/firebase-lock-attempt/functions/src/hints/package-count-policy.cjs": "3b7aa92796644b9af956dd541760b1a40652f0b99fe6c4daab034a0a977fcb31",
     "prototypes/firebase-lock-attempt/functions/src/hints/personal-hint-assignment.cjs": "2f1b1c1935a7e812f3088732dd2488f308e53f5e9e3321382b96b40918903272",
@@ -49,6 +50,7 @@
       "./ranked-hint-generator.cjs": "prototypes/firebase-lock-attempt/functions/src/hints/ranked-hint-generator.cjs",
       "./v4-package-information.cjs": "prototypes/firebase-lock-attempt/functions/src/hints/v4-package-information.cjs",
       "./v4-package-repair.cjs": "prototypes/firebase-lock-attempt/functions/src/hints/v4-package-repair.cjs",
+      "./new-demo-package-order.cjs": "prototypes/firebase-lock-attempt/functions/src/hints/new-demo-package-order.cjs",
       "./v4-coverage-truth.cjs": "prototypes/firebase-lock-attempt/functions/src/hints/v4-coverage-truth.cjs",
       "./v4-repair-runtime.cjs": "prototypes/firebase-lock-attempt/functions/src/hints/v4-repair-runtime.cjs"
     },
@@ -68,6 +70,11 @@
     },
     "prototypes/firebase-lock-attempt/functions/src/hints/new-demo-local-pair-cache.cjs": {
       "./visible-hint-truth.cjs": "prototypes/firebase-lock-attempt/functions/src/hints/visible-hint-truth.cjs"
+    },
+    "prototypes/firebase-lock-attempt/functions/src/hints/new-demo-package-order.cjs": {
+      "./v4-coverage-truth.cjs": "prototypes/firebase-lock-attempt/functions/src/hints/v4-coverage-truth.cjs",
+      "./visible-hint-truth.cjs": "prototypes/firebase-lock-attempt/functions/src/hints/visible-hint-truth.cjs",
+      "./v4-package-information.cjs": "prototypes/firebase-lock-attempt/functions/src/hints/v4-package-information.cjs"
     },
     "prototypes/firebase-lock-attempt/functions/src/hints/new-demo-precise-wording.cjs": {},
     "prototypes/firebase-lock-attempt/functions/src/hints/package-count-policy.cjs": {
@@ -142,6 +149,6 @@
     "prototypes/firebase-lock-attempt/browser/personal-chest-browser-dependencies.mjs": "3ab3afaa572b6b0b43211fc52cc0a3cf5541858f03fb23e68e968afddda70d28",
     "prototypes/firebase-lock-attempt/browser/personal-chest-storage-contract.mjs": "861979812b8e27d990e948a2b4c3b6219bab2de710956f54ebd898bc638f402e"
   },
-  "bundleSha256": "8d2ae979b90f949200d465ee88bea2a60c1d6a34c9a94adc411d451acd84e29a",
+  "bundleSha256": "344d5a31bd00f6913aba9f8b8fce4dda7eb62aea9852cbbc8a97b8559c31d384",
   "scope": "Versioned generator artifact. Activation is controlled by the calling bridge; native generator coverage is verified; browser integration and release acceptance remain open."
 }

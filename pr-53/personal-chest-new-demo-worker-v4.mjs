@@ -1,5 +1,5 @@
 // Versioned new-demo worker, explicitly selected by the local demo bridge.
-import {assignments} from './personal-chest-new-demo-bundle-v2.mjs';
+import {assignments} from './personal-chest-new-demo-bundle-v4.mjs';
 import {contracts as c} from './personal-chest-browser-bundle.mjs';
 self.onmessage=event=>{
  let jobId;

@@ -1,4 +1,4 @@
-// New demo v2 static factories; source bodies unchanged except CRLF-to-LF.
+// New demo v4 static factories; source bodies unchanged except CRLF-to-LF.
 import {dependencies} from "./personal-chest-new-demo-dependencies.mjs";
 const factories={
 "prototypes/firebase-lock-attempt/functions/src/code-length-contract.cjs":function(module,exports,require){
@@ -121,6 +121,7 @@ const policy = require("./package-count-policy.cjs");
 const ranked = require("./ranked-hint-generator.cjs");
 const information = require("./v4-package-information.cjs");
 const packageRepair = require("./v4-package-repair.cjs");
+const {findProvenPackageOrder} = require("./new-demo-package-order.cjs");
 const {coverageHintIsTrue, requireKnownSourceTruth} =
   require("./v4-coverage-truth.cjs");
 
@@ -870,6 +871,33 @@ function provePrefixConditionedReplacement(previous, old, candidate,
   return excludedAssignments ? {excludedAssignments, rows,
     prefixHints: relevant.length} : null;
 }
+function applyProvenPackageOrder(context, finalizeSelection, cache, telemetry, candidateOrder) {
+  const probe = findProvenPackageOrder(context.selected, context.code);
+  telemetry.packageOrderSearch.push({candidateOrder, ...probe});
+  const receipt = telemetry.packageOrderSearch.at(-1);
+  if (!probe.order) return false;
+  if (probe.order.every((previous, next) => previous === next)) return true;
+
+  const original = structuredClone(context.selected);
+  const proposed = probe.order.flatMap((previous, next) =>
+    original.slice(previous * 2, previous * 2 + 2).map((hint, position) =>
+      ({...hint, packageNumber: next + 1, packagePosition: position + 1})));
+  context.selected.splice(0, context.selected.length, ...structuredClone(proposed));
+  try {
+    finalizeSelection();
+    validateEnglish(context);
+    verifyFinalPairwise(context, cache);
+    if (!sameOtherHints(proposed, context.selected, -1, context))
+      throw new Error("Paketreihenfolge hat die Bedeutung eines Hinweises verändert.");
+    receipt.refinalized = true;
+    return true;
+  } catch {
+    context.selected.splice(0, context.selected.length, ...original);
+    receipt.refinalized = false;
+    return false;
+  }
+}
+
 function improvePackageProgress(context, finalizeSelection, cache,
   telemetry) {
   const packageCount = context.packageCount;
@@ -1135,12 +1163,31 @@ function improveGeneralPackageContent(context, finalizeSelection,
 // and all saved-state readers keep their existing entry and contracts.
 const NEW_DEMO_POLICY_VERSION = "new-demo-ordinary-hints-v1";
 const NEW_DEMO_OWN_POLICY_VERSION = "both-own-before-uniqueness-v1";
+// A fixed-digit puzzle must not repeat at another position in the same chest.
+// Reuse the selection conflict hook so coverage and every repair share the rule.
+function isRepeatedFixedDigit(first, second) {
+  return /^T1-DIGIT-0[0-57-9]$/.test(first.id) && first.id === second.id;
+}
 function restrictNewDemoPools(context) {
+  const samePositionSet = context.samePositionSet;
+  context.samePositionSet = (first, second) =>
+    isRepeatedFixedDigit(first, second) || samePositionSet(first, second);
+  const candidatesConflict = context.candidatesConflict;
+  context.candidatesConflict = (first, second) =>
+    isRepeatedFixedDigit(first, second) || candidatesConflict(first, second);
   context.tierPools[5] = context.tierPools[5].filter(hint =>
     hint.id !== "T5-04");
   delete context.candidateGroups[5]["T5-04"];
 }
 function requireNewDemoHints(hints) {
+  const fixedDigits = new Set();
+  for (const hint of hints) {
+    if (!/^T1-DIGIT-0[0-57-9]$/.test(hint.id)) continue;
+    if (fixedDigits.has(hint.id)) {
+      throw new Error("Neue Demo wiederholt dasselbe Festziffer-Rätsel.");
+    }
+    fixedDigits.add(hint.id);
+  }
   if (hints.some(hint => hint.id === "T5-04" ||
       hint.intentionallyFalse === true || hint.truth === false ||
       hint.truthValue === false) ||
@@ -1283,6 +1330,8 @@ function generateWithPolicy(input, newDemo) {
     const cache = new Map();
     const sensitivityCache = new Map();
     let lastError;
+    const beginner = ["VERY_EASY", "EASY"].includes(configuration.profileId);
+    if (newDemo) telemetry.packageOrderSearch = [];
     for (let planIndex = 0; planIndex < SEARCH_LIMITS.plans; planIndex++) {
       telemetry.plans++;
       const gate = context.tier5Available && planIndex <
@@ -1290,64 +1339,92 @@ function generateWithPolicy(input, newDemo) {
       const plan = policy.planTierSlots({configuration,
         assignmentSeedHash: hash(`${policySeed}|plan-${planIndex}`),
         tier5Gate: gate});
-      for (let order = 0; order < SEARCH_LIMITS.candidateOrders; order++) {
+      // Probe the existing orders of the first plan before spending a scarce
+      // repair call on a later-stage proof gap. Reuse deferred selections.
+      const probeOrder = newDemo && planIndex === 0;
+      const deferred = [];
+      for (let slot = 0; slot < SEARCH_LIMITS.candidateOrders + deferred.length; slot++) {
         if (newDemo && demoRepair.ledger.calls >= demoRepair.ledger.maximumCalls)
           throw newDemoOwnExhausted(lastError);
-        telemetry.candidateOrders++;
+        const saved = deferred[slot - SEARCH_LIMITS.candidateOrders];
+        const order = saved ? saved.order : slot;
+        let paired;
         const repairCallsBefore = newDemo ? demoRepair.ledger.calls : 0;
         if (newDemo) telemetry.packageOwn = null;
         const seed = hash(`${policySeed}|${planIndex}|${order}`);
-        const selectionStarted = Date.now();
-        const selected = selectCandidates(context, plan, seed, order, cache,
-          sensitivityCache, telemetry);
-        if (!selected) {
+        let selected;
+        if (saved) {
+          selected = saved.selected;
+        } else {
+          telemetry.candidateOrders++;
+          const selectionStarted = Date.now();
+          selected = selectCandidates(context, plan, seed, order, cache,
+            sensitivityCache, telemetry);
+          if (!selected) {
+            telemetry.phaseMs.selection += Date.now() - selectionStarted;
+            continue;
+          }
+          paired = pairCandidates(context, selected, seed, order,
+            telemetry);
           telemetry.phaseMs.selection += Date.now() - selectionStarted;
-          continue;
+          if (!paired) continue;
         }
-        const paired = pairCandidates(context, selected, seed, order,
-          telemetry);
-        telemetry.phaseMs.selection += Date.now() - selectionStarted;
-        if (!paired) continue;
         context.selected.splice(0, context.selected.length,
-          ...structuredClone(paired));
+          ...structuredClone(saved ? saved.hints : paired));
         try {
-          const finalizationStarted = Date.now();
           let finalized;
-          try { finalized = finalizeSelection(); }
-          finally {
-            telemetry.phaseMs.finalization +=
-              Date.now() - finalizationStarted;
-          }
-          const validationStarted = Date.now();
-          validateEnglish(context);
-          telemetry.phaseMs.validation += Date.now() - validationStarted;
-          if (["VERY_EASY", "EASY"].includes(configuration.profileId)) {
-            context.quality = {cache};
-            const beginnerStarted = Date.now();
-            try {
-              const beginnerSelector = newDemo ? ranked.selectNewDemoBeginnerPasses :
-                ranked.selectBeginnerPasses;
-              finalized = beginnerSelector(context, plan,
-                finalized, seed, finalizeSelection, 3).selected;
-            } finally {
-              telemetry.phaseMs.beginnerPasses +=
-                Date.now() - beginnerStarted;
+          if (!saved) {
+            const finalizationStarted = Date.now();
+            try { finalized = finalizeSelection(); }
+            finally {
+              telemetry.phaseMs.finalization +=
+                Date.now() - finalizationStarted;
             }
-            const secondValidationStarted = Date.now();
+            const validationStarted = Date.now();
             validateEnglish(context);
-            telemetry.phaseMs.validation +=
-              Date.now() - secondValidationStarted;
+            telemetry.phaseMs.validation += Date.now() - validationStarted;
+            if (beginner) {
+              context.quality = {cache};
+              const beginnerStarted = Date.now();
+              try {
+                const beginnerSelector = newDemo ? ranked.selectNewDemoBeginnerPasses :
+                  ranked.selectBeginnerPasses;
+                finalized = beginnerSelector(context, plan,
+                  finalized, seed, finalizeSelection, 3).selected;
+              } finally {
+                telemetry.phaseMs.beginnerPasses +=
+                  Date.now() - beginnerStarted;
+              }
+              const secondValidationStarted = Date.now();
+              validateEnglish(context);
+              telemetry.phaseMs.validation +=
+                Date.now() - secondValidationStarted;
+            }
+            if (!repairFinalCoverage(context, finalizeSelection,
+                cache, telemetry)) {
+              telemetry.coverageRejected++;
+              throw new Error("Codeposition ohne positiven Abhängigkeitszeugen.");
+            }
           }
-          if (!repairFinalCoverage(context, finalizeSelection,
-              cache, telemetry)) {
-            telemetry.coverageRejected++;
-            throw new Error("Codeposition ohne positiven Abhängigkeitszeugen.");
+          const improve = () => {
+            improvePackageProgress(context, finalizeSelection,
+              cache, telemetry);
+            improveGeneralPackageContent(context, finalizeSelection,
+              cache, telemetry);
+          };
+          // The first beginner repair keeps the established strengthening path
+          // and its protected opportunity to improve the final survivor set.
+          if (beginner) improve();
+          const hasProvenOrder = probeOrder && !saved &&
+            (!beginner || demoRepair.ledger.calls > 0) &&
+            applyProvenPackageOrder(context, finalizeSelection, cache,
+              telemetry, order);
+          if (probeOrder && !beginner && !saved && !hasProvenOrder) {
+            deferred.push({order, selected, hints: structuredClone(context.selected)});
+            continue;
           }
-          improvePackageProgress(context, finalizeSelection,
-            cache, telemetry);
-          improveGeneralPackageContent(context, finalizeSelection,
-            cache, telemetry);
-          const ownBefore = newDemo ? packageCertificates(context.selected,
+          if (!beginner && !hasProvenOrder) improve();
+          let ownBefore = newDemo ? packageCertificates(context.selected,
             context.code, true, true, true) : null;
           let finalOwnCertificates = null, finalOwnBinding = null;
           const generationBinding = newDemo ? Object.freeze({generatorVersion:4,
@@ -1384,6 +1461,28 @@ function generateWithPolicy(input, newDemo) {
             repaired = demoRepair.invoke(planIndex, order, () => runRepair(nextTicket));
             (telemetry.ownContinuation ||= []).push({call:demoRepair.ledger.calls,
               ...repaired.metrics?.ownContinuation});
+          }
+          // If the first full beginner repair failed, try to salvage its
+          // finalized pairs before selecting and strengthening another set.
+          if (probeOrder && beginner && demoRepair.ledger.calls === 1 &&
+              packageRepair.matchesFinalOwnEvidence(context, generationBinding, repaired.ownEvidence) &&
+              repaired.ownEvidence.packages.some(item =>
+                item.classification !== "BOTH_OWN_POSITIVE")) {
+            const failed = demoRepair.ledger.attempts.at(-1);
+            if (applyProvenPackageOrder(context, finalizeSelection, cache,
+                telemetry, order) && telemetry.packageOrderSearch.at(-1).refinalized) {
+              failed.quality = "REJECTED";
+              failed.rejectionCode = "NEW_DEMO_OWN_QUALITY_REJECTED";
+              failed.finalOwnStatuses = repaired.ownEvidence.packages.map(item =>
+                item.classification === "BOTH_OWN_POSITIVE" ? "proven" :
+                  item.classification === "ALREADY_UNIQUE" ? "already-unique" :
+                  item.classification === "OWN_ZERO_BEFORE_UNIQUENESS" ? "own-zero" :
+                  "unknown");
+              telemetry.packageOrderSearch.at(-1).afterRepair = failed.call;
+              ownBefore = packageCertificates(context.selected, context.code,
+                true, true, true);
+              repaired = demoRepair.invoke(planIndex, order, runRepair);
+            }
           }
           if (repaired.repaired) telemetry.v4Repair =
             {witness: repaired.witness,
@@ -11868,6 +11967,130 @@ function certifyLocalPair(first, second, sourceCode, token) {
 module.exports = Object.freeze({createCache, certifyLocalPair, MAX_ENTRIES});
 
 },
+"prototypes/firebase-lock-attempt/functions/src/hints/new-demo-package-order.cjs":function(module,exports,require){
+"use strict";
+
+const {coverageHintIsTrue} = require("./v4-coverage-truth.cjs");
+const {visibleHintIsTrue} = require("./visible-hint-truth.cjs");
+const {MAX_ALTERNATIVES, MAX_TRUTH_EVALUATIONS} =
+  require("./v4-package-information.cjs");
+
+// Probe one fixed set of already-finalized pairs. This is only a search
+// ordering aid. The reordered set still needs live final own evidence.
+function findProvenPackageOrder(hints, source) {
+  const packageCount = hints.length / 2;
+  const unavailable = {order: null, sampledCodes: 0, truthReads: 0, visitedSubsets: 0};
+  if (!Number.isInteger(packageCount) || packageCount < 5 || packageCount > 10 ||
+      ![8, 10, 12].includes(source.length) ||
+      hints.some(hint => hint.id === "T5-04" || hint.intentionallyFalse ||
+        hint.truth !== true)) return unavailable;
+
+  const tier5Package = Math.floor(hints.findIndex(hint => hint.tier === 5) / 2);
+  const stateCount = 1 << packageCount;
+  const complete = stateCount - 1;
+  const possible = Array.from({length: packageCount}, () =>
+    [new Uint8Array(stateCount), new Uint8Array(stateCount)]);
+  const code = source.slice();
+  const maxSamples = Math.min(MAX_ALTERNATIVES,
+    Math.floor(MAX_TRUTH_EVALUATIONS / (2 * hints.length)));
+  let sampledCodes = 0;
+  let truthReads = 0;
+  const read = hint => {
+    truthReads += 2;
+    try {
+      const covered = coverageHintIsTrue(hint, code);
+      const visible = visibleHintIsTrue(hint, code);
+      return typeof covered === "boolean" && covered === visible ? covered : null;
+    } catch { return null; }
+  };
+  const sample = () => {
+    if (sampledCodes >= maxSamples) return false;
+    sampledCodes++;
+    let survives = 0, firstOwn = 0, secondOwn = 0;
+    for (let pair = 0; pair < packageCount; pair++) {
+      const first = read(hints[2 * pair]), second = read(hints[2 * pair + 1]);
+      const bit = 1 << pair;
+      if (first === true && second === true) survives |= bit;
+      if (first === false && second === true) firstOwn |= bit;
+      if (first === true && second === false) secondOwn |= bit;
+    }
+    for (let pair = 0; pair < packageCount; pair++) {
+      const bit = 1 << pair;
+      if (firstOwn & bit) possible[pair][0][survives] = 1;
+      if (secondOwn & bit) possible[pair][1][survives] = 1;
+    }
+    return true;
+  };
+  for (let position = 0; position < source.length; position++) {
+    for (let digit = 0; digit < 10; digit++) {
+      if (digit === source[position]) continue;
+      code[position] = digit;
+      sample();
+    }
+    code[position] = source[position];
+  }
+  for (const oldDigit of new Set(source)) {
+    for (let digit = 0; digit < 10; digit++) {
+      if (digit === oldDigit) continue;
+      for (let position = 0; position < source.length; position++) {
+        code[position] = source[position] === oldDigit ? digit : source[position];
+      }
+      sample();
+    }
+  }
+  code.splice(0, code.length, ...source);
+  pairs: for (let first = 0; first < source.length; first++) {
+    for (let second = first + 1; second < source.length; second++) {
+      for (let firstDigit = 0; firstDigit < 10; firstDigit++) {
+        if (firstDigit === source[first]) continue;
+        for (let secondDigit = 0; secondDigit < 10; secondDigit++) {
+          if (secondDigit === source[second]) continue;
+          code[first] = firstDigit;
+          code[second] = secondDigit;
+          if (!sample()) break pairs;
+        }
+      }
+      code[first] = source[first];
+      code[second] = source[second];
+    }
+  }
+
+  // A real witness satisfying more pairs also proves the same own
+  // contribution against any subset of those pairs.
+  for (const [first, second] of possible) {
+    for (let bit = 1; bit < stateCount; bit <<= 1) {
+      for (let prefix = 0; prefix < stateCount; prefix++) {
+        if (prefix & bit) continue;
+        first[prefix] |= first[prefix | bit];
+        second[prefix] |= second[prefix | bit];
+      }
+    }
+  }
+  const failed = new Uint8Array(stateCount);
+  const order = [];
+  let visitedSubsets = 0;
+  function find(prefix) {
+    if (prefix === complete) return true;
+    if (failed[prefix]) return false;
+    visitedSubsets++;
+    for (let pair = 0; pair < packageCount; pair++) {
+      const bit = 1 << pair;
+      if ((prefix & bit) || !possible[pair][0][prefix] ||
+          !possible[pair][1][prefix] ||
+          (pair === tier5Package) !== (order.length === tier5Package)) continue;
+      order.push(pair);
+      if (find(prefix | bit)) return true;
+      order.pop();
+    }
+    failed[prefix] = 1;
+    return false;
+  }
+  return {order: find(0) ? order : null, sampledCodes, truthReads, visitedSubsets};
+}
+
+module.exports = Object.freeze({findProvenPackageOrder});
+
+},
 "prototypes/firebase-lock-attempt/functions/src/hints/new-demo-precise-wording.cjs":function(module,exports,require){
 "use strict";
 
@@ -20082,7 +20305,7 @@ module.exports = Object.freeze({SCHEMA_VERSION, clientResult, empty, increment,
 
 }
 };
-const mappings={"prototypes/firebase-lock-attempt/functions/src/code-length-contract.cjs":{},"prototypes/firebase-lock-attempt/functions/src/hints/beginner-information.cjs":{"./visible-hint-truth.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/visible-hint-truth.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/extended-hint-generator.cjs":{"node:crypto":"node:crypto","./gdevelop-generator-core-v3.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/gdevelop-generator-core-v3.cjs","./beginner-information.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/beginner-information.cjs","./hint-distinctness.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/hint-distinctness.cjs","./hint-localization.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/hint-localization.cjs","./new-demo-precise-wording.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/new-demo-precise-wording.cjs","./package-count-policy.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/package-count-policy.cjs","./ranked-hint-generator.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/ranked-hint-generator.cjs","./v4-package-information.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-package-information.cjs","./v4-package-repair.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-package-repair.cjs","./v4-coverage-truth.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-coverage-truth.cjs","./v4-repair-runtime.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-repair-runtime.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/gdevelop-generator-core-v2.cjs":{},"prototypes/firebase-lock-attempt/functions/src/hints/gdevelop-generator-core-v3.cjs":{},"prototypes/firebase-lock-attempt/functions/src/hints/gdevelop-generator-core.cjs":{},"prototypes/firebase-lock-attempt/functions/src/hints/hint-distinctness.cjs":{"./visible-hint-truth.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/visible-hint-truth.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/hint-localization.cjs":{"./new-demo-precise-wording.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/new-demo-precise-wording.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/new-demo-core-pair-memo.cjs":{"./hint-distinctness.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/hint-distinctness.cjs","./new-demo-local-pair-cache.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/new-demo-local-pair-cache.cjs","./visible-hint-truth.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/visible-hint-truth.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/new-demo-local-pair-cache.cjs":{"./visible-hint-truth.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/visible-hint-truth.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/new-demo-precise-wording.cjs":{},"prototypes/firebase-lock-attempt/functions/src/hints/package-count-policy.cjs":{"node:crypto":"node:crypto"},"prototypes/firebase-lock-attempt/functions/src/hints/personal-hint-assignment.cjs":{"node:crypto":"node:crypto","./gdevelop-generator-core.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/gdevelop-generator-core.cjs","./gdevelop-generator-core-v2.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/gdevelop-generator-core-v2.cjs","./gdevelop-generator-core-v3.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/gdevelop-generator-core-v3.cjs","./extended-hint-generator.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/extended-hint-generator.cjs","./package-count-policy.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/package-count-policy.cjs","../code-length-contract.cjs":"prototypes/firebase-lock-attempt/functions/src/code-length-contract.cjs","./hint-localization.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/hint-localization.cjs","./ranked-hint-generator.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/ranked-hint-generator.cjs","./rank-tier-policy.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/rank-tier-policy.cjs","../statistics/player-statistics.cjs":"prototypes/firebase-lock-attempt/functions/src/statistics/player-statistics.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/rank-tier-policy.cjs":{"node:crypto":"node:crypto","../statistics/player-statistics.cjs":"prototypes/firebase-lock-attempt/functions/src/statistics/player-statistics.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/ranked-hint-generator.cjs":{"node:crypto":"node:crypto","./gdevelop-generator-core.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/gdevelop-generator-core.cjs","./gdevelop-generator-core-v2.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/gdevelop-generator-core-v2.cjs","./gdevelop-generator-core-v3.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/gdevelop-generator-core-v3.cjs","./hint-localization.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/hint-localization.cjs","./beginner-information.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/beginner-information.cjs","./hint-distinctness.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/hint-distinctness.cjs","./new-demo-core-pair-memo.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/new-demo-core-pair-memo.cjs","./rank-tier-policy.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/rank-tier-policy.cjs","../statistics/player-statistics.cjs":"prototypes/firebase-lock-attempt/functions/src/statistics/player-statistics.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/v4-coverage-truth.cjs":{"./visible-hint-truth.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/visible-hint-truth.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/v4-joint-pair-selection.cjs":{},"prototypes/firebase-lock-attempt/functions/src/hints/v4-logical-witness.cjs":{"./v4-coverage-truth.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-coverage-truth.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/v4-own-continuation.cjs":{},"prototypes/firebase-lock-attempt/functions/src/hints/v4-package-information.cjs":{"./v4-coverage-truth.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-coverage-truth.cjs","./visible-hint-truth.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/visible-hint-truth.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/v4-package-repair.cjs":{"node:assert/strict":"node:assert/strict","./v4-logical-witness.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-logical-witness.cjs","./v4-coverage-truth.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-coverage-truth.cjs","./visible-hint-truth.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/visible-hint-truth.cjs","./hint-distinctness.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/hint-distinctness.cjs","./v4-repair-runtime.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-repair-runtime.cjs","./v4-suffix-witness-guide.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-suffix-witness-guide.cjs","./v4-prefix-bridge.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-prefix-bridge.cjs","./v4-own-continuation.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-own-continuation.cjs","./v4-joint-pair-selection.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-joint-pair-selection.cjs","./beginner-information.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/beginner-information.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/v4-prefix-bridge.cjs":{"node:assert/strict":"node:assert/strict"},"prototypes/firebase-lock-attempt/functions/src/hints/v4-repair-runtime.cjs":{"node:assert/strict":"node:assert/strict"},"prototypes/firebase-lock-attempt/functions/src/hints/v4-suffix-witness-guide.cjs":{},"prototypes/firebase-lock-attempt/functions/src/hints/visible-hint-truth.cjs":{},"prototypes/firebase-lock-attempt/functions/src/statistics/player-statistics.cjs":{}};
+const mappings={"prototypes/firebase-lock-attempt/functions/src/code-length-contract.cjs":{},"prototypes/firebase-lock-attempt/functions/src/hints/beginner-information.cjs":{"./visible-hint-truth.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/visible-hint-truth.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/extended-hint-generator.cjs":{"node:crypto":"node:crypto","./gdevelop-generator-core-v3.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/gdevelop-generator-core-v3.cjs","./beginner-information.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/beginner-information.cjs","./hint-distinctness.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/hint-distinctness.cjs","./hint-localization.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/hint-localization.cjs","./new-demo-precise-wording.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/new-demo-precise-wording.cjs","./package-count-policy.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/package-count-policy.cjs","./ranked-hint-generator.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/ranked-hint-generator.cjs","./v4-package-information.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-package-information.cjs","./v4-package-repair.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-package-repair.cjs","./new-demo-package-order.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/new-demo-package-order.cjs","./v4-coverage-truth.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-coverage-truth.cjs","./v4-repair-runtime.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-repair-runtime.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/gdevelop-generator-core-v2.cjs":{},"prototypes/firebase-lock-attempt/functions/src/hints/gdevelop-generator-core-v3.cjs":{},"prototypes/firebase-lock-attempt/functions/src/hints/gdevelop-generator-core.cjs":{},"prototypes/firebase-lock-attempt/functions/src/hints/hint-distinctness.cjs":{"./visible-hint-truth.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/visible-hint-truth.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/hint-localization.cjs":{"./new-demo-precise-wording.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/new-demo-precise-wording.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/new-demo-core-pair-memo.cjs":{"./hint-distinctness.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/hint-distinctness.cjs","./new-demo-local-pair-cache.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/new-demo-local-pair-cache.cjs","./visible-hint-truth.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/visible-hint-truth.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/new-demo-local-pair-cache.cjs":{"./visible-hint-truth.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/visible-hint-truth.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/new-demo-package-order.cjs":{"./v4-coverage-truth.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-coverage-truth.cjs","./visible-hint-truth.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/visible-hint-truth.cjs","./v4-package-information.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-package-information.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/new-demo-precise-wording.cjs":{},"prototypes/firebase-lock-attempt/functions/src/hints/package-count-policy.cjs":{"node:crypto":"node:crypto"},"prototypes/firebase-lock-attempt/functions/src/hints/personal-hint-assignment.cjs":{"node:crypto":"node:crypto","./gdevelop-generator-core.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/gdevelop-generator-core.cjs","./gdevelop-generator-core-v2.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/gdevelop-generator-core-v2.cjs","./gdevelop-generator-core-v3.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/gdevelop-generator-core-v3.cjs","./extended-hint-generator.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/extended-hint-generator.cjs","./package-count-policy.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/package-count-policy.cjs","../code-length-contract.cjs":"prototypes/firebase-lock-attempt/functions/src/code-length-contract.cjs","./hint-localization.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/hint-localization.cjs","./ranked-hint-generator.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/ranked-hint-generator.cjs","./rank-tier-policy.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/rank-tier-policy.cjs","../statistics/player-statistics.cjs":"prototypes/firebase-lock-attempt/functions/src/statistics/player-statistics.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/rank-tier-policy.cjs":{"node:crypto":"node:crypto","../statistics/player-statistics.cjs":"prototypes/firebase-lock-attempt/functions/src/statistics/player-statistics.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/ranked-hint-generator.cjs":{"node:crypto":"node:crypto","./gdevelop-generator-core.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/gdevelop-generator-core.cjs","./gdevelop-generator-core-v2.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/gdevelop-generator-core-v2.cjs","./gdevelop-generator-core-v3.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/gdevelop-generator-core-v3.cjs","./hint-localization.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/hint-localization.cjs","./beginner-information.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/beginner-information.cjs","./hint-distinctness.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/hint-distinctness.cjs","./new-demo-core-pair-memo.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/new-demo-core-pair-memo.cjs","./rank-tier-policy.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/rank-tier-policy.cjs","../statistics/player-statistics.cjs":"prototypes/firebase-lock-attempt/functions/src/statistics/player-statistics.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/v4-coverage-truth.cjs":{"./visible-hint-truth.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/visible-hint-truth.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/v4-joint-pair-selection.cjs":{},"prototypes/firebase-lock-attempt/functions/src/hints/v4-logical-witness.cjs":{"./v4-coverage-truth.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-coverage-truth.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/v4-own-continuation.cjs":{},"prototypes/firebase-lock-attempt/functions/src/hints/v4-package-information.cjs":{"./v4-coverage-truth.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-coverage-truth.cjs","./visible-hint-truth.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/visible-hint-truth.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/v4-package-repair.cjs":{"node:assert/strict":"node:assert/strict","./v4-logical-witness.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-logical-witness.cjs","./v4-coverage-truth.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-coverage-truth.cjs","./visible-hint-truth.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/visible-hint-truth.cjs","./hint-distinctness.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/hint-distinctness.cjs","./v4-repair-runtime.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-repair-runtime.cjs","./v4-suffix-witness-guide.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-suffix-witness-guide.cjs","./v4-prefix-bridge.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-prefix-bridge.cjs","./v4-own-continuation.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-own-continuation.cjs","./v4-joint-pair-selection.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/v4-joint-pair-selection.cjs","./beginner-information.cjs":"prototypes/firebase-lock-attempt/functions/src/hints/beginner-information.cjs"},"prototypes/firebase-lock-attempt/functions/src/hints/v4-prefix-bridge.cjs":{"node:assert/strict":"node:assert/strict"},"prototypes/firebase-lock-attempt/functions/src/hints/v4-repair-runtime.cjs":{"node:assert/strict":"node:assert/strict"},"prototypes/firebase-lock-attempt/functions/src/hints/v4-suffix-witness-guide.cjs":{},"prototypes/firebase-lock-attempt/functions/src/hints/visible-hint-truth.cjs":{},"prototypes/firebase-lock-attempt/functions/src/statistics/player-statistics.cjs":{}};
 const cache=new Map();
 function load(id){
  if(Object.hasOwn(dependencies,id))return dependencies[id];
