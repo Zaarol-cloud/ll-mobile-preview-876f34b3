@@ -1,8 +1,8 @@
 {
   "source_repository": "Zaarol-cloud/lock-and-loot",
   "pr_number": 53,
-  "source_commit": "9b8f180e4b0bcc757eae3174decb3a96e1cb3529",
-  "built_at": "2026-11-27T15:03:59Z",
+  "source_commit": "4a8ccb743f804b537fad083fbaa06793b944ede8",
+  "built_at": "2026-12-01T06:56:35Z",
   "gdevelop_version": "5.6.277",
   "mobile_layout": {
     "strategy": "contain",

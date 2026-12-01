@@ -285,7 +285,7 @@ gdjs.TrainingSceneCode.GDResourceHudLockpicksTextObjects2= [];
 gdjs.TrainingSceneCode.GDResourceHudLockpicksTextObjects3= [];
 
 
-gdjs.TrainingSceneCode.userFunc0xa69240 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xa6b220 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-060: Lokale Desktop- und Dateivorschau bleibt durchgehend proportional im 720x1280-Handyformat.
 const trainingPortraitGame = runtimeScene.getGame();
@@ -311,7 +311,7 @@ if (trainingPortraitEnabled) {
   if (typeof document !== 'undefined') { for (const element of [document.documentElement, document.body]) { element.style.setProperty('background', '#123f50', 'important'); element.style.setProperty('background-color', '#123f50', 'important'); } }
 }
 };
-gdjs.TrainingSceneCode.userFunc0xf99fa8 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xfaa0b0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-051/L&L-059: Zentrale, fail-closed Backendumgebung und letzte Lösung.
 const backendGame = runtimeScene.getGame();
@@ -707,7 +707,7 @@ for (const badge of runtimeScene.getObjects("StagingBadge")) {
 }
 // Unmarked environments retain their existing independent runtime.
 };
-gdjs.TrainingSceneCode.userFunc0x109cb78 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xfaa870 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Eine zentrale, lokale und szenenübergreifende Musiksteuerung für alle aktiven Spielerszenen.
 const musicGame = runtimeScene.getGame();
@@ -934,7 +934,7 @@ if (!musicGame[musicControllerKey]) {
 }
 musicGame[musicControllerKey].updateForScene(runtimeScene);
 };
-gdjs.TrainingSceneCode.userFunc0xa6a810 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xa6c9b8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Zentrales lokales Lokalisierungssystem; keine Cloud- oder Firebase-Abhängigkeit.
 const localizationGame = runtimeScene.getGame();
@@ -973,11 +973,11 @@ if (!localizationGame.__lockLootI18n) {
 const sceneLocalization = localizationGame.__lockLootI18n;
 localizationGame.getVariables().get("localizationLanguage").setString(sceneLocalization.language);
 };
-gdjs.TrainingSceneCode.userFunc0xa55620 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xa69360 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Initialisierung und Laufzeitaktualisierung erfolgen zentral über MusicController_Events.
 };
-gdjs.TrainingSceneCode.userFunc0xa553f0 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xa58be0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-023: Rein visuelle Steuerung der modularen TrainingScene.
 // Rätsel-, Hinweis-, Ressourcen- und Schlosslogik werden nur gelesen und nicht ersetzt.
@@ -1635,7 +1635,7 @@ if (isConditionTrue_0) {
 }
 
 
-};gdjs.TrainingSceneCode.userFunc0xfdf428 = function GDJSInlineCode(runtimeScene) {
+};gdjs.TrainingSceneCode.userFunc0xff4c50 = function GDJSInlineCode(runtimeScene) {
 // D2-03B: Der sichtbare Code folgt der validierten Kistenlänge.
 const vars = runtimeScene.getVariables();
 const length = vars.get("activeCodeLength").getAsNumber();
@@ -1652,7 +1652,7 @@ if ([8, 10, 11, 12].includes(length)) {
   vars.get("enteredCode").setString(digits.join(""));
 }
 };
-gdjs.TrainingSceneCode.userFunc0xfdd4d0 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xff2cc0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-058: Genau eine Trefferdimension wird exakt, die andere nur als serverbestätigtes Band dargestellt.
 const sceneVariables = runtimeScene.getVariables();
@@ -1687,7 +1687,7 @@ gdjs.TrainingSceneCode.eventsList12 = function(runtimeScene) {
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xfdd4d0(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xff2cc0(runtimeScene);
 
 }
 
@@ -1696,7 +1696,7 @@ gdjs.TrainingSceneCode.userFunc0xfdd4d0(runtimeScene);
 gdjs.TrainingSceneCode.mapOfGDgdjs_9546TrainingSceneCode_9546GDHintNextButtonObjects1Objects = Hashtable.newFrom({"HintNextButton": gdjs.TrainingSceneCode.GDHintNextButtonObjects1});
 gdjs.TrainingSceneCode.mapOfGDgdjs_9546TrainingSceneCode_9546GDSpeechBubbleObjects1Objects = Hashtable.newFrom({"SpeechBubble": gdjs.TrainingSceneCode.GDSpeechBubbleObjects1});
 gdjs.TrainingSceneCode.mapOfGDgdjs_9546TrainingSceneCode_9546GDSpeechBubbleObjects1Objects = Hashtable.newFrom({"SpeechBubble": gdjs.TrainingSceneCode.GDSpeechBubbleObjects1});
-gdjs.TrainingSceneCode.userFunc0xfc9628 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xfdf920 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-060: Während der Animation bleibt die Navigation gesperrt; im Ergebnis nutzt sie den vorhandenen Zurück-Button.
 const chestEndNavigationLocked = runtimeScene.__lockLootTrainingBackend?.endLocked === true;
@@ -2242,7 +2242,7 @@ if (isConditionTrue_0) {
 }
 
 
-};gdjs.TrainingSceneCode.userFunc0xe2d6b0 = function GDJSInlineCode(runtimeScene) {
+};gdjs.TrainingSceneCode.userFunc0xe30210 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const sceneVariables = runtimeScene.getVariables();
 const correctCodeVariable = sceneVariables.get('correctCode');
@@ -5081,14 +5081,14 @@ gdjs.TrainingSceneCode.eventsList20 = function(runtimeScene) {
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xe2d6b0(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xe30210(runtimeScene);
 
 }
 
 
 };gdjs.TrainingSceneCode.mapOfGDgdjs_9546TrainingSceneCode_9546GDparrotObjects1Objects = Hashtable.newFrom({"parrot": gdjs.TrainingSceneCode.GDparrotObjects1});
 gdjs.TrainingSceneCode.mapOfGDgdjs_9546TrainingSceneCode_9546GDLock_95959595SpriteObjects1Objects = Hashtable.newFrom({"Lock_Sprite": gdjs.TrainingSceneCode.GDLock_9595SpriteObjects1});
-gdjs.TrainingSceneCode.userFunc0xa67c70 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xa56928 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-060: Vertrag muss vor dem Backendadapter verfügbar sein.
 const chestEndRuntimeGame = runtimeScene.getGame();
@@ -5235,7 +5235,7 @@ const validateChestEndSnapshot = function validateChestEndSnapshot(value, contex
   chestEndRuntimeGame.__lockLootChestEndRuntime = { create: createChestEndFlow, identity: chestEndSnapshotIdentity, validate: validateChestEndSnapshot };
 }
 };
-gdjs.TrainingSceneCode.userFunc0xe2f6d0 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xfa5370 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // B4-1: PERSONAL is a separate public start projection; no legacy fallback.
 const personalRuntime = runtimeScene.getGame().__lockLootPersonalRuntime;
@@ -5714,7 +5714,7 @@ if (trainingVariables.get('backendInitState').getAsString() === 'offline' && !tr
 }
 }
 };
-gdjs.TrainingSceneCode.userFunc0xf9be78 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xfaaa30 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-060: hochwertige Kistenendebühne; reine Präsentation, keine Rewardbuchung.
 const chestEndGame = runtimeScene.getGame();
@@ -6196,7 +6196,7 @@ gdjs.copyArray(runtimeScene.getObjects("txtHint"), gdjs.TrainingSceneCode.GDtxtH
 
 
 };gdjs.TrainingSceneCode.mapOfGDgdjs_9546TrainingSceneCode_9546GDparrotObjects1Objects = Hashtable.newFrom({"parrot": gdjs.TrainingSceneCode.GDparrotObjects1});
-gdjs.TrainingSceneCode.userFunc0xf99e10 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xfa9468 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: TrainingScene-Spielertexte und Sprachwechsel ohne Zustandsmutation.
 const trainingI18n = runtimeScene.getGame().__lockLootI18n;
@@ -6217,11 +6217,11 @@ if (!runtimeScene.__lockLootL047Training || runtimeScene.__lockLootL047Training.
   }
 }
 };
-gdjs.TrainingSceneCode.userFunc0xf99ee8 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xfa9540 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047-Kompatibilität: "training.inventory", "common.cookies", "common.lockpicks" und "common.not_available" bleiben im Katalog, werden seit L&L-048 aber nicht mehr als Wallet-Spielertext gerendert.
 };
-gdjs.TrainingSceneCode.userFunc0xf9bfc0 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xfaab40 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-048: Zentrales, rein lesendes Ressourcen-HUD aus bestätigten Serverantworten.
 const resourceHudGame = runtimeScene.getGame();
@@ -6303,7 +6303,7 @@ if (!runtimeScene.getObjects("ResourceHudCookieFrame").length) {
 }
 resourceHud.render(runtimeScene);
 };
-gdjs.TrainingSceneCode.userFunc0xf9b418 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xfa9e48 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const personal = runtimeScene.getGame().__lockLootPersonalRuntime;
 if (personal?.phase === 'ready') { personal.bridge.noWallet(runtimeScene); if (runtimeScene.getName() === 'TrainingScene') personal.bridge.tickTraining(runtimeScene); }
@@ -6313,7 +6313,7 @@ gdjs.TrainingSceneCode.eventsList22 = function(runtimeScene) {
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xa69240(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xa6b220(runtimeScene);
 
 }
 
@@ -6321,7 +6321,7 @@ gdjs.TrainingSceneCode.userFunc0xa69240(runtimeScene);
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xf99fa8(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xfaa0b0(runtimeScene);
 
 }
 
@@ -6329,7 +6329,7 @@ gdjs.TrainingSceneCode.userFunc0xf99fa8(runtimeScene);
 {
 
 
-gdjs.TrainingSceneCode.userFunc0x109cb78(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xfaa870(runtimeScene);
 
 }
 
@@ -6337,7 +6337,7 @@ gdjs.TrainingSceneCode.userFunc0x109cb78(runtimeScene);
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xa6a810(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xa6c9b8(runtimeScene);
 
 }
 
@@ -6345,7 +6345,7 @@ gdjs.TrainingSceneCode.userFunc0xa6a810(runtimeScene);
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xa55620(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xa69360(runtimeScene);
 
 }
 
@@ -6353,7 +6353,7 @@ gdjs.TrainingSceneCode.userFunc0xa55620(runtimeScene);
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xa553f0(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xa58be0(runtimeScene);
 
 }
 
@@ -7027,7 +7027,7 @@ gdjs.copyArray(runtimeScene.getObjects("digit11"), gdjs.TrainingSceneCode.GDdigi
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xfdf428(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xff4c50(runtimeScene);
 
 }
 
@@ -7364,7 +7364,7 @@ gdjs.copyArray(runtimeScene.getObjects("txtHint"), gdjs.TrainingSceneCode.GDtxtH
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xfc9628(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xfdf920(runtimeScene);
 
 }
 
@@ -7951,7 +7951,7 @@ if (isConditionTrue_0) {
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xa67c70(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xa56928(runtimeScene);
 
 }
 
@@ -7959,7 +7959,7 @@ gdjs.TrainingSceneCode.userFunc0xa67c70(runtimeScene);
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xe2f6d0(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xfa5370(runtimeScene);
 
 }
 
@@ -7967,7 +7967,7 @@ gdjs.TrainingSceneCode.userFunc0xe2f6d0(runtimeScene);
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xf9be78(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xfaaa30(runtimeScene);
 
 }
 
@@ -8042,7 +8042,7 @@ if (isConditionTrue_0) {
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xf99e10(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xfa9468(runtimeScene);
 
 }
 
@@ -8050,7 +8050,7 @@ gdjs.TrainingSceneCode.userFunc0xf99e10(runtimeScene);
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xf99ee8(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xfa9540(runtimeScene);
 
 }
 
@@ -8058,7 +8058,7 @@ gdjs.TrainingSceneCode.userFunc0xf99ee8(runtimeScene);
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xf9bfc0(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xfaab40(runtimeScene);
 
 }
 
@@ -8066,7 +8066,7 @@ gdjs.TrainingSceneCode.userFunc0xf9bfc0(runtimeScene);
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xf9b418(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xfa9e48(runtimeScene);
 
 }
 

@@ -227,6 +227,12 @@ gdjs.SolutionSceneCode.GDSolutionHintListPreviousLabelObjects1= [];
 gdjs.SolutionSceneCode.GDSolutionHintListPreviousLabelObjects2= [];
 gdjs.SolutionSceneCode.GDSolutionHintListNextLabelObjects1= [];
 gdjs.SolutionSceneCode.GDSolutionHintListNextLabelObjects2= [];
+gdjs.SolutionSceneCode.GDSolutionHintFolioObjects1= [];
+gdjs.SolutionSceneCode.GDSolutionHintFolioObjects2= [];
+gdjs.SolutionSceneCode.GDSolutionHintFolioTitleObjects1= [];
+gdjs.SolutionSceneCode.GDSolutionHintFolioTitleObjects2= [];
+gdjs.SolutionSceneCode.GDSolutionHintFolioCountObjects1= [];
+gdjs.SolutionSceneCode.GDSolutionHintFolioCountObjects2= [];
 gdjs.SolutionSceneCode.GDResourceHudCookieFrameObjects1= [];
 gdjs.SolutionSceneCode.GDResourceHudCookieFrameObjects2= [];
 gdjs.SolutionSceneCode.GDResourceHudLockpickFrameObjects1= [];
@@ -241,7 +247,7 @@ gdjs.SolutionSceneCode.GDResourceHudLockpicksTextObjects1= [];
 gdjs.SolutionSceneCode.GDResourceHudLockpicksTextObjects2= [];
 
 
-gdjs.SolutionSceneCode.userFunc0xe1d100 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0xff16b8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-051/L&L-059: Zentrale, fail-closed Backendumgebung und letzte Lösung.
 const backendGame = runtimeScene.getGame();
@@ -637,7 +643,7 @@ for (const badge of runtimeScene.getObjects("StagingBadge")) {
 }
 // Unmarked environments retain their existing independent runtime.
 };
-gdjs.SolutionSceneCode.userFunc0xa6b4f0 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0xff17f0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Eine zentrale, lokale und szenenübergreifende Musiksteuerung für alle aktiven Spielerszenen.
 const musicGame = runtimeScene.getGame();
@@ -864,7 +870,7 @@ if (!musicGame[musicControllerKey]) {
 }
 musicGame[musicControllerKey].updateForScene(runtimeScene);
 };
-gdjs.SolutionSceneCode.userFunc0xa69240 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0xa6b220 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Zentrales lokales Lokalisierungssystem; keine Cloud- oder Firebase-Abhängigkeit.
 const localizationGame = runtimeScene.getGame();
@@ -903,11 +909,11 @@ if (!localizationGame.__lockLootI18n) {
 const sceneLocalization = localizationGame.__lockLootI18n;
 localizationGame.getVariables().get("localizationLanguage").setString(sceneLocalization.language);
 };
-gdjs.SolutionSceneCode.userFunc0xa6a810 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0xa55358 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Einmalige Auflösungsmusik und AUS-Schutz erfolgen zentral über MusicController_Events.
 };
-gdjs.SolutionSceneCode.userFunc0x109e530 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0xfaa930 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-025/L&L-056A: Rein darstellende Lernansicht. Es gibt bewusst keine Schlossversuche.
 // Datenquelle ist ausschließlich der tief eingefrorene, serverautoritativ geprüfte L&L-059-Snapshot.
@@ -971,8 +977,18 @@ const elapsedSeconds = Math.min(runtimeScene.getElapsedTime() / 1000, 0.05);
 state.time += elapsedSeconds;
 const dialogState = sceneVariables.get("dialogState").getAsString();
 let selectedHint = sceneVariables.get("selectedHint").getAsNumber();
-const hintListPageCount = Math.max(1, Math.ceil(state.hints.length / 10));
+const hintViewportWidth = typeof window !== "undefined" ? Math.max(1, window.innerWidth) : 720;
+const hintViewportHeight = typeof window !== "undefined" ? Math.max(1, window.innerHeight) : 1280;
+const hintPortrait = hintViewportWidth < 720 && hintViewportHeight > hintViewportWidth;
+const hintPageSize = hintPortrait ? 2 * Math.max(1, Math.min(5, Math.floor((hintViewportHeight - 504 - 48 - 8) / 50) + 1)) : 10;
+const hintListPageCount = Math.max(1, Math.ceil(state.hints.length / hintPageSize));
 let hintListPage = Math.max(0, Math.min(hintListPageCount - 1, Math.floor(sceneVariables.get("solutionHintListPage").getAsNumber()) || 0));
+const previousHintPageSize = state.hintPageSize || hintPageSize;
+if (previousHintPageSize !== hintPageSize) {
+  const anchor = selectedHint >= 0 ? selectedHint : (Math.floor(sceneVariables.get("solutionHintListPage").getAsNumber()) || 0) * previousHintPageSize;
+  hintListPage = Math.max(0, Math.min(hintListPageCount - 1, Math.floor(anchor / hintPageSize)));
+}
+state.hintPageSize = hintPageSize; sceneVariables.get("solutionHintPageSize").setNumber(hintPageSize);
 const hintListPaging = dialogState === "learning" && hintListPageCount > 1;
 if (hintListPageCount > 1) for (const name of ["SolutionHintListPrevious", "SolutionHintListNext", "SolutionHintListPreviousLabel", "SolutionHintListNextLabel"]) {
   if (!runtimeScene.getObjects(name).length) { const object = runtimeScene.createObject(name); if (object) { object.setLayer('UI'); object.setZOrder(name.endsWith('Label') ? 73 : 72); object.hide(true); } }
@@ -2162,14 +2178,14 @@ if (hintHeader) {
 for (let index = 0; index < 10; index += 1) {
   const button = getOne("SolutionHintButton" + index);
   const text = getOne("SolutionHintText" + index);
-  const available = learningView && index + hintListPage * 10 < state.hints.length && String(state.hints[index + hintListPage * 10] || "").trim().length > 0;
-  const selected = index + hintListPage * 10 === selectedHint;
+  const available = learningView && index < hintPageSize && index + hintListPage * hintPageSize < state.hints.length && String(state.hints[index + hintListPage * hintPageSize] || "").trim().length > 0;
+  const selected = index + hintListPage * hintPageSize === selectedHint;
   const column = index % 2; const row = Math.floor(index / 2);
   const x = 278 + column * 215; const y = 910 + row * 52;
   if (button) { setBox(button, x, y, 205, 48); button.setColor(selected ? "255;218;132" : "255;255;255"); button.setOpacity(selected ? 255 : 228); button.hide(!available); }
   if (text) {
     configureText(text, x + 8, y + 2, 189, 44, selected ? 15 : 14, selected ? 17 : 16);
-    text.setColor("255;244;206"); text.setString((selected ? "› " : "") + compactHintText(state.hints[index + hintListPage * 10])); text.hide(!available);
+    text.setColor("255;244;206"); text.setString((selected ? "› " : "") + compactHintText(state.hints[index + hintListPage * hintPageSize])); text.hide(!available);
   }
 }
 
@@ -2308,6 +2324,7 @@ const secondaryButton = getOne("SolutionDialogSecondary");
 const primaryLabel = getOne("SolutionDialogPrimaryLabel");
 const secondaryLabel = getOne("SolutionDialogSecondaryLabel");
 const learningPage = detailView;
+for (const [button, left] of [[primaryButton, false], [secondaryButton, true]]) { if (button) { button.setAnimationIndex(hintPortrait && learningPage ? 1 : 0); button.flipX(hintPortrait && learningPage && left); } }
 const canPrevious = learningPage && pageIndex > 0;
 const canNext = learningPage && pageIndex < pageCount - 1;
 if (modalView) {
@@ -2343,7 +2360,7 @@ if (l059NarrowPortrait) {
   const safeHeight = solutionGame.getGameResolutionHeight();
   const portraitScale = safeWidth / portraitViewportWidth;
   const portraitPx = value => value * portraitScale;
-  if (title) configureText(title, portraitPx(8), portraitPx(8), safeWidth - portraitPx(16), portraitPx(40), portraitPx(21), portraitPx(25));
+  if (title) configureText(title, portraitPx(8), portraitPx(8), safeWidth - portraitPx(modalView ? 16 : 84), portraitPx(40), portraitPx(21), portraitPx(25));
   if (learningPanel) setBox(learningPanel, portraitPx(8), portraitPx(50), safeWidth - portraitPx(16), portraitPx(270));
   if (speechBubble) setBox(speechBubble, portraitPx(12), portraitPx(54), safeWidth - portraitPx(24), portraitPx(236));
   if (pirate) setBox(pirate, Math.sin(state.time * 0.42) * portraitPx(1.2), portraitPx(286) + Math.sin(state.time * 0.85) * portraitPx(1.5), portraitPx(118), portraitPx(226));
@@ -2366,21 +2383,30 @@ if (l059NarrowPortrait) {
     if (digit && slot) { digit.setCharacterSize(portraitPx(17)); digit.setPadding(portraitPx(1)); digit.setCenterPositionInScene(slot.getCenterXInScene(), slot.getCenterYInScene()); }
     if (positionLabel) { configureText(positionLabel, x, portraitPx(342), Math.max(portraitPx(17), portraitSlotStep - portraitPx(2)), portraitPx(19), portraitPx(11), portraitPx(14)); positionLabel.setWrapping(false); positionLabel.setPadding(0); }
   }
-  if (hintHeader) configureText(hintHeader, portraitPx(8), portraitPx(454), safeWidth - portraitPx(16), portraitPx(30), portraitPx(18), portraitPx(22));
+  for (const [name, z] of [["SolutionHintFolio", 58], ["SolutionHintFolioTitle", 60], ["SolutionHintFolioCount", 61]]) {
+    if (!getOne(name)) { const object = runtimeScene.createObject(name); if (object) { object.setLayer("UI"); object.setZOrder(z); } }
+  }
+  if (hintHeader) hintHeader.hide(true);
+  const folioWidth = Math.min(portraitPx(240), safeWidth - portraitPx(128));
+  const folioX = portraitPx(120) + (safeWidth - portraitPx(128) - folioWidth) / 2;
+  const folio = getOne("SolutionHintFolio"), folioTitle = getOne("SolutionHintFolioTitle"), folioCount = getOne("SolutionHintFolioCount");
+  if (folio) { setBox(folio, folioX + portraitPx(24), portraitPx(438), folioWidth - portraitPx(48), portraitPx(64)); folio.hide(!learningView); }
+  if (folioTitle) { folioTitle.setString(solutionT("solution.hints_short")); configureText(folioTitle, folioX + portraitPx(48), portraitPx(453), folioWidth - portraitPx(96), portraitPx(24), portraitPx(14), portraitPx(14)); folioTitle.setPadding(0); folioTitle.setLineHeight(portraitPx(16)); folioTitle.setCenterPositionInScene(folioX + folioWidth / 2, portraitPx(464)); folioTitle.hide(!learningView); }
+  if (folioCount) { const first = state.hints.length ? hintListPage * hintPageSize + 1 : 0; const last = Math.min(state.hints.length, (hintListPage + 1) * hintPageSize); folioCount.setString(first + "–" + last + " / " + state.hints.length); configureText(folioCount, folioX + portraitPx(48), portraitPx(471), folioWidth - portraitPx(96), portraitPx(18), portraitPx(11), portraitPx(11)); folioCount.setPadding(0); folioCount.setLineHeight(portraitPx(13)); folioCount.setCenterPositionInScene(folioX + folioWidth / 2, portraitPx(479)); folioCount.hide(!learningView); }
   for (let index = 0; index < 10; index += 1) {
     const button = getOne("SolutionHintButton" + index);
     const text = getOne("SolutionHintText" + index);
     const column = index % 2; const row = Math.floor(index / 2);
     const gap = portraitPx(8); const buttonWidth = (safeWidth - gap * 3) / 2;
-    const x = gap + column * (buttonWidth + gap); const y = portraitPx(488 + row * 50);
+    const x = gap + column * (buttonWidth + gap); const y = portraitPx(504 + row * 50);
     if (button) setBox(button, x, y, buttonWidth, portraitPx(48));
-    if (text) configureText(text, x + portraitPx(5), y + portraitPx(2), buttonWidth - portraitPx(10), portraitPx(44), portraitPx(index === selectedHint ? 13 : 12), portraitPx(index === selectedHint ? 16 : 15));
+    if (text) configureText(text, x + portraitPx(5), y + portraitPx(2), buttonWidth - portraitPx(10), portraitPx(44), portraitPx(index + hintListPage * hintPageSize === selectedHint ? 13 : 12), portraitPx(index + hintListPage * hintPageSize === selectedHint ? 16 : 15));
   }
-  if (back) setBox(back, safeWidth - portraitPx(60), safeHeight - portraitPx(60), portraitPx(52), portraitPx(52));
+  if (back) setBox(back, safeWidth - portraitPx(60), 0, portraitPx(52), portraitPx(52));
   if (pageTitle) configureText(pageTitle, portraitPx(42), portraitPx(108), safeWidth - portraitPx(84), portraitPx(22), portraitPx(14), portraitPx(17));
   if (modalView && dialogText) configureText(dialogText, portraitPx(56), portraitPx(92), safeWidth - portraitPx(112), portraitPx(112), portraitPx(15), portraitPx(19));
   else if (detailView && dialogText) configureText(dialogText, portraitPx(42), portraitPx(132), safeWidth - portraitPx(84), portraitPx(72), portraitPx(15), portraitPx(19));
-  else if (dialogText) configureText(dialogText, portraitPx(28), portraitPx(112), safeWidth - portraitPx(56), portraitPx(108), portraitPx(16), portraitPx(21));
+  else if (dialogText) configureText(dialogText, portraitPx(36), portraitPx(112), safeWidth - portraitPx(72), portraitPx(108), portraitPx(16), portraitPx(21));
   if (detailView) {
     const contentTop = portraitPx(132); const contentBottom = portraitPx(252); const contentGap = portraitPx(3);
     const contentInset = portraitPx(42); const contentWidth = safeWidth - contentInset * 2;
@@ -2434,27 +2460,30 @@ if (l059NarrowPortrait) {
       configureText(secondaryLabel, portraitPx(28), portraitPx(228), safeWidth / 2 - portraitPx(41), portraitPx(46), portraitPx(12), portraitPx(16));
     }
   } else if (learningPage) {
-    if (primaryButton) setBox(primaryButton, safeWidth - portraitPx(82), portraitPx(264), portraitPx(58), portraitPx(48));
-    if (primaryLabel) configureText(primaryLabel, safeWidth - portraitPx(82), portraitPx(264), portraitPx(58), portraitPx(48), portraitPx(25), portraitPx(29));
-    if (secondaryButton) setBox(secondaryButton, portraitPx(24), portraitPx(264), portraitPx(58), portraitPx(48));
-    if (secondaryLabel) configureText(secondaryLabel, portraitPx(24), portraitPx(264), portraitPx(58), portraitPx(48), portraitPx(25), portraitPx(29));
+    if (primaryButton) setBox(primaryButton, safeWidth - portraitPx(72), portraitPx(264), portraitPx(48), portraitPx(48));
+    if (primaryLabel) primaryLabel.hide(true);
+    if (secondaryButton) setBox(secondaryButton, portraitPx(24), portraitPx(264), portraitPx(48), portraitPx(48));
+    if (secondaryLabel) secondaryLabel.hide(true);
   }
   if (pageIndicator) configureText(pageIndicator, portraitPx(92), portraitPx(270), safeWidth - portraitPx(184), portraitPx(34), portraitPx(14), portraitPx(18));
   for (const name of ["TrainingDetailPlant", "TrainingDetailShellPink", "TrainingDetailStarfish", "TrainingDetailDriftwood"]) {
     const detail = getOne(name); if (detail) detail.hide(true);
   }
 }
+if (!l059NarrowPortrait) for (const name of ["SolutionHintFolio", "SolutionHintFolioTitle", "SolutionHintFolioCount"]) { const object = getOne(name); if (object) object.hide(true); }
 // L&L-059-PORTRAIT-SAFE-AREA-END
 // D203E2-D: Zehn unveränderte Hinweisplätze, zusätzliche Seitenpfeile nur bei mehr als zehn gekauften Hinweisen.
 const hintPagerScale = l059NarrowPortrait ? solutionGame.getGameResolutionWidth() / portraitViewportWidth : 1;
 const hintPagerCenter = l059NarrowPortrait ? solutionGame.getGameResolutionWidth() / 2 : 488;
-const hintPagerY = (l059NarrowPortrait ? 748 : 1180) * hintPagerScale;
+const hintPagerY = (l059NarrowPortrait ? 448 : 1180) * hintPagerScale;
 for (const [suffix, direction, enabled] of [['Previous', -1, hintListPage > 0], ['Next', 1, hintListPage < hintListPageCount - 1]]) {
   const button = getOne('SolutionHintList' + suffix);
   const label = getOne('SolutionHintList' + suffix + 'Label');
-  const x = hintPagerCenter + (direction < 0 ? -66 : 22) * hintPagerScale;
-  if (button) { setBox(button, x, hintPagerY, 44 * hintPagerScale, 44 * hintPagerScale); button.setColor('255;255;255'); button.setOpacity(228); button.hide(!hintListPaging || !enabled); }
-  if (label) { configureText(label, x, hintPagerY, 44 * hintPagerScale, 44 * hintPagerScale, 24 * hintPagerScale, 28 * hintPagerScale); label.setColor('255;244;206'); label.setString(direction < 0 ? '←' : '→'); label.hide(!hintListPaging || !enabled); }
+  const portraitFolioWidth = Math.min(240 * hintPagerScale, solutionGame.getGameResolutionWidth() - 128 * hintPagerScale);
+  const portraitFolioX = 120 * hintPagerScale + (solutionGame.getGameResolutionWidth() - 128 * hintPagerScale - portraitFolioWidth) / 2;
+  const x = l059NarrowPortrait ? (direction < 0 ? portraitFolioX : portraitFolioX + portraitFolioWidth - 44 * hintPagerScale) : hintPagerCenter + (direction < 0 ? -66 : 22) * hintPagerScale;
+  if (button) { setBox(button, x, hintPagerY, 44 * hintPagerScale, 44 * hintPagerScale); button.flipX(direction < 0); button.setColor('255;255;255'); button.setOpacity(enabled ? 255 : 85); button.hide(!hintListPaging); }
+  if (label) label.hide(true);
 }
 };
 gdjs.SolutionSceneCode.mapOfGDgdjs_9546SolutionSceneCode_9546GDSolutionHintButton0Objects1Objects = Hashtable.newFrom({"SolutionHintButton0": gdjs.SolutionSceneCode.GDSolutionHintButton0Objects1});
@@ -2472,7 +2501,7 @@ gdjs.SolutionSceneCode.mapOfGDgdjs_9546SolutionSceneCode_9546GDSolutionBackObjec
 gdjs.SolutionSceneCode.mapOfGDgdjs_9546SolutionSceneCode_9546GDSolutionDialogSecondaryObjects1Objects = Hashtable.newFrom({"SolutionDialogSecondary": gdjs.SolutionSceneCode.GDSolutionDialogSecondaryObjects1});
 gdjs.SolutionSceneCode.mapOfGDgdjs_9546SolutionSceneCode_9546GDSolutionDialogSecondaryObjects1Objects = Hashtable.newFrom({"SolutionDialogSecondary": gdjs.SolutionSceneCode.GDSolutionDialogSecondaryObjects1});
 gdjs.SolutionSceneCode.mapOfGDgdjs_9546SolutionSceneCode_9546GDSolutionDialogPrimaryObjects1Objects = Hashtable.newFrom({"SolutionDialogPrimary": gdjs.SolutionSceneCode.GDSolutionDialogPrimaryObjects1});
-gdjs.SolutionSceneCode.userFunc0xfe8510 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0x10adc90 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Statische SolutionScene-Spielertexte aus dem zentralen Katalog.
 const i18n = runtimeScene.getGame().__lockLootI18n;
@@ -2492,7 +2521,7 @@ gdjs.SolutionSceneCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.SolutionSceneCode.userFunc0xe1d100(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0xff16b8(runtimeScene);
 
 }
 
@@ -2500,7 +2529,7 @@ gdjs.SolutionSceneCode.userFunc0xe1d100(runtimeScene);
 {
 
 
-gdjs.SolutionSceneCode.userFunc0xa6b4f0(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0xff17f0(runtimeScene);
 
 }
 
@@ -2508,7 +2537,7 @@ gdjs.SolutionSceneCode.userFunc0xa6b4f0(runtimeScene);
 {
 
 
-gdjs.SolutionSceneCode.userFunc0xa69240(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0xa6b220(runtimeScene);
 
 }
 
@@ -2516,7 +2545,7 @@ gdjs.SolutionSceneCode.userFunc0xa69240(runtimeScene);
 {
 
 
-gdjs.SolutionSceneCode.userFunc0xa6a810(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0xa55358(runtimeScene);
 
 }
 
@@ -2524,7 +2553,7 @@ gdjs.SolutionSceneCode.userFunc0xa6a810(runtimeScene);
 {
 
 
-gdjs.SolutionSceneCode.userFunc0x109e530(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0xfaa930(runtimeScene);
 
 }
 
@@ -2539,7 +2568,7 @@ isConditionTrue_0 = false;
 }
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
-{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(2).getAsNumber() > 0 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * 10);
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(2).getAsNumber() > 0 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().getFromIndex(9)));
 }
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
@@ -2547,11 +2576,16 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.SolutionSceneCode.ma
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(9).getAsNumber() > 0);
+}
+}
 }
 }
 }
 if (isConditionTrue_0) {
-{runtimeScene.getScene().getVariables().getFromIndex(1).setNumber(0 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * 10);
+{runtimeScene.getScene().getVariables().getFromIndex(1).setNumber(0 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().getFromIndex(9)));
 }
 {runtimeScene.getScene().getVariables().getFromIndex(0).setString("learning");
 }
@@ -2572,7 +2606,7 @@ isConditionTrue_0 = false;
 }
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
-{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(2).getAsNumber() > 1 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * 10);
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(2).getAsNumber() > 1 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().getFromIndex(9)));
 }
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
@@ -2580,11 +2614,16 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.SolutionSceneCode.ma
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(9).getAsNumber() > 1);
+}
+}
 }
 }
 }
 if (isConditionTrue_0) {
-{runtimeScene.getScene().getVariables().getFromIndex(1).setNumber(1 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * 10);
+{runtimeScene.getScene().getVariables().getFromIndex(1).setNumber(1 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().getFromIndex(9)));
 }
 {runtimeScene.getScene().getVariables().getFromIndex(0).setString("learning");
 }
@@ -2605,7 +2644,7 @@ isConditionTrue_0 = false;
 }
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
-{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(2).getAsNumber() > 2 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * 10);
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(2).getAsNumber() > 2 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().getFromIndex(9)));
 }
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
@@ -2613,11 +2652,16 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.SolutionSceneCode.ma
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(9).getAsNumber() > 2);
+}
+}
 }
 }
 }
 if (isConditionTrue_0) {
-{runtimeScene.getScene().getVariables().getFromIndex(1).setNumber(2 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * 10);
+{runtimeScene.getScene().getVariables().getFromIndex(1).setNumber(2 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().getFromIndex(9)));
 }
 {runtimeScene.getScene().getVariables().getFromIndex(0).setString("learning");
 }
@@ -2638,7 +2682,7 @@ isConditionTrue_0 = false;
 }
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
-{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(2).getAsNumber() > 3 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * 10);
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(2).getAsNumber() > 3 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().getFromIndex(9)));
 }
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
@@ -2646,11 +2690,16 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.SolutionSceneCode.ma
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(9).getAsNumber() > 3);
+}
+}
 }
 }
 }
 if (isConditionTrue_0) {
-{runtimeScene.getScene().getVariables().getFromIndex(1).setNumber(3 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * 10);
+{runtimeScene.getScene().getVariables().getFromIndex(1).setNumber(3 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().getFromIndex(9)));
 }
 {runtimeScene.getScene().getVariables().getFromIndex(0).setString("learning");
 }
@@ -2671,7 +2720,7 @@ isConditionTrue_0 = false;
 }
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
-{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(2).getAsNumber() > 4 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * 10);
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(2).getAsNumber() > 4 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().getFromIndex(9)));
 }
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
@@ -2679,11 +2728,16 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.SolutionSceneCode.ma
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(9).getAsNumber() > 4);
+}
+}
 }
 }
 }
 if (isConditionTrue_0) {
-{runtimeScene.getScene().getVariables().getFromIndex(1).setNumber(4 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * 10);
+{runtimeScene.getScene().getVariables().getFromIndex(1).setNumber(4 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().getFromIndex(9)));
 }
 {runtimeScene.getScene().getVariables().getFromIndex(0).setString("learning");
 }
@@ -2704,7 +2758,7 @@ isConditionTrue_0 = false;
 }
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
-{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(2).getAsNumber() > 5 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * 10);
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(2).getAsNumber() > 5 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().getFromIndex(9)));
 }
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
@@ -2712,11 +2766,16 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.SolutionSceneCode.ma
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(9).getAsNumber() > 5);
+}
+}
 }
 }
 }
 if (isConditionTrue_0) {
-{runtimeScene.getScene().getVariables().getFromIndex(1).setNumber(5 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * 10);
+{runtimeScene.getScene().getVariables().getFromIndex(1).setNumber(5 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().getFromIndex(9)));
 }
 {runtimeScene.getScene().getVariables().getFromIndex(0).setString("learning");
 }
@@ -2737,7 +2796,7 @@ isConditionTrue_0 = false;
 }
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
-{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(2).getAsNumber() > 6 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * 10);
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(2).getAsNumber() > 6 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().getFromIndex(9)));
 }
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
@@ -2745,11 +2804,16 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.SolutionSceneCode.ma
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(9).getAsNumber() > 6);
+}
+}
 }
 }
 }
 if (isConditionTrue_0) {
-{runtimeScene.getScene().getVariables().getFromIndex(1).setNumber(6 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * 10);
+{runtimeScene.getScene().getVariables().getFromIndex(1).setNumber(6 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().getFromIndex(9)));
 }
 {runtimeScene.getScene().getVariables().getFromIndex(0).setString("learning");
 }
@@ -2770,7 +2834,7 @@ isConditionTrue_0 = false;
 }
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
-{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(2).getAsNumber() > 7 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * 10);
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(2).getAsNumber() > 7 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().getFromIndex(9)));
 }
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
@@ -2778,11 +2842,16 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.SolutionSceneCode.ma
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(9).getAsNumber() > 7);
+}
+}
 }
 }
 }
 if (isConditionTrue_0) {
-{runtimeScene.getScene().getVariables().getFromIndex(1).setNumber(7 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * 10);
+{runtimeScene.getScene().getVariables().getFromIndex(1).setNumber(7 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().getFromIndex(9)));
 }
 {runtimeScene.getScene().getVariables().getFromIndex(0).setString("learning");
 }
@@ -2803,7 +2872,7 @@ isConditionTrue_0 = false;
 }
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
-{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(2).getAsNumber() > 8 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * 10);
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(2).getAsNumber() > 8 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().getFromIndex(9)));
 }
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
@@ -2811,11 +2880,16 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.SolutionSceneCode.ma
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(9).getAsNumber() > 8);
+}
+}
 }
 }
 }
 if (isConditionTrue_0) {
-{runtimeScene.getScene().getVariables().getFromIndex(1).setNumber(8 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * 10);
+{runtimeScene.getScene().getVariables().getFromIndex(1).setNumber(8 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().getFromIndex(9)));
 }
 {runtimeScene.getScene().getVariables().getFromIndex(0).setString("learning");
 }
@@ -2836,7 +2910,7 @@ isConditionTrue_0 = false;
 }
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
-{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(2).getAsNumber() > 9 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * 10);
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(2).getAsNumber() > 9 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().getFromIndex(9)));
 }
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
@@ -2844,11 +2918,16 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.SolutionSceneCode.ma
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(9).getAsNumber() > 9);
+}
+}
 }
 }
 }
 if (isConditionTrue_0) {
-{runtimeScene.getScene().getVariables().getFromIndex(1).setNumber(9 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * 10);
+{runtimeScene.getScene().getVariables().getFromIndex(1).setNumber(9 + gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().get("solutionHintListPage")) * gdjs.evtTools.variable.getVariableNumber(runtimeScene.getScene().getVariables().getFromIndex(9)));
 }
 {runtimeScene.getScene().getVariables().getFromIndex(0).setString("learning");
 }
@@ -2987,7 +3066,7 @@ if (isConditionTrue_0) {
 {
 
 
-gdjs.SolutionSceneCode.userFunc0xfe8510(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0x10adc90(runtimeScene);
 
 }
 
@@ -3388,6 +3467,12 @@ gdjs.SolutionSceneCode.GDSolutionHintListPreviousLabelObjects1.length = 0;
 gdjs.SolutionSceneCode.GDSolutionHintListPreviousLabelObjects2.length = 0;
 gdjs.SolutionSceneCode.GDSolutionHintListNextLabelObjects1.length = 0;
 gdjs.SolutionSceneCode.GDSolutionHintListNextLabelObjects2.length = 0;
+gdjs.SolutionSceneCode.GDSolutionHintFolioObjects1.length = 0;
+gdjs.SolutionSceneCode.GDSolutionHintFolioObjects2.length = 0;
+gdjs.SolutionSceneCode.GDSolutionHintFolioTitleObjects1.length = 0;
+gdjs.SolutionSceneCode.GDSolutionHintFolioTitleObjects2.length = 0;
+gdjs.SolutionSceneCode.GDSolutionHintFolioCountObjects1.length = 0;
+gdjs.SolutionSceneCode.GDSolutionHintFolioCountObjects2.length = 0;
 gdjs.SolutionSceneCode.GDResourceHudCookieFrameObjects1.length = 0;
 gdjs.SolutionSceneCode.GDResourceHudCookieFrameObjects2.length = 0;
 gdjs.SolutionSceneCode.GDResourceHudLockpickFrameObjects1.length = 0;
@@ -3628,6 +3713,12 @@ gdjs.SolutionSceneCode.GDSolutionHintListPreviousLabelObjects1.length = 0;
 gdjs.SolutionSceneCode.GDSolutionHintListPreviousLabelObjects2.length = 0;
 gdjs.SolutionSceneCode.GDSolutionHintListNextLabelObjects1.length = 0;
 gdjs.SolutionSceneCode.GDSolutionHintListNextLabelObjects2.length = 0;
+gdjs.SolutionSceneCode.GDSolutionHintFolioObjects1.length = 0;
+gdjs.SolutionSceneCode.GDSolutionHintFolioObjects2.length = 0;
+gdjs.SolutionSceneCode.GDSolutionHintFolioTitleObjects1.length = 0;
+gdjs.SolutionSceneCode.GDSolutionHintFolioTitleObjects2.length = 0;
+gdjs.SolutionSceneCode.GDSolutionHintFolioCountObjects1.length = 0;
+gdjs.SolutionSceneCode.GDSolutionHintFolioCountObjects2.length = 0;
 gdjs.SolutionSceneCode.GDResourceHudCookieFrameObjects1.length = 0;
 gdjs.SolutionSceneCode.GDResourceHudCookieFrameObjects2.length = 0;
 gdjs.SolutionSceneCode.GDResourceHudLockpickFrameObjects1.length = 0;
