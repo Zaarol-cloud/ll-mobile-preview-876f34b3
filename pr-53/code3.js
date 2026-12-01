@@ -247,7 +247,7 @@ gdjs.SolutionSceneCode.GDResourceHudLockpicksTextObjects1= [];
 gdjs.SolutionSceneCode.GDResourceHudLockpicksTextObjects2= [];
 
 
-gdjs.SolutionSceneCode.userFunc0xff16b8 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0x1178880 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-051/L&L-059: Zentrale, fail-closed Backendumgebung und letzte Lösung.
 const backendGame = runtimeScene.getGame();
@@ -643,7 +643,7 @@ for (const badge of runtimeScene.getObjects("StagingBadge")) {
 }
 // Unmarked environments retain their existing independent runtime.
 };
-gdjs.SolutionSceneCode.userFunc0xff17f0 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0xa70208 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Eine zentrale, lokale und szenenübergreifende Musiksteuerung für alle aktiven Spielerszenen.
 const musicGame = runtimeScene.getGame();
@@ -870,7 +870,7 @@ if (!musicGame[musicControllerKey]) {
 }
 musicGame[musicControllerKey].updateForScene(runtimeScene);
 };
-gdjs.SolutionSceneCode.userFunc0xa6b220 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0xa836f8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Zentrales lokales Lokalisierungssystem; keine Cloud- oder Firebase-Abhängigkeit.
 const localizationGame = runtimeScene.getGame();
@@ -909,16 +909,62 @@ if (!localizationGame.__lockLootI18n) {
 const sceneLocalization = localizationGame.__lockLootI18n;
 localizationGame.getVariables().get("localizationLanguage").setString(sceneLocalization.language);
 };
-gdjs.SolutionSceneCode.userFunc0xa55358 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0xfb5c50 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Einmalige Auflösungsmusik und AUS-Schutz erfolgen zentral über MusicController_Events.
 };
-gdjs.SolutionSceneCode.userFunc0xfaa930 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0xa80b90 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-025/L&L-056A: Rein darstellende Lernansicht. Es gibt bewusst keine Schlossversuche.
 // Datenquelle ist ausschließlich der tief eingefrorene, serverautoritativ geprüfte L&L-059-Snapshot.
 const sceneVariables = runtimeScene.getVariables();
 const solutionGame = runtimeScene.getGame();
+// Own portrait lifecycle keeps visible canvas and pointer coordinates aligned.
+if (!runtimeScene.__lockLootSolutionPortrait) {
+  const canvas = solutionGame.getRenderer().getCanvas();
+  const properties = ["width", "height", "left", "top", "position"];
+  const stage = {scene: runtimeScene, canvas, restored: false,
+    canvasStyle: Object.fromEntries(properties.map(key => [key, {value: canvas.style.getPropertyValue(key), priority: canvas.style.getPropertyPriority(key)}])),
+    previous: {width: solutionGame.getGameResolutionWidth(), height: solutionGame.getGameResolutionHeight(),
+      adapt: solutionGame.getAdaptGameResolutionAtRuntime()}};
+  stage.restore = () => {
+    if (stage.restored) return;
+    stage.restored = true;
+    solutionGame.setAdaptGameResolutionAtRuntime(false);
+    solutionGame.setGameResolutionSize(stage.previous.width, stage.previous.height);
+    solutionGame.setAdaptGameResolutionAtRuntime(stage.previous.adapt);
+    for (const [key, entry] of Object.entries(stage.canvasStyle)) {
+      if (entry.value) canvas.style.setProperty(key, entry.value, entry.priority);
+      else canvas.style.removeProperty(key);
+    }
+  };
+  runtimeScene.__lockLootSolutionPortrait = stage;
+  solutionGame.__lockLootSolutionPortrait = stage;
+  if (!solutionGame.__lockLootSolutionPortraitCleanup) {
+    gdjs.registerRuntimeSceneUnloadingCallback(scene => {
+      const current = solutionGame.__lockLootSolutionPortrait;
+      if (current?.scene !== scene) return;
+      current.restore();
+      delete scene.__lockLootSolutionPortrait;
+      solutionGame.__lockLootSolutionPortrait = null;
+    });
+    solutionGame.__lockLootSolutionPortraitCleanup = true;
+  }
+}
+const solutionViewportWidth = typeof window === "undefined" ? 720 : Math.max(1, window.innerWidth);
+const solutionViewportHeight = typeof window === "undefined" ? 1280 : Math.max(1, window.innerHeight);
+const solutionNarrowPortrait = solutionViewportWidth < 720 && solutionViewportHeight > solutionViewportWidth;
+const solutionWidth = solutionNarrowPortrait ? 1280 * solutionViewportWidth / solutionViewportHeight : 720;
+solutionGame.setAdaptGameResolutionAtRuntime(false);
+if (solutionGame.getGameResolutionWidth() !== solutionWidth || solutionGame.getGameResolutionHeight() !== 1280) {
+  solutionGame.setGameResolutionSize(solutionWidth, 1280);
+}
+const solutionCanvasScale = Math.min(solutionViewportWidth / solutionWidth, solutionViewportHeight / 1280);
+const solutionCanvasWidth = solutionWidth * solutionCanvasScale, solutionCanvasHeight = 1280 * solutionCanvasScale;
+for (const [key, value] of Object.entries({position: "fixed", left: (solutionViewportWidth - solutionCanvasWidth) / 2 + "px",
+  top: (solutionViewportHeight - solutionCanvasHeight) / 2 + "px", width: solutionCanvasWidth + "px", height: solutionCanvasHeight + "px"})) {
+  runtimeScene.__lockLootSolutionPortrait.canvas.style.setProperty(key, value, "important");
+}
 const solutionI18n = solutionGame.__lockLootI18n;
 const solutionT = (key, parameters = {}) => solutionI18n.t(key, parameters);
 const solutionController = solutionGame.__lockLootPersonalRuntime ? (solutionGame.__lockLootPersonalRuntime.phase === 'ready' ? solutionGame.__lockLootPersonalRuntime.bridge.solutionController : null) : solutionGame.__lockLootLastSolution;
@@ -2075,6 +2121,20 @@ for (const sparkle of runtimeScene.getObjects("SolutionSparkle")) {
 // L&L-056A-PAGING-RENDERER-START
 // L&L-056A-VISUAL: Auswahl, Lernkarte und Abschluss erhalten getrennte visuelle Zustände.
 // Nicht mehr sichtbarer Altakzent für die Regressionsgrenze: 226;188;92.
+// Measure real wrapped text once per configuration; cached results avoid per-frame text work.
+const measureSolutionText = (value, size, width, lineHeight, probeName = "SolutionDialogText") => {
+  if (!value) return 0;
+  const text = String(value);
+  const cache = state.textMeasurementCache || (state.textMeasurementCache = new Map());
+  const key = JSON.stringify([probeName, text, size, width, lineHeight]);
+  if (cache.has(key)) return cache.get(key);
+  const probe = getOne(probeName);
+  probe.setCharacterSize(size); probe.setLineHeight(lineHeight); probe.setWrapping(true);
+  probe.setWrappingWidth(Math.max(1, width - 16)); probe.setPadding(4); probe.setString(text);
+  const height = probe.getHeight();
+  if (cache.size > 256) cache.clear();
+  cache.set(key, height); return height;
+};
 let pageBundle = {pages: [], concepts: []};
 if (selectedHint >= 0 && selectedHint < state.hints.length) pageBundle = solutionPagesFor(selectedHint);
 const pageCount = pageBundle.pages.length;
@@ -2215,12 +2275,19 @@ const splitRightText = getOne("SolutionDialogSplitRight");
 const resultText = getOne("SolutionDialogResult");
 const pageTitle = getOne("SolutionPageTitle");
 const pageIndicator = getOne("SolutionPageIndicator");
+// Compact short count lists preserve every value/count pair on the same explanation page.
+const formatSolutionCountList = value => {
+  const text = String(value || "");
+  const lines = text.split("\n");
+  return hintPortrait && lines.length > 1 && lines.every(line => /^\d+\s*×\s*\d+$/.test(line.trim()))
+    ? lines.map(line => line.trim().replace(/\s*×\s*/, "×")).join("; ") : text;
+};
 const pageBody = page ? String(page.body || "") : "";
-const pageCalculation = page ? String(page.given || "").replace(/\s+\|\s+/g, "\n") : "";
-const pageIntermediate = page ? String(page.intermediate || "").replace(/\s+\|\s+/g, "\n") : "";
+const pageCalculation = formatSolutionCountList(page ? String(page.given || "").replace(/\s+\|\s+/g, "\n") : "");
+const pageIntermediate = formatSolutionCountList(page ? String(page.intermediate || "").replace(/\s+\|\s+/g, "\n") : "");
 const pageLeft = page ? String(page.left || "") : "";
 const pageRight = page ? String(page.right || "") : "";
-const pageResult = page ? String(page.result || "").replace(/\s+\|\s+/g, "\n") : "";
+const pageResult = formatSolutionCountList(page ? String(page.result || "").replace(/\s+\|\s+/g, "\n") : "");
 const splitPage = Boolean(page && page.layout === "split" && (pageLeft || pageRight));
 const estimateLines = (text, size, width = 560) => {
   if (!text) return 0;
@@ -2408,30 +2475,30 @@ if (l059NarrowPortrait) {
   else if (detailView && dialogText) configureText(dialogText, portraitPx(42), portraitPx(132), safeWidth - portraitPx(84), portraitPx(72), portraitPx(15), portraitPx(19));
   else if (dialogText) configureText(dialogText, portraitPx(36), portraitPx(112), safeWidth - portraitPx(72), portraitPx(108), portraitPx(16), portraitPx(21));
   if (detailView) {
-    const contentTop = portraitPx(132); const contentBottom = portraitPx(252); const contentGap = portraitPx(3);
-    const contentInset = portraitPx(42); const contentWidth = safeWidth - contentInset * 2;
+    const contentTop = portraitPx(132); const contentBottom = portraitPx(264); const contentGap = portraitPx(3);
+    const contentInset = portraitPx(36); const contentWidth = safeWidth - contentInset * 2;
     const splitGap = portraitPx(8); const splitWidth = (contentWidth - splitGap) / 2;
     let bodySize = portraitPx(15); let calculationSize = portraitPx(14); let splitSize = portraitPx(13); let intermediateSize = portraitPx(13); let resultSize = portraitPx(15);
     const measurePortrait = () => {
       const lineHeight = size => size + portraitPx(3);
-      const blockHeight = (textValue, size, width) => textValue ? Math.max(lineHeight(size), estimateLines(textValue, size, width) * lineHeight(size)) : 0;
-      const bodyHeight = blockHeight(pageBody, bodySize, contentWidth);
-      const calculationHeight = blockHeight(pageCalculation, calculationSize, contentWidth);
-      const splitHeight = splitPage ? Math.max(blockHeight(pageLeft, splitSize, splitWidth), blockHeight(pageRight, splitSize, splitWidth)) : 0;
-      const intermediateHeight = blockHeight(pageIntermediate, intermediateSize, contentWidth);
-      const resultHeight = blockHeight(pageResult, resultSize, contentWidth);
+      const blockHeight = (textValue, size, width, name) => measureSolutionText(textValue, size, width, lineHeight(size), name);
+      const bodyHeight = blockHeight(pageBody, bodySize, contentWidth, "SolutionDialogText");
+      const calculationHeight = blockHeight(pageCalculation, calculationSize, contentWidth, "SolutionDialogCalculation");
+      const splitHeight = splitPage ? Math.max(blockHeight(pageLeft, splitSize, splitWidth, "SolutionDialogSplitLeft"), blockHeight(pageRight, splitSize, splitWidth, "SolutionDialogSplitRight")) : 0;
+      const intermediateHeight = blockHeight(pageIntermediate, intermediateSize, contentWidth, "SolutionDialogIntermediate");
+      const resultHeight = blockHeight(pageResult, resultSize, contentWidth, "SolutionDialogResult");
       const heights = [bodyHeight, calculationHeight, splitHeight, intermediateHeight, resultHeight];
       return {bodyHeight, calculationHeight, splitHeight, intermediateHeight, resultHeight, total: heights.reduce((sum, value) => sum + value, 0) + Math.max(0, heights.filter(Boolean).length - 1) * contentGap};
     };
     let measured = measurePortrait();
     while (measured.total > contentBottom - contentTop) {
       const candidates = [
-        {height: measured.bodyHeight, size: bodySize, minimum: portraitPx(12), reduce: () => { bodySize -= portraitPx(1); }},
-        {height: measured.calculationHeight, size: calculationSize, minimum: portraitPx(12), reduce: () => { calculationSize -= portraitPx(1); }},
-        {height: measured.splitHeight, size: splitSize, minimum: portraitPx(12), reduce: () => { splitSize -= portraitPx(1); }},
-        {height: measured.intermediateHeight, size: intermediateSize, minimum: portraitPx(12), reduce: () => { intermediateSize -= portraitPx(1); }},
-        {height: measured.resultHeight, size: resultSize, minimum: portraitPx(13), reduce: () => { resultSize -= portraitPx(1); }},
-      ].filter(entry => entry.height > 0 && entry.size > entry.minimum).sort((left, right) => right.height - left.height);
+        {height: measured.bodyHeight, size: bodySize, minimum: portraitPx(12), reduce: () => { bodySize = Math.max(portraitPx(12), bodySize - portraitPx(1)); }},
+        {height: measured.calculationHeight, size: calculationSize, minimum: portraitPx(12), reduce: () => { calculationSize = Math.max(portraitPx(12), calculationSize - portraitPx(1)); }},
+        {height: measured.splitHeight, size: splitSize, minimum: portraitPx(12), reduce: () => { splitSize = Math.max(portraitPx(12), splitSize - portraitPx(1)); }},
+        {height: measured.intermediateHeight, size: intermediateSize, minimum: portraitPx(12), reduce: () => { intermediateSize = Math.max(portraitPx(12), intermediateSize - portraitPx(1)); }},
+        {height: measured.resultHeight, size: resultSize, minimum: portraitPx(13), reduce: () => { resultSize = Math.max(portraitPx(13), resultSize - portraitPx(1)); }},
+      ].filter(entry => entry.height > 0 && entry.size > entry.minimum + 0.001).sort((left, right) => right.height - left.height);
       if (!candidates.length) break;
       candidates[0].reduce(); measured = measurePortrait();
     }
@@ -2442,7 +2509,7 @@ if (l059NarrowPortrait) {
     const splitY = measured.splitHeight ? nextY(measured.splitHeight) : contentTop;
     const intermediateY = measured.intermediateHeight ? nextY(measured.intermediateHeight) : contentTop;
     const resultY = measured.resultHeight ? nextY(measured.resultHeight) : contentTop;
-    if (dialogText) configureText(dialogText, contentInset, bodyY, contentWidth, measured.bodyHeight, bodySize, bodySize + portraitPx(3));
+    if (dialogText) { dialogText.setString(pageBody); dialogText.hide(!pageBody); configureText(dialogText, contentInset, bodyY, contentWidth, measured.bodyHeight, bodySize, bodySize + portraitPx(3)); }
     if (calculationText) configureText(calculationText, contentInset, calculationY, contentWidth, measured.calculationHeight, calculationSize, calculationSize + portraitPx(3));
     if (splitLeftText) configureText(splitLeftText, contentInset, splitY, splitWidth, measured.splitHeight, splitSize, splitSize + portraitPx(3));
     if (splitRightText) configureText(splitRightText, contentInset + splitWidth + splitGap, splitY, splitWidth, measured.splitHeight, splitSize, splitSize + portraitPx(3));
@@ -2460,12 +2527,12 @@ if (l059NarrowPortrait) {
       configureText(secondaryLabel, portraitPx(28), portraitPx(228), safeWidth / 2 - portraitPx(41), portraitPx(46), portraitPx(12), portraitPx(16));
     }
   } else if (learningPage) {
-    if (primaryButton) setBox(primaryButton, safeWidth - portraitPx(72), portraitPx(264), portraitPx(48), portraitPx(48));
+    if (primaryButton) setBox(primaryButton, safeWidth - portraitPx(50), portraitPx(270), portraitPx(44), portraitPx(44));
     if (primaryLabel) primaryLabel.hide(true);
-    if (secondaryButton) setBox(secondaryButton, portraitPx(24), portraitPx(264), portraitPx(48), portraitPx(48));
+    if (secondaryButton) setBox(secondaryButton, portraitPx(6), portraitPx(270), portraitPx(44), portraitPx(44));
     if (secondaryLabel) secondaryLabel.hide(true);
   }
-  if (pageIndicator) configureText(pageIndicator, portraitPx(92), portraitPx(270), safeWidth - portraitPx(184), portraitPx(34), portraitPx(14), portraitPx(18));
+  if (pageIndicator) configureText(pageIndicator, portraitPx(92), portraitPx(278), safeWidth - portraitPx(184), portraitPx(28), portraitPx(14), portraitPx(18));
   for (const name of ["TrainingDetailPlant", "TrainingDetailShellPink", "TrainingDetailStarfish", "TrainingDetailDriftwood"]) {
     const detail = getOne(name); if (detail) detail.hide(true);
   }
@@ -2501,7 +2568,7 @@ gdjs.SolutionSceneCode.mapOfGDgdjs_9546SolutionSceneCode_9546GDSolutionBackObjec
 gdjs.SolutionSceneCode.mapOfGDgdjs_9546SolutionSceneCode_9546GDSolutionDialogSecondaryObjects1Objects = Hashtable.newFrom({"SolutionDialogSecondary": gdjs.SolutionSceneCode.GDSolutionDialogSecondaryObjects1});
 gdjs.SolutionSceneCode.mapOfGDgdjs_9546SolutionSceneCode_9546GDSolutionDialogSecondaryObjects1Objects = Hashtable.newFrom({"SolutionDialogSecondary": gdjs.SolutionSceneCode.GDSolutionDialogSecondaryObjects1});
 gdjs.SolutionSceneCode.mapOfGDgdjs_9546SolutionSceneCode_9546GDSolutionDialogPrimaryObjects1Objects = Hashtable.newFrom({"SolutionDialogPrimary": gdjs.SolutionSceneCode.GDSolutionDialogPrimaryObjects1});
-gdjs.SolutionSceneCode.userFunc0x10adc90 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0x10b6c50 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Statische SolutionScene-Spielertexte aus dem zentralen Katalog.
 const i18n = runtimeScene.getGame().__lockLootI18n;
@@ -2521,7 +2588,7 @@ gdjs.SolutionSceneCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.SolutionSceneCode.userFunc0xff16b8(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0x1178880(runtimeScene);
 
 }
 
@@ -2529,7 +2596,7 @@ gdjs.SolutionSceneCode.userFunc0xff16b8(runtimeScene);
 {
 
 
-gdjs.SolutionSceneCode.userFunc0xff17f0(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0xa70208(runtimeScene);
 
 }
 
@@ -2537,7 +2604,7 @@ gdjs.SolutionSceneCode.userFunc0xff17f0(runtimeScene);
 {
 
 
-gdjs.SolutionSceneCode.userFunc0xa6b220(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0xa836f8(runtimeScene);
 
 }
 
@@ -2545,7 +2612,7 @@ gdjs.SolutionSceneCode.userFunc0xa6b220(runtimeScene);
 {
 
 
-gdjs.SolutionSceneCode.userFunc0xa55358(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0xfb5c50(runtimeScene);
 
 }
 
@@ -2553,7 +2620,7 @@ gdjs.SolutionSceneCode.userFunc0xa55358(runtimeScene);
 {
 
 
-gdjs.SolutionSceneCode.userFunc0xfaa930(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0xa80b90(runtimeScene);
 
 }
 
@@ -3066,7 +3133,7 @@ if (isConditionTrue_0) {
 {
 
 
-gdjs.SolutionSceneCode.userFunc0x10adc90(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0x10b6c50(runtimeScene);
 
 }
 

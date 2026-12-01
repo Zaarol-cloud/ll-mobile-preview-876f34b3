@@ -9,7 +9,7 @@ gdjs.evtsExt__LockLootPrivacy__onFirstSceneLoaded = {};
 gdjs.evtsExt__LockLootPrivacy__onFirstSceneLoaded.idToCallbackMap = new Map();
 
 
-gdjs.evtsExt__LockLootPrivacy__onFirstSceneLoaded.userFunc0x14ebba0 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
+gdjs.evtsExt__LockLootPrivacy__onFirstSceneLoaded.userFunc0x14fcf38 = function GDJSInlineCode(runtimeScene, eventsFunctionContext) {
 "use strict";
 const game = runtimeScene.getGame();
 game.enableMetrics(false);
@@ -23,7 +23,7 @@ gdjs.evtsExt__LockLootPrivacy__onFirstSceneLoaded.eventsList0 = function(runtime
 {
 
 
-gdjs.evtsExt__LockLootPrivacy__onFirstSceneLoaded.userFunc0x14ebba0(runtimeScene, eventsFunctionContext);
+gdjs.evtsExt__LockLootPrivacy__onFirstSceneLoaded.userFunc0x14fcf38(runtimeScene, eventsFunctionContext);
 
 }
 

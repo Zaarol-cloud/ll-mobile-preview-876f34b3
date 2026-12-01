@@ -285,7 +285,7 @@ gdjs.TrainingSceneCode.GDResourceHudLockpicksTextObjects2= [];
 gdjs.TrainingSceneCode.GDResourceHudLockpicksTextObjects3= [];
 
 
-gdjs.TrainingSceneCode.userFunc0xa6b220 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xa70208 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-060: Lokale Desktop- und Dateivorschau bleibt durchgehend proportional im 720x1280-Handyformat.
 const trainingPortraitGame = runtimeScene.getGame();
@@ -311,7 +311,7 @@ if (trainingPortraitEnabled) {
   if (typeof document !== 'undefined') { for (const element of [document.documentElement, document.body]) { element.style.setProperty('background', '#123f50', 'important'); element.style.setProperty('background-color', '#123f50', 'important'); } }
 }
 };
-gdjs.TrainingSceneCode.userFunc0xfaa0b0 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xfd48c8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-051/L&L-059: Zentrale, fail-closed Backendumgebung und letzte Lösung.
 const backendGame = runtimeScene.getGame();
@@ -707,7 +707,7 @@ for (const badge of runtimeScene.getObjects("StagingBadge")) {
 }
 // Unmarked environments retain their existing independent runtime.
 };
-gdjs.TrainingSceneCode.userFunc0xfaa870 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xfd49a8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Eine zentrale, lokale und szenenübergreifende Musiksteuerung für alle aktiven Spielerszenen.
 const musicGame = runtimeScene.getGame();
@@ -934,7 +934,7 @@ if (!musicGame[musicControllerKey]) {
 }
 musicGame[musicControllerKey].updateForScene(runtimeScene);
 };
-gdjs.TrainingSceneCode.userFunc0xa6c9b8 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xa6dfd8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Zentrales lokales Lokalisierungssystem; keine Cloud- oder Firebase-Abhängigkeit.
 const localizationGame = runtimeScene.getGame();
@@ -973,11 +973,270 @@ if (!localizationGame.__lockLootI18n) {
 const sceneLocalization = localizationGame.__lockLootI18n;
 localizationGame.getVariables().get("localizationLanguage").setString(sceneLocalization.language);
 };
-gdjs.TrainingSceneCode.userFunc0xa69360 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xa836f8 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// F3: self-contained explanations for confirmed purchased hints only.
+const game = runtimeScene.getGame();
+if (!game.__lockLootCheat) {
+  const createCheatSheetGlossary = function createCheatSheetGlossary() {
+  const range = (prefix, first, last) => Array.from({length: last - first + 1}, (_, i) => prefix + String(first + i).padStart(2, '0'));
+  const knownIds = new Set([
+    ...[1,2,3,5,6,7,8,9,12,13,14].map(n => 'T1-' + String(n).padStart(2,'0')),
+    ...range('T1-DIGIT-',0,9), ...range('T1-CODE-',1,4), ...range('T2-',1,4), ...range('T2-',6,16),
+    ...[1,3,4].map(n => 'T2-CODE-' + String(n).padStart(2,'0')), ...range('T3-',1,4), ...range('T3-',6,20),
+    ...range('T3-CODE-',1,4), ...range('T4-',1,23), ...range('T4-CODE-',1,7), ...range('T5-',1,4)
+  ]);
+  const data = {
+    parity: [['Parität', 'Parity'], ['Beim Teilen durch 2 bleibt entweder kein Rest oder ein Rest von 1. Gleiche Parität bedeutet gleicher Rest; unterschiedliche Parität bedeutet unterschiedlicher Rest.', 'Dividing a whole number by 2 leaves either no remainder or a remainder of 1. The same parity means the same remainder; different parity means different remainders.']],
+    global_maximum: [['Globaler Höchstwert', 'Global maximum'], ['Die größte Ziffer im gesamten Code. Sie darf an mehreren Stellen vorkommen.', 'The largest digit in the entire code. It may appear in more than one place.']],
+    global_minimum: [['Globaler Tiefstwert', 'Global minimum'], ['Die kleinste Ziffer im gesamten Code. Sie darf an mehreren Stellen vorkommen.', 'The smallest digit in the entire code. It may appear in more than one place.']],
+    global_extrema: [['Globaler Extremwert', 'Global extreme value'], ['Damit ist die kleinste oder die größte Ziffer im gesamten Code gemeint. Diese Ziffer darf mehrfach vorkommen.', 'This means the smallest or largest digit in the entire code. That digit may appear more than once.']],
+    number_line: [['Zahlenstrahl', 'Number line'], ['Eine Linie, auf der Zahlen von klein nach groß stehen. Ganze Zahlen direkt nebeneinander unterscheiden sich um 1.', 'A line with numbers arranged from smallest to largest. Neighboring whole numbers differ by 1.']],
+    after_first_minimum: [['Nach dem ersten Minimum', 'After the first minimum'], ['Die Ziffer direkt rechts neben der ersten kleinsten Ziffer im Code. Bei mehreren gleichen kleinsten Ziffern zählt die am weitesten links.', 'The digit directly to the right of the first smallest digit in the code. If the smallest digit appears more than once, use the leftmost occurrence.']],
+    first_median: [['Erstes Vorkommen des Medians', 'First occurrence of the median'], ['Ordne die Zahlen von klein nach groß. Nimm die Zahl in der Mitte. Liegen zwei Zahlen in der Mitte, zähle beide zusammen und teile das Ergebnis durch 2. Gemeint ist die erste passende Ziffer von links im ursprünglichen Code.', 'Put the numbers in order from smallest to largest. Take the middle number. If two numbers are in the middle, add them together and divide the result by 2. Use the first matching digit from the left in the original code.']],
+    after_first_prime: [['Nach der ersten Primzahl', 'After the first prime digit'], ['Eine Primzahl ist eine ganze Zahl größer als 1, die nur durch 1 und sich selbst ohne Rest teilbar ist. Von links zählt die erste solche Ziffer. Gemeint ist die Ziffer direkt rechts daneben.', 'A prime number is a whole number greater than 1 that can be divided only by 1 and itself without leaving a remainder. Starting from the left, find the first such digit. The digit directly to its right is meant.']],
+    before_last_prime: [['Vor der letzten Primzahl', 'Before the last prime digit'], ['Eine Primzahl ist eine ganze Zahl größer als 1, die nur durch 1 und sich selbst ohne Rest teilbar ist. Von rechts zählt die erste solche Ziffer. Gemeint ist die Ziffer direkt links daneben.', 'A prime number is a whole number greater than 1 that can be divided only by 1 and itself without leaving a remainder. Starting from the right, find the first such digit. The digit directly to its left is meant.']],
+    strict_between: [['Strikt zwischen', 'Strictly between'], ['Die Zahl ist größer als die kleinere der beiden Zahlen und kleiner als die größere. Sie ist mit keiner der beiden gleich.', 'It is bigger than the smaller number and smaller than the bigger one. It cannot be the same as either.']],
+    before_last_maximum: [['Vor dem letzten Maximum', 'Before the last maximum'], ['Die Ziffer direkt links neben der letzten größten Ziffer im Code. Bei mehreren gleichen größten Ziffern zählt die am weitesten rechts.', 'The digit directly to the left of the last largest digit in the code. If the largest digit appears more than once, use the rightmost occurrence.']],
+    divisor: [['Teiler', 'Divisor'], ['Ein Teiler ist eine Zahl außer 0, durch die du eine andere Zahl ohne Rest teilen kannst.', 'A divisor is a number other than 0 that you can divide another number by without leaving a remainder.']],
+    extrema: [['Extremwert', 'Extreme value'], ['Damit ist die kleinste oder größte Zahl in einer Gruppe gemeint.', 'This means the smallest or largest number in a group.']],
+    sum: [['Summe', 'Sum'], ['Das Ergebnis, wenn du Zahlen zusammenzählst.', 'The result you get when you add numbers together.']],
+    difference: [['Differenz', 'Difference'], ['Das Ergebnis, wenn du eine Zahl von einer anderen abziehst.', 'The result you get when you take one number away from another.']],
+    product: [['Produkt', 'Product'], ['Das Ergebnis, wenn du eine Zahl mit einer anderen malnimmst.', 'The result you get when you work out one number times another.']],
+    quotient: [['Quotient', 'Quotient'], ['Das Ergebnis, wenn du eine Zahl durch eine andere teilst.', 'The result you get when you divide one number by another.']],
+    digit_sum: [['Quersumme', 'Digit sum'], ['Zähle die einzelnen Ziffern einer Zahl zusammen.', 'Add together the individual digits of a number.']],
+    even: [['Gerade Zahl', 'Even number'], ['Eine gerade Zahl lässt sich ohne Rest durch 2 teilen; auch 0 ist gerade.', 'An even number divides by 2 with no remainder; 0 is even too.']],
+    odd: [['Ungerade Zahl', 'Odd number'], ['Bei einer ungeraden Zahl bleibt beim Teilen durch 2 ein Rest von 1.', 'An odd number leaves a remainder of 1 when divided by 2.']],
+    prime: [['Primzahl', 'Prime number'], ['Eine Primzahl ist eine ganze Zahl größer als 1, die nur durch 1 und sich selbst ohne Rest teilbar ist.', 'A prime number is a whole number greater than 1 that can be divided only by 1 and itself without leaving a remainder.']],
+    composite: [['Zusammengesetzte Zahl', 'Composite number'], ['Eine zusammengesetzte Zahl ist eine ganze Zahl größer als 1, die sich auch durch eine andere Zahl als 1 und sich selbst ohne Rest teilen lässt.', 'A composite number is a whole number greater than 1 that can be divided by another number besides 1 and itself without leaving a remainder.']],
+    power_two: [['Zweierpotenz', 'Power of two'], ['Beginne mit 1. Diese Zahl gehört schon dazu. Für jede nächste Zahl rechnest du die vorherige Zahl mal 2.', 'Start with 1. This number already counts. To get each next number, work out the previous number times 2.']],
+    square: [['Quadratzahl', 'Square number'], ['Eine Zahl, die entsteht, wenn du eine ganze Zahl mal sich selbst rechnest.', 'A number you get when you work out a whole number times itself.']],
+    cube: [['Kubikzahl', 'Cube number'], ['Eine Zahl, die entsteht, wenn du eine ganze Zahl mal sich selbst und das Ergebnis noch einmal mal dieselbe Zahl rechnest.', 'A number you get when you work out a whole number times itself, then work out that result times the same number again.']],
+    fibonacci: [['Fibonacci-Folge', 'Fibonacci sequence'], ['Beginne mit 0 und 1. Für jede nächste Zahl zählst du die beiden letzten Zahlen zusammen.', 'Start with 0 and 1. To get each next number, add the last two numbers together.']],
+    factorial: [['Fakultät', 'Factorial'], ['Bei einer ganzen Zahl größer als 1 rechnest du die Zahl mal alle kleineren ganzen Zahlen bis zur 1. Für 0 und 1 ist das Ergebnis 1.', 'For a whole number greater than 1, work out that number times every smaller whole number down to 1. For 0 and 1, the result is 1.']],
+    triangular: [['Dreieckszahl', 'Triangular number'], ['Zähle die ganzen Zahlen ab 1 der Reihe nach zusammen. Das Ergebnis heißt Dreieckszahl. Auch 0 zählt dazu.', 'Add the whole numbers starting at 1 in order. The total is a triangular number. Zero counts too.']],
+    addition_identity: [['Neutrales Element der Addition', 'Additive identity'], ['Wenn du 0 dazuzählst, bleibt die Zahl unverändert.', 'Adding 0 to a number leaves it unchanged.']],
+    multiplication_identity: [['Neutrales Element der Multiplikation', 'Multiplicative identity'], ['Wenn du eine Zahl mal 1 rechnest, bleibt sie unverändert.', 'Working out a number times 1 leaves it unchanged.']],
+    divisibility: [['Ohne Rest teilbar', 'Divisible without remainder'], ['Wenn du eine Zahl durch eine andere teilst, bleibt kein Rest übrig.', 'When you divide one number by another, nothing is left over.']],
+    remainder: [['Rest beim Teilen', 'Remainder'], ['Der Rest ist das, was beim Aufteilen in gleich große Gruppen übrig bleibt und keine weitere volle Gruppe ergibt.', 'The remainder is what is left when you make equal groups and cannot fill another whole group.']],
+    average: [['Durchschnitt', 'Average'], ['Zähle alle Zahlen zusammen. Teile das Ergebnis durch die Anzahl dieser Zahlen.', 'Add all the numbers together. Divide the result by how many numbers there are.']],
+    median: [['Median', 'Median'], ['Ordne die Zahlen von klein nach groß. Nimm die Zahl in der Mitte. Liegen zwei Zahlen in der Mitte, zähle beide zusammen und teile das Ergebnis durch 2.', 'Put the numbers in order from smallest to largest. Take the number in the middle. If two numbers are in the middle, add them together and divide the result by 2.']],
+    arithmetic_sequence: [['Arithmetische Folge', 'Arithmetic sequence'], ['Von einer Zahl zur nächsten zählst du immer gleich viel dazu oder ziehst immer gleich viel ab. Die Zahlen dürfen auch alle gleich bleiben.', 'From one number to the next, always add the same amount or always take away the same amount. The numbers can also all stay the same.']],
+    palindrome: [['Palindrom', 'Palindrome'], ['Von links und von rechts gelesen ist die Reihenfolge der Zeichen genau gleich.', 'The characters are in exactly the same order when read from the left or from the right.']],
+    strict_order: [['Strenge Reihenfolge', 'Strict order'], ['Aufsteigend: Jede nächste Zahl ist größer. Absteigend: Jede nächste Zahl ist kleiner. Gleiche Zahlen dürfen nicht nebeneinanderstehen.', 'Increasing: each next number is larger. Decreasing: each next number is smaller. Equal numbers cannot be next to each other.']],
+    minimum: [['Minimum', 'Minimum'], ['Das Minimum ist der kleinste Wert einer Gruppe.', 'The minimum is the smallest value in a group.']],
+    maximum: [['Maximum', 'Maximum'], ['Das Maximum ist der größte Wert einer Gruppe.', 'The maximum is the largest value in a group.']],
+    frequency: [['Häufigkeit', 'Frequency'], ['Die Häufigkeit sagt, wie oft etwas vorkommt.', 'Frequency tells you how often something occurs.']],
+    place_value: [['Stellenwert', 'Place value'], ['Eine Stelle weiter links zählt eine Ziffer zehnmal so viel.', 'Moving the same digit one place to the left makes it worth ten times as much.']],
+    order_operations: [['Punkt vor Strich', 'Order of operations'], ['Rechne mal und geteilt zuerst, plus und minus danach.', 'Work out times and divided by first, then plus and minus.']],
+    parentheses: [['Klammern', 'Brackets'], ['Rechne zuerst aus, was zwischen ( und ) steht.', 'Work out what is between ( and ) first.']]
+  };
+  // Only explicit mathematical terminology is annotated; everyday wording stays plain.
+  const rules = [
+    ["parity","Parität(?:en)?","parity",["T1-09","T2-04","T4-03"]],
+    ["global_maximum","global(?:e|en|er|em|es) (?:Höchstwert(?:e|en|es|s)?|Maximum(?:s)?)","global (?:maximum(?:s)?|maxima)"],
+    ["global_minimum","global(?:e|en|er|em|es) (?:Tiefstwert(?:e|en|es|s)?|Minimum(?:s)?)","global (?:minimum(?:s)?|minima)"],
+    ["global_extrema","global(?:e|en|er|em|es) Extremwert(?:e|en|es|s)?","global extreme value(?:s)?"],
+    ["number_line","Zahlenstrahl(?:s)?","number line",["T2-08"]],
+    ["after_first_minimum","(?:die Zahl )?unmittelbar nach dem ersten Vorkommen des Minimums","(?:the digit )?immediately after the first occurrence of the minimum",["T5-03"]],
+    ["first_median","(?:der )?Median des Codes an seinem ersten Vorkommen","(?:the )?median of the code at its first occurrence",["T5-03"]],
+    ["after_first_prime","(?:die Zahl )?unmittelbar nach der ersten Primzahl","(?:the digit )?immediately after the first prime digit",["T5-03"]],
+    ["before_last_prime","(?:die Zahl )?unmittelbar vor der letzten Primzahl","(?:the digit )?immediately before the last prime digit",["T5-03"]],
+    ["strict_between","strikt zwischen","strictly between",["T4-CODE-02","T4-CODE-06","T2-CODE-01","T2-CODE-03"]],
+    ["divisor","(?!)","divides",["T1-DIGIT-05"]],
+    ['before_last_maximum', '(?:die Zahl )?unmittelbar vor dem letzten Vorkommen des Maximums', '(?:the digit )?immediately before the last occurrence of the maximum', ['T5-03']],
+    ['addition_identity', 'neutral(?:e|en|es|er) Element der Addition', 'additive identity', ['T1-DIGIT-00']],
+    ['multiplication_identity', 'neutral(?:e|en|es|er) Element der Multiplikation', 'multiplicative identity', ['T1-DIGIT-01']],
+    ['divisor', 'Teiler(?:n|s)?', 'divisor(?:s)?'],
+    ['extrema', 'Extremwert(?:e|en|s)?', 'extreme value(?:s)?'],
+    ['digit_sum', 'Quersumme(?:n)?', 'digit sum(?:s)?'],
+    ['sum', 'Summe(?:n)?', 'sum(?:s)?'], ['difference', 'Differenz(?:en)?', 'difference(?:s)?'],
+    ['product', 'Produkt(?:e|en|es|s)?', 'product(?:s)?'], ['quotient', 'Quotient(?:en)?', 'quotient(?:s)?'],
+    ['odd', 'ungerad(?:e|en|er|es)', 'odd'], ['even', 'gerad(?:e|en|er|es)', 'even'],
+    ['prime', 'Primzahl(?:en)?', 'prime(?: number(?:s)?| digit(?:s)?)?'],
+    ['composite', 'zusammengesetzte(?:n|r|s)? Zahl(?:en)?', 'composite(?: number(?:s)?| digit(?:s)?)?'],
+    ['power_two', 'Zweierpotenz(?:en)?', 'power(?:s)? of two'],
+    ['square', 'Quadratzahl(?:en)?|Quadrat(?:e|s)?', 'square(?: number(?:s)?)?'],
+    ['cube', 'Kubikzahl(?:en)?|Kubus', 'cube(?: number(?:s)?)?'],
+    ['fibonacci', 'Fibonacci(?:[-‐‑– ](?:Folge|Zahl(?:en)?))?', 'Fibonacci(?: sequence| number(?:s)?)?'],
+    ['factorial', 'Fakultätszahl(?:en)?|Fakultät(?:en)?', 'factorial(?: number(?:s)?)?'],
+    ['triangular', 'Dreieckszahl(?:en)?', 'triangular number(?:s)?'],
+    ['divisibility', 'ohne Rest teilbar|teilbar', 'divisible'], ['remainder', 'gleiche(?:n|r|s)? Rest|Rest', 'same remainder|remainder'],
+    ['average', 'Durchschnitt(?:s)?|Mittelwert(?:e|s)?', 'average'], ['median', 'Median(?:s)?', 'median'],
+    ['arithmetic_sequence', 'arithmetische(?:n|r)? Folge|gleichmäßige(?:n|r)? Zahlenfolge', 'arithmetic sequence', ['T3-06','T4-13','T5-03']],
+    ['palindrome', 'Palindromzahl(?:en)?|Palindrom(?:e|s)?', 'palindrome(?:s)?'],
+    ['strict_order', '(?:streng|strikt)(?:e|en|er)? (?:aufsteigend|absteigend|größer|kleiner)(?:e|en|er)?', 'strictly (?:ascending|descending|increasing|decreasing|greater|smaller)'],
+    ['minimum', 'Minimum(?:s)?|Minima', 'minimum(?:s)?|minima'], ['maximum', 'Maximum(?:s)?|Maxima', 'maximum(?:s)?|maxima'],
+    ['frequency', 'Häufigkeit', 'frequency'],
+    ['place_value', 'Stellenwert', 'place value', ['T2-12','T3-20']],
+    ['order_operations', 'Punkt vor Strich', 'order of operations', ['T3-17','T4-23']],
+    ['parentheses', 'Klammern?', 'brackets?|parentheses', ['T3-18']]
+  ];
+  const entries = Object.freeze(Object.fromEntries(Object.entries(data).map(([id, [titles, texts]]) => [id, Object.freeze({id,
+    de: Object.freeze({title: titles[0], text: texts[0]}), en: Object.freeze({title: titles[1], text: texts[1]})})])));
+  const compiled = rules.map(([id, de, en, ids]) => ({id, ids, de: new RegExp('(?<![\\p{L}\\p{N}_])(?:' + de + ')(?![\\p{L}\\p{N}_])','giu'), en: new RegExp('(?<![\\p{L}\\p{N}_])(?:' + en + ')(?![\\p{L}\\p{N}_])','giu')}));
+  function get(id, language) { return language === 'de' || language === 'en' ? entries[id]?.[language] || null : null; }
+  function terms({hintId, text, language} = {}) {
+    if (typeof hintId !== 'string' || !knownIds.has(hintId) || typeof text !== 'string' || text.length > 2000 || !['de','en'].includes(language)) return Object.freeze([]);
+    const candidates = [];
+    for (const rule of compiled) {
+      if (rule.ids && !rule.ids.includes(hintId)) continue;
+      const re = rule[language]; re.lastIndex = 0;
+      for (const match of text.matchAll(re)) candidates.push({id: rule.id, start: match.index, end: match.index + match[0].length, label: match[0]});
+    }
+    candidates.sort((a,b) => a.start-b.start || b.end-a.end || a.id.localeCompare(b.id));
+    const result = []; let end = -1;
+    for (const match of candidates) if (match.start >= end) { result.push(Object.freeze(match)); end = match.end; }
+    return Object.freeze(result);
+  }
+  return Object.freeze({version: 1, ids: Object.freeze(Object.keys(entries)), hintIds: Object.freeze([...knownIds].sort()), get, terms});
+};
+  const createCheatSheetView = function createCheatSheetView({game, gdjs, glossary, now = () => Date.now()}) {
+  let scene = null, context = null, key = '', inline = null, dialog = null, note = null;
+  let savedHint = null, savedOpacity = 255, releaseUntil = 0, selected = null, destroyed = false;
+  const control = new AbortController();
+  const css = document.createElement('style');
+  css.dataset.lockLootCheatStyle = '';
+  css.textContent = `
+.ll-cheat-hint,.ll-cheat-dialog,.ll-cheat-dialog *{box-sizing:border-box}
+.ll-cheat-hint{position:fixed;z-index:10002;margin:0;color:#35200d;font-family:Arial,sans-serif;line-height:1.28;text-align:left;overflow-wrap:normal}
+.ll-cheat-term{display:inline;cursor:pointer;text-decoration:underline;text-decoration-color:#765025;text-underline-offset:2px;text-decoration-thickness:1px;touch-action:manipulation}
+.ll-cheat-term:focus-visible{outline:2px solid #946b2a;outline-offset:3px}
+.ll-cheat-tail{display:inline-block;white-space:nowrap}
+.ll-cheat-i{display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;margin-left:2px;border-radius:50%;border:1px solid #9a6d2d;background:linear-gradient(#e9cf89,#bc913e);color:#4b3316;font:bold 10px Georgia,serif;text-decoration:none;vertical-align:1px;box-shadow:0 1px 1px #68441733}
+dialog.ll-cheat-dialog{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:16px;border:0;background:transparent;color:#3d2814;overscroll-behavior:contain}
+dialog.ll-cheat-dialog[open]{display:flex;align-items:center;justify-content:center}
+dialog.ll-cheat-dialog::backdrop{background:#21150666}
+.ll-cheat-paper{position:relative;width:100%;max-width:316px;max-height:100%;overflow:auto;overscroll-behavior:contain;padding:21px 22px 23px;border:1px solid #9a7138;border-radius:7px 10px 6px 9px;background-color:#f1ddac;background-image:radial-gradient(ellipse at 32% 20%,#fff5d9bb,transparent 70%),repeating-linear-gradient(15deg,#96632604 0px,#96632604 1px,transparent 1px,transparent 4px);box-shadow:0 7px 25px #21120880,inset 0 0 15px #8f602d33;font-family:Arial,sans-serif}
+.ll-cheat-paper::after{content:'';position:absolute;inset:5px;border:1px solid #b68b4c66;border-radius:3px;pointer-events:none}
+.ll-cheat-paper h2{font:normal 23px Georgia,serif;margin:0 34px 18px 0;color:#64421e}
+.ll-cheat-paper h3{font:bold 18px Georgia,serif;text-decoration:underline;text-underline-offset:4px;margin:0 0 12px}
+.ll-cheat-paper p{font-size:15px;line-height:1.45;margin:0}
+.ll-cheat-close{position:absolute;right:5px;top:5px;width:44px;height:44px;display:grid;place-items:center;z-index:1;border:0;background:none;color:#64421e;font:27px Georgia,serif;cursor:pointer}
+.ll-cheat-close:focus-visible{outline:2px solid #946b2a;outline-offset:-6px}
+.ll-cheat-product{margin:5px 0 0;text-align:center;color:#5a3d1c}
+.ll-cheat-groups{display:flex;justify-content:center;gap:12px;padding-top:48px;position:relative;max-width:230px;margin:0 auto}
+.ll-cheat-group{display:flex;gap:1px;padding:7px 5px;border:1px solid #aa814b88;border-radius:48%;background:#c6984c0d;position:relative}
+.ll-cheat-cookie{position:relative;display:inline-block;flex:none;width:26px;height:26px;overflow:hidden}
+.ll-cheat-cookie img{position:absolute;max-width:none;width:43px;height:43px;left:-8px;top:-8px}
+.ll-cheat-dialog[lang=en] .ll-cheat-groups{padding-top:64px}.ll-cheat-factor-one{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);width:113px;font:13px/1.3 Georgia,serif}
+.ll-cheat-factor-one::after{content:'';position:absolute;top:100%;left:50%;height:8px;border-left:1px solid #9a7138}
+.ll-cheat-product small{font-size:12px;display:block;margin-top:1px;color:#7a542a}
+.ll-cheat-brace{height:9px;width:220px;max-width:100%;margin:3px auto 5px;border:1px solid #a87d45;border-top:0;border-radius:0 0 5px 5px}
+.ll-cheat-factor-two,.ll-cheat-total-label{font:13px/1.3 Georgia,serif}
+.ll-cheat-arrow{font:27px/30px Georgia,serif;color:#956d30;margin:2px 0}
+.ll-cheat-total{display:flex;justify-content:center;gap:2px;max-width:230px;margin:0 auto 7px;padding:9px 5px;border:1px solid #9a7138aa;border-radius:30px;background:#d6ad6330}
+.ll-cheat-formula{margin-top:13px;padding-top:10px;border-top:1px solid #ae875755;font:14px/1.35 Georgia,serif}
+`;
+  document.head.append(css);
+  const en = () => context?.language === 'en';
+  const tr = (de, english) => en() ? english : de;
+  function blocksInput(s) { return !destroyed && scene === s && (!!dialog || now() < releaseUntil); }
+  function flag(s = scene) { if (s?.getName() === 'TrainingScene') s.getVariables().get('CheatInputBlocked').setNumber(blocksInput(s) ? 1 : 0); }
+  function close() {
+    if (!dialog) return;
+    dialog.close(); dialog.remove(); dialog = note = null; selected = null;
+    releaseUntil = Math.max(releaseUntil, now() + 250); flag(); context?.onModalChange?.(false);
+    if (inline?.isConnected && !document.hidden) inline.querySelector('[data-cheat-term]')?.focus({preventScroll: true});
+  }
+  function clearHint() { inline?.remove(); inline = null; if (savedHint) { savedHint.setOpacity(savedOpacity); savedHint = null; } key = ''; }
+  function leave(s) {
+    if (s && s !== scene) return;
+    const old = scene; close(); clearHint(); context = null; scene = null; flag(old);
+  }
+  function art(name) {
+    const resource = gdjs.projectData.resources.resources.find(r => r.kind === 'image' && r.name === name);
+    return resource ? new URL(resource.file, document.baseURI).href : '';
+  }
+  function productGraphic() {
+    const figure = document.createElement('figure'); figure.className = 'll-cheat-product';
+    const label = (title, detail, cls) => { const el = document.createElement('div'); el.className = cls; el.append(document.createTextNode(title)); const sub = document.createElement('small'); sub.textContent = detail; el.append(sub); return el; };
+    const cookieUrl = art('calendar_cookie_icon.png');
+    const cookie = () => { const el = document.createElement('span'); el.className = 'll-cheat-cookie'; const image = document.createElement('img'); image.src = cookieUrl; image.alt = ''; el.append(image); return el; };
+    const groups = document.createElement('div'); groups.className = 'll-cheat-groups';
+    for (let i = 0; i < 3; i++) { const group = document.createElement('div'); group.className = 'll-cheat-group'; group.append(cookie(), cookie()); if (!i) group.append(label(tr('Kekse je Gruppe','Cookies in each group'),tr('erster Faktor','first factor'),'ll-cheat-factor-one')); groups.append(group); }
+    const brace = document.createElement('div'); brace.className = 'll-cheat-brace';
+    const arrow = document.createElement('div'); arrow.className = 'll-cheat-arrow'; arrow.textContent = '↓'; arrow.setAttribute('aria-hidden','true');
+    const total = document.createElement('div'); total.className = 'll-cheat-total'; for (let i = 0; i < 6; i++) total.append(cookie());
+    const formula = document.createElement('div'); formula.className = 'll-cheat-formula'; formula.textContent = tr('Faktor x Faktor = Produkt','Factor x factor = product');
+    figure.append(groups,brace,label(tr('Anzahl der Gruppen','Number of groups'),tr('zweiter Faktor','second factor'),'ll-cheat-factor-two'),arrow,total,label(tr('Alle Kekse zusammen','All the cookies together'),tr('das Produkt','the product'),'ll-cheat-total-label'),formula);
+    figure.setAttribute('role','img'); figure.setAttribute('aria-label',tr('Kekse je Gruppe: erster Faktor. Anzahl der Gruppen: zweiter Faktor. Alle Kekse zusammen: das Produkt.','Cookies in each group: first factor. Number of groups: second factor. All the cookies together: the product.'));
+    return cookieUrl ? figure : null;
+  }
+  function open(id, expectedKey) {
+    if (destroyed || dialog || expectedKey !== key || !context?.ready || context.blocked || !context.matches.some(t => t.id === id)) return;
+    const definition = glossary.get(id,context.language); if (!definition) return;
+    const root = document.createElement('dialog'); root.className = 'll-cheat-dialog'; root.lang = context.language; root.dataset.lockLootCheat = 'dialog'; root.setAttribute('aria-label',tr('Spickzettel','Cheat sheet'));
+    const paper = document.createElement('section'); paper.className = 'll-cheat-paper';
+    const title = document.createElement('h2'); title.textContent = tr('Spickzettel','Cheat sheet');
+    const term = document.createElement('h3'); term.textContent = definition.title;
+    const body = document.createElement('p'); body.textContent = definition.text;
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'll-cheat-close'; x.dataset.cheatClose = ''; x.textContent = '×'; x.setAttribute('aria-label',tr('Spickzettel schließen','Close cheat sheet')); x.addEventListener('click',close);
+    paper.append(x,title,term);
+    const graphic = id === 'product' ? productGraphic() : null; paper.append(graphic || body); root.append(paper);
+    for (const type of ['pointerdown','pointerup','pointercancel','mousedown','mouseup','click','touchstart','touchend','touchcancel']) root.addEventListener(type,e => e.stopPropagation());
+    root.addEventListener('cancel',e => { e.preventDefault(); close(); });
+    root.addEventListener('keydown',e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); close(); } });
+    document.body.append(root);
+    try { root.showModal(); } catch { root.remove(); return; }
+    dialog = root; note = paper; selected = id; flag(); context.onModalChange?.(true); x.focus({preventScroll:true});
+  }
+  function tick(s, input) {
+    if (destroyed) return;
+    if (scene !== s) { leave(); scene = s; }
+    const hint = input?.chest?.hintState?.revealedHints?.[input.hintIndex];
+    const valid = s.getName() === 'TrainingScene' && input?.chest?.status === 'ACTIVE' && typeof input.uid === 'string' && typeof input.databaseName === 'string' && typeof hint?.textByLanguage?.[input.language] === 'string';
+    const text = valid ? hint.textByLanguage[input.language] : '';
+    const nextKey = valid ? JSON.stringify([input.uid,input.databaseName,input.chest.chestId,input.hintIndex,hint.id,input.language,text]) : '';
+    if (!valid || input.feedback || input.blocked || !input.ready) { close(); clearHint(); context = null; flag(); return; }
+    const matches = glossary.terms({hintId:hint.id,text,language:input.language});
+    if (key !== nextKey) { close(); clearHint(); }
+    context = {...input,matches};
+    if (!matches.length) { clearHint(); flag(); return; }
+    if (!inline) {
+      key = nextKey; inline = document.createElement('div'); inline.className = 'll-cheat-hint'; inline.dataset.lockLootCheat = 'hint';
+      let start = 0;
+      for (const match of matches) {
+        inline.append(document.createTextNode(text.slice(start,match.start)));
+        const anchor = document.createElement('span'); anchor.className = 'll-cheat-term'; anchor.dataset.cheatTerm = match.id; anchor.tabIndex = 0; anchor.setAttribute('role','button'); anchor.setAttribute('aria-label',tr('Erklären: ','Explain: ')+match.label);
+        const words = match.label.split(' '), last = words.pop(); if (words.length) anchor.append(document.createTextNode(words.join(' ')+' '));
+        const tail = document.createElement('span'); tail.className = 'll-cheat-tail'; tail.append(document.createTextNode(last)); const i = document.createElement('span'); i.className = 'll-cheat-i'; i.textContent = 'i'; i.setAttribute('aria-hidden','true'); tail.append(i); anchor.append(tail);
+        anchor.addEventListener('click',e => { e.preventDefault(); e.stopPropagation(); open(match.id,nextKey); });
+        anchor.addEventListener('keydown',e => { if (['Enter',' '].includes(e.key)) { e.preventDefault(); e.stopPropagation(); open(match.id,nextKey); } });
+        inline.append(anchor); start = match.end;
+      }
+      inline.append(document.createTextNode(text.slice(start))); for (const type of ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend']) inline.addEventListener(type,e => e.stopPropagation()); document.body.append(inline);
+    }
+    layout(); flag();
+  }
+  function layout() {
+    if (!inline || !scene) return;
+    const hint = scene.getObjects('txtHint')[0], bubble = scene.getObjects('SpeechBubble')[0]; if (!hint || !bubble || hint.isHidden()) { inline.hidden = true; return; }
+    if (savedHint !== hint) { if (savedHint) savedHint.setOpacity(savedOpacity); savedHint = hint; savedOpacity = hint.getOpacity(); }
+    const canvas = game.getRenderer().getCanvas().getBoundingClientRect(), sx = canvas.width/game.getGameResolutionWidth(), sy = canvas.height/game.getGameResolutionHeight();
+    Object.assign(inline.style,{left:canvas.left+hint.getX()*sx+'px',top:canvas.top+hint.getY()*sy+'px',width:(bubble.getWidth()-116)*sx+'px',fontSize:hint.getCharacterSize()*sy+'px'}); inline.hidden = false; hint.setOpacity(0);
+    const next = scene.getObjects('HintNextButton')[0];
+    if (next) {
+      const limit = canvas.top+next.getY()*sy-8, bottom = inline.getBoundingClientRect().bottom;
+      if (bottom > limit + 0.5) { const add = (bottom-limit)/sy; bubble.setHeight(bubble.getHeight()+add); for (const name of ['HintPrevButton','HintNextButton','txtHintCounter']) for (const object of scene.getObjects(name)) object.setY(object.getY()+add); }
+    }
+  }
+  const hidden = () => { if (document.hidden) close(); };
+  const pagehide = () => { close(); clearHint(); };
+  const unload = s => leave(s);
+  document.addEventListener('visibilitychange',hidden,{signal:control.signal}); window.addEventListener('pagehide',pagehide,{signal:control.signal});
+  gdjs.registerRuntimeSceneUnloadingCallback(unload);
+  return Object.freeze({tick,layout,flag,close,leave,blocksInput,state:()=>({open:!!dialog,term:selected,key,anchors:context?.matches.map(t=>t.id)||[]}),dispose(){if(destroyed)return;leave();destroyed=true;control.abort();css.remove();const i=gdjs.callbacksRuntimeSceneUnloading.indexOf(unload);if(i>=0)gdjs.callbacksRuntimeSceneUnloading.splice(i,1);}});
+};
+  game.__lockLootCheat = createCheatSheetView({game, gdjs, glossary:createCheatSheetGlossary()});
+}
+game.__lockLootCheat.flag(runtimeScene);
+};
+gdjs.TrainingSceneCode.userFunc0xfb5c50 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Initialisierung und Laufzeitaktualisierung erfolgen zentral über MusicController_Events.
 };
-gdjs.TrainingSceneCode.userFunc0xa58be0 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xa79a58 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-023: Rein visuelle Steuerung der modularen TrainingScene.
 // Rätsel-, Hinweis-, Ressourcen- und Schlosslogik werden nur gelesen und nicht ersetzt.
@@ -1190,6 +1449,11 @@ for (const treasure of runtimeScene.getObjects("TrainingTreasure")) {
 }
 
 
+};
+gdjs.TrainingSceneCode.userFunc0xa79ad0 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// F3: align true DOM word wrapping before interactive events.
+runtimeScene.getGame().__lockLootCheat?.layout();
 };
 gdjs.TrainingSceneCode.mapOfGDgdjs_9546TrainingSceneCode_9546GDdigit0Objects1Objects = Hashtable.newFrom({"digit0": gdjs.TrainingSceneCode.GDdigit0Objects1});
 gdjs.TrainingSceneCode.eventsList0 = function(runtimeScene) {
@@ -1635,7 +1899,7 @@ if (isConditionTrue_0) {
 }
 
 
-};gdjs.TrainingSceneCode.userFunc0xff4c50 = function GDJSInlineCode(runtimeScene) {
+};gdjs.TrainingSceneCode.userFunc0x10ab150 = function GDJSInlineCode(runtimeScene) {
 // D2-03B: Der sichtbare Code folgt der validierten Kistenlänge.
 const vars = runtimeScene.getVariables();
 const length = vars.get("activeCodeLength").getAsNumber();
@@ -1652,7 +1916,7 @@ if ([8, 10, 11, 12].includes(length)) {
   vars.get("enteredCode").setString(digits.join(""));
 }
 };
-gdjs.TrainingSceneCode.userFunc0xff2cc0 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0x10a76d8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-058: Genau eine Trefferdimension wird exakt, die andere nur als serverbestätigtes Band dargestellt.
 const sceneVariables = runtimeScene.getVariables();
@@ -1687,7 +1951,7 @@ gdjs.TrainingSceneCode.eventsList12 = function(runtimeScene) {
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xff2cc0(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0x10a76d8(runtimeScene);
 
 }
 
@@ -1696,7 +1960,7 @@ gdjs.TrainingSceneCode.userFunc0xff2cc0(runtimeScene);
 gdjs.TrainingSceneCode.mapOfGDgdjs_9546TrainingSceneCode_9546GDHintNextButtonObjects1Objects = Hashtable.newFrom({"HintNextButton": gdjs.TrainingSceneCode.GDHintNextButtonObjects1});
 gdjs.TrainingSceneCode.mapOfGDgdjs_9546TrainingSceneCode_9546GDSpeechBubbleObjects1Objects = Hashtable.newFrom({"SpeechBubble": gdjs.TrainingSceneCode.GDSpeechBubbleObjects1});
 gdjs.TrainingSceneCode.mapOfGDgdjs_9546TrainingSceneCode_9546GDSpeechBubbleObjects1Objects = Hashtable.newFrom({"SpeechBubble": gdjs.TrainingSceneCode.GDSpeechBubbleObjects1});
-gdjs.TrainingSceneCode.userFunc0xfdf920 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xff4648 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-060: Während der Animation bleibt die Navigation gesperrt; im Ergebnis nutzt sie den vorhandenen Zurück-Button.
 const chestEndNavigationLocked = runtimeScene.__lockLootTrainingBackend?.endLocked === true;
@@ -2242,7 +2506,7 @@ if (isConditionTrue_0) {
 }
 
 
-};gdjs.TrainingSceneCode.userFunc0xe30210 = function GDJSInlineCode(runtimeScene) {
+};gdjs.TrainingSceneCode.userFunc0xfc8f60 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const sceneVariables = runtimeScene.getVariables();
 const correctCodeVariable = sceneVariables.get('correctCode');
@@ -5081,14 +5345,14 @@ gdjs.TrainingSceneCode.eventsList20 = function(runtimeScene) {
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xe30210(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xfc8f60(runtimeScene);
 
 }
 
 
 };gdjs.TrainingSceneCode.mapOfGDgdjs_9546TrainingSceneCode_9546GDparrotObjects1Objects = Hashtable.newFrom({"parrot": gdjs.TrainingSceneCode.GDparrotObjects1});
 gdjs.TrainingSceneCode.mapOfGDgdjs_9546TrainingSceneCode_9546GDLock_95959595SpriteObjects1Objects = Hashtable.newFrom({"Lock_Sprite": gdjs.TrainingSceneCode.GDLock_9595SpriteObjects1});
-gdjs.TrainingSceneCode.userFunc0xa56928 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xa80b90 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-060: Vertrag muss vor dem Backendadapter verfügbar sein.
 const chestEndRuntimeGame = runtimeScene.getGame();
@@ -5235,7 +5499,7 @@ const validateChestEndSnapshot = function validateChestEndSnapshot(value, contex
   chestEndRuntimeGame.__lockLootChestEndRuntime = { create: createChestEndFlow, identity: chestEndSnapshotIdentity, validate: validateChestEndSnapshot };
 }
 };
-gdjs.TrainingSceneCode.userFunc0xfa5370 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xfca880 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // B4-1: PERSONAL is a separate public start projection; no legacy fallback.
 const personalRuntime = runtimeScene.getGame().__lockLootPersonalRuntime;
@@ -5714,7 +5978,7 @@ if (trainingVariables.get('backendInitState').getAsString() === 'offline' && !tr
 }
 }
 };
-gdjs.TrainingSceneCode.userFunc0xfaaa30 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xfd4bd0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-060: hochwertige Kistenendebühne; reine Präsentation, keine Rewardbuchung.
 const chestEndGame = runtimeScene.getGame();
@@ -6196,7 +6460,7 @@ gdjs.copyArray(runtimeScene.getObjects("txtHint"), gdjs.TrainingSceneCode.GDtxtH
 
 
 };gdjs.TrainingSceneCode.mapOfGDgdjs_9546TrainingSceneCode_9546GDparrotObjects1Objects = Hashtable.newFrom({"parrot": gdjs.TrainingSceneCode.GDparrotObjects1});
-gdjs.TrainingSceneCode.userFunc0xfa9468 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xfd1ec8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: TrainingScene-Spielertexte und Sprachwechsel ohne Zustandsmutation.
 const trainingI18n = runtimeScene.getGame().__lockLootI18n;
@@ -6217,11 +6481,11 @@ if (!runtimeScene.__lockLootL047Training || runtimeScene.__lockLootL047Training.
   }
 }
 };
-gdjs.TrainingSceneCode.userFunc0xfa9540 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xfd1fa0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047-Kompatibilität: "training.inventory", "common.cookies", "common.lockpicks" und "common.not_available" bleiben im Katalog, werden seit L&L-048 aber nicht mehr als Wallet-Spielertext gerendert.
 };
-gdjs.TrainingSceneCode.userFunc0xfaab40 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xfd4cb8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-048: Zentrales, rein lesendes Ressourcen-HUD aus bestätigten Serverantworten.
 const resourceHudGame = runtimeScene.getGame();
@@ -6303,17 +6567,22 @@ if (!runtimeScene.getObjects("ResourceHudCookieFrame").length) {
 }
 resourceHud.render(runtimeScene);
 };
-gdjs.TrainingSceneCode.userFunc0xfa9e48 = function GDJSInlineCode(runtimeScene) {
+gdjs.TrainingSceneCode.userFunc0xfd33e0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const personal = runtimeScene.getGame().__lockLootPersonalRuntime;
 if (personal?.phase === 'ready') { personal.bridge.noWallet(runtimeScene); if (runtimeScene.getName() === 'TrainingScene') personal.bridge.tickTraining(runtimeScene); }
+};
+gdjs.TrainingSceneCode.userFunc0xfd35b0 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// F3: align true DOM word wrapping after the final GDevelop hint layout.
+runtimeScene.getGame().__lockLootCheat?.layout();
 };
 gdjs.TrainingSceneCode.eventsList22 = function(runtimeScene) {
 
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xa6b220(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xa70208(runtimeScene);
 
 }
 
@@ -6321,7 +6590,7 @@ gdjs.TrainingSceneCode.userFunc0xa6b220(runtimeScene);
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xfaa0b0(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xfd48c8(runtimeScene);
 
 }
 
@@ -6329,7 +6598,7 @@ gdjs.TrainingSceneCode.userFunc0xfaa0b0(runtimeScene);
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xfaa870(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xfd49a8(runtimeScene);
 
 }
 
@@ -6337,7 +6606,7 @@ gdjs.TrainingSceneCode.userFunc0xfaa870(runtimeScene);
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xa6c9b8(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xa6dfd8(runtimeScene);
 
 }
 
@@ -6345,7 +6614,7 @@ gdjs.TrainingSceneCode.userFunc0xa6c9b8(runtimeScene);
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xa69360(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xa836f8(runtimeScene);
 
 }
 
@@ -6353,7 +6622,23 @@ gdjs.TrainingSceneCode.userFunc0xa69360(runtimeScene);
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xa58be0(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xfb5c50(runtimeScene);
+
+}
+
+
+{
+
+
+gdjs.TrainingSceneCode.userFunc0xa79a58(runtimeScene);
+
+}
+
+
+{
+
+
+gdjs.TrainingSceneCode.userFunc0xa79ad0(runtimeScene);
 
 }
 
@@ -6371,6 +6656,11 @@ isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Lef
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(70).getAsNumber() > 0);
+}
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(71).getAsNumber() == 0);
+}
 }
 }
 }
@@ -6408,6 +6698,11 @@ if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(70).getAsNumber() > 1);
 }
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(71).getAsNumber() == 0);
+}
+}
 }
 }
 if (isConditionTrue_0) {
@@ -6441,6 +6736,11 @@ isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Lef
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(70).getAsNumber() > 2);
+}
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(71).getAsNumber() == 0);
+}
 }
 }
 }
@@ -6476,6 +6776,11 @@ if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(70).getAsNumber() > 3);
 }
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(71).getAsNumber() == 0);
+}
+}
 }
 }
 if (isConditionTrue_0) {
@@ -6509,6 +6814,11 @@ isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Lef
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(70).getAsNumber() > 4);
+}
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(71).getAsNumber() == 0);
+}
 }
 }
 }
@@ -6546,6 +6856,11 @@ if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(70).getAsNumber() > 5);
 }
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(71).getAsNumber() == 0);
+}
+}
 }
 }
 if (isConditionTrue_0) {
@@ -6581,6 +6896,11 @@ isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Lef
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(70).getAsNumber() > 6);
+}
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(71).getAsNumber() == 0);
+}
 }
 }
 }
@@ -6618,6 +6938,11 @@ if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(70).getAsNumber() > 7);
 }
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(71).getAsNumber() == 0);
+}
+}
 }
 }
 if (isConditionTrue_0) {
@@ -6653,6 +6978,11 @@ isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Lef
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(70).getAsNumber() > 8);
+}
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(71).getAsNumber() == 0);
+}
 }
 }
 }
@@ -6690,6 +7020,11 @@ if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(70).getAsNumber() > 9);
 }
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(71).getAsNumber() == 0);
+}
+}
 }
 }
 if (isConditionTrue_0) {
@@ -6726,6 +7061,11 @@ if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(70).getAsNumber() > 10);
 }
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(71).getAsNumber() == 0);
+}
+}
 }
 }
 if (isConditionTrue_0) {
@@ -6761,6 +7101,11 @@ isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Lef
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(70).getAsNumber() > 11);
+}
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(71).getAsNumber() == 0);
+}
 }
 }
 }
@@ -7027,7 +7372,7 @@ gdjs.copyArray(runtimeScene.getObjects("digit11"), gdjs.TrainingSceneCode.GDdigi
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xff4c50(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0x10ab150(runtimeScene);
 
 }
 
@@ -7139,6 +7484,11 @@ if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = !runtimeScene.getScene().getVariables().getFromIndex(36).getAsBoolean();
 }
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(71).getAsNumber() == 0);
+}
+}
 }
 }
 }
@@ -7180,6 +7530,11 @@ isConditionTrue_0 = false;
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = !runtimeScene.getScene().getVariables().getFromIndex(36).getAsBoolean();
+}
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(71).getAsNumber() == 0);
+}
 }
 }
 }
@@ -7300,6 +7655,11 @@ if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = !runtimeScene.getScene().getVariables().getFromIndex(36).getAsBoolean();
 }
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(71).getAsNumber() == 0);
+}
+}
 }
 }
 }
@@ -7338,6 +7698,11 @@ if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = !runtimeScene.getScene().getVariables().getFromIndex(36).getAsBoolean();
 }
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(71).getAsNumber() == 0);
+}
+}
 }
 }
 }
@@ -7364,7 +7729,7 @@ gdjs.copyArray(runtimeScene.getObjects("txtHint"), gdjs.TrainingSceneCode.GDtxtH
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xfdf920(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xff4648(runtimeScene);
 
 }
 
@@ -7379,6 +7744,11 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.TrainingSceneCode.ma
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(71).getAsNumber() == 0);
+}
+}
 }
 if (isConditionTrue_0) {
 {gdjs.evtTools.runtimeScene.replaceScene(runtimeScene, "MainMenu", true);
@@ -7405,6 +7775,11 @@ isConditionTrue_0 = false;
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = !runtimeScene.getScene().getVariables().getFromIndex(46).getAsBoolean();
+}
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(71).getAsNumber() == 0);
+}
 }
 }
 }
@@ -7437,6 +7812,11 @@ isConditionTrue_0 = false;
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = !runtimeScene.getScene().getVariables().getFromIndex(46).getAsBoolean();
+}
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(71).getAsNumber() == 0);
+}
 }
 }
 }
@@ -7471,6 +7851,11 @@ isConditionTrue_0 = false;
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = !runtimeScene.getScene().getVariables().getFromIndex(46).getAsBoolean();
+}
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(71).getAsNumber() == 0);
+}
 }
 }
 }
@@ -7507,6 +7892,11 @@ isConditionTrue_0 = false;
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = !runtimeScene.getScene().getVariables().getFromIndex(46).getAsBoolean();
+}
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(71).getAsNumber() == 0);
+}
 }
 }
 }
@@ -7914,6 +8304,11 @@ if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = runtimeScene.getScene().getVariables().getFromIndex(46).getAsBoolean();
 }
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(71).getAsNumber() == 0);
+}
+}
 }
 }
 if (isConditionTrue_0) {
@@ -7938,6 +8333,11 @@ if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = runtimeScene.getScene().getVariables().getFromIndex(46).getAsBoolean();
 }
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(71).getAsNumber() == 0);
+}
+}
 }
 }
 if (isConditionTrue_0) {
@@ -7951,7 +8351,7 @@ if (isConditionTrue_0) {
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xa56928(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xa80b90(runtimeScene);
 
 }
 
@@ -7959,7 +8359,7 @@ gdjs.TrainingSceneCode.userFunc0xa56928(runtimeScene);
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xfa5370(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xfca880(runtimeScene);
 
 }
 
@@ -7967,7 +8367,7 @@ gdjs.TrainingSceneCode.userFunc0xfa5370(runtimeScene);
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xfaaa30(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xfd4bd0(runtimeScene);
 
 }
 
@@ -8032,6 +8432,11 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.TrainingSceneCode.ma
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Right");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(71).getAsNumber() == 0);
+}
+}
 }
 if (isConditionTrue_0) {
 }
@@ -8042,7 +8447,7 @@ if (isConditionTrue_0) {
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xfa9468(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xfd1ec8(runtimeScene);
 
 }
 
@@ -8050,7 +8455,7 @@ gdjs.TrainingSceneCode.userFunc0xfa9468(runtimeScene);
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xfa9540(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xfd1fa0(runtimeScene);
 
 }
 
@@ -8058,7 +8463,7 @@ gdjs.TrainingSceneCode.userFunc0xfa9540(runtimeScene);
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xfaab40(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xfd4cb8(runtimeScene);
 
 }
 
@@ -8066,7 +8471,15 @@ gdjs.TrainingSceneCode.userFunc0xfaab40(runtimeScene);
 {
 
 
-gdjs.TrainingSceneCode.userFunc0xfa9e48(runtimeScene);
+gdjs.TrainingSceneCode.userFunc0xfd33e0(runtimeScene);
+
+}
+
+
+{
+
+
+gdjs.TrainingSceneCode.userFunc0xfd35b0(runtimeScene);
 
 }
 

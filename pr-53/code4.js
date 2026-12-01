@@ -101,7 +101,7 @@ gdjs.TreasureCalendarSceneCode.GDResourceHudLockpicksTextObjects1= [];
 gdjs.TreasureCalendarSceneCode.GDResourceHudLockpicksTextObjects2= [];
 
 
-gdjs.TreasureCalendarSceneCode.userFunc0xe2f588 = function GDJSInlineCode(runtimeScene) {
+gdjs.TreasureCalendarSceneCode.userFunc0xd92018 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-051/L&L-059: Zentrale, fail-closed Backendumgebung und letzte Lösung.
 const backendGame = runtimeScene.getGame();
@@ -497,7 +497,164 @@ for (const badge of runtimeScene.getObjects("StagingBadge")) {
 }
 // Unmarked environments retain their existing independent runtime.
 };
-gdjs.TreasureCalendarSceneCode.userFunc0xfb24e8 = function GDJSInlineCode(runtimeScene) {
+gdjs.TreasureCalendarSceneCode.userFunc0xd920d8 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// Local first-visit help: separate preferences, never resource actions.
+const game = runtimeScene.getGame();
+if (!game.__lockLootHelp) {
+  const createHelpPreferences = function createHelpPreferences(storage) {
+  const key = 'lockloot.help.v1';
+  const ids = new Set(['menu', 'selection', 'crew', 'training', 'solution', 'journal', 'calendar', 'shop']);
+  const statuses = new Set(['seen', 'skipped', 'completed']);
+  let available = true, menus = {};
+  try {
+    const raw = storage().getItem(key);
+    if (raw) {
+      let value; try { value = JSON.parse(raw); } catch {}
+      if (value?.schemaVersion === 1 && value.menus && typeof value.menus === 'object' && !Array.isArray(value.menus)) {
+        for (const [id, status] of Object.entries(value.menus)) if (ids.has(id) && statuses.has(status)) menus[id] = status;
+      }
+    }
+  } catch { available = false; }
+  function mark(id, status) {
+    if (!ids.has(id) || !statuses.has(status)) throw Error('HELP_PREFERENCE_INVALID');
+    if (menus[id] === status) return;
+    menus[id] = status;
+    if (available) try { storage().setItem(key, JSON.stringify({schemaVersion: 1, menus})); } catch { available = false; }
+  }
+  return Object.freeze({key, mayAuto: id => available && ids.has(id) && !menus[id], status: id => menus[id] || null,
+    seen(id) { if (!menus[id]) mark(id, 'seen'); }, skip: id => { if (menus[id] !== 'completed') mark(id, 'skipped'); }, complete: id => mark(id, 'completed')});
+};
+  const createFirstVisitHelp = function createFirstVisitHelp({game, gdjs, storage = () => window.localStorage, now = () => Date.now()}) {
+  const prefs = createHelpPreferences(storage), sceneIds = {PersonalSelectionScene: 'selection', TreasureCalendarScene: 'calendar'};
+  let current = null, menu = null, root = null, bubble = null, highlight = null, pointer = null, entry = null;
+  let title = null, body = null, counter = null, next = null, skip = null, index = 0, releaseUntil = 0, disposed = false;
+  const en = () => game.__lockLootI18n?.language === 'en';
+  const art = name => { const resource = gdjs.projectData.resources.resources.find(r => r.name === name && r.kind === 'image'); return resource ? new URL(resource.file, document.baseURI).href : ''; };
+  const tr = (de, english) => en() ? english : de;
+  const style = (node, values) => Object.assign(node.style, values);
+  function blocksInput(scene) { return !disposed && (!!root && current === scene || now() < releaseUntil); }
+  function flag(scene) { if (scene?.getName() === 'TreasureCalendarScene') scene.getVariables().get('HelpInputBlocked').setNumber(blocksInput(scene) ? 1 : 0); }
+  function close() {
+    if (!root) return;
+    root.remove(); root = bubble = highlight = pointer = null;
+    releaseUntil = Math.max(releaseUntil, now() + 200); flag(current);
+    if (entry?.isConnected) { entry.hidden = false; entry.focus({preventScroll: true}); }
+  }
+  function leave() { close(); entry?.remove(); entry = null; current = null; menu = null; }
+  function rect(name) {
+    const object = current?.getObjects(name)[0];
+    if (!object || object.isHidden()) return null;
+    const canvas = game.getRenderer().getCanvas().getBoundingClientRect();
+    const sx = canvas.width / game.getGameResolutionWidth(), sy = canvas.height / game.getGameResolutionHeight();
+    const r = {x: canvas.left + (object.getDrawableX?.() ?? object.getX()) * sx, y: canvas.top + (object.getDrawableY?.() ?? object.getY()) * sy,
+      width: object.getWidth() * sx, height: object.getHeight() * sy};
+    return r.width > 0 && r.height > 0 && r.x >= 0 && r.y >= 0 && r.x + r.width <= innerWidth + 1 && r.y + r.height <= innerHeight + 1 ? r : null;
+  }
+  function steps() {
+    const selected = current.__lockLootPersonalSelection?.selection;
+    if (menu === 'selection' && selected) {
+      const modes = {PERSONAL: ['Bei „Persönlich“ löst du deine eigene Kiste allein.', 'In Personal mode, you solve your own chest.'],
+        TREASURE: ['Bei der Schatzjagd gewinnt, wer die gemeinsame Kiste zuerst richtig öffnet.', 'In a treasure hunt, the first player to solve the shared chest wins.'],
+        CREW: ['In einer Crew löst jeder den gemeinsamen Code für sich.', 'In a crew, each player solves the shared code independently.']};
+      return [
+        {target: ({PERSONAL: 'PersonalModePlate', TREASURE: 'PersonalHuntModePlate', CREW: 'PersonalCrewModePlate'})[selected.modeId], title: tr('Spielmodus wählen', 'Choose your mode'), text: tr(...(modes[selected.modeId] || modes.PERSONAL))},
+        {target: 'PersonalLength' + selected.codeLength + 'Plate', title: tr('Die Stellenzahl', 'Code length'), text: tr('Wähle, aus wie vielen Ziffern dein Code besteht: 8, 10 oder 12.', 'Choose how many digits your code has: 8, 10 or 12.')},
+        {target: 'PersonalProfile' + selected.profileId + 'Plate', title: tr('Die Schwierigkeit', 'Difficulty'), text: tr('Wähle aus fünf Schwierigkeitsstufen. Je kniffliger die Hinweise, desto größer die Beute.', 'Choose from five difficulty levels. More challenging hints bring greater rewards.')},
+        {target: 'PersonalPackage' + selected.packageCount + 'Plate', title: tr('Zwei Hinweise je Paket', 'Two hints per package'), text: tr('Lege fest, wie viele Pakete verfügbar sind: 5 bis 10. Später kaufst du bei Bedarf je 2 Hinweise für 1 Keks.', 'Choose how many hint packages are available: 5 to 10. Buy them as needed later: 2 hints for 1 cookie.')},
+        {target: 'PersonalTotalFactor', title: tr('Dein Gesamtfaktor', 'Your total factor'), text: tr('Die vier Einstellungen ergeben diesen Faktor. Ein höherer Faktor bringt mehr Beute.', 'The four settings combine into this multiplier. A higher number means more treasure.')}
+      ];
+    }
+    if (menu === 'calendar') {
+      const available = !!current.__lockLootCalendarScene?.backendAvailable;
+      return [
+        {target: 'CalendarClaimButton', title: tr('Deine tägliche Beute', 'Your daily treasure'), text: available ? tr('Tippe hier, um deine heutige Belohnung abzuholen.', 'Tap here to collect today’s reward.') : tr('In dieser Testfassung gibt es noch keine tägliche Belohnung. Den Shop kannst du trotzdem öffnen.', 'This test build has no daily reward yet. You can still open the shop.')},
+        {target: 'CalendarNextButton', title: tr('Dein Fortschritt', 'Your progress'), text: tr('Mit diesen Pfeilen blätterst du zu den weiteren Belohnungen.', 'Use these arrows to browse the other rewards.')},
+        {target: 'CalendarShopButton', title: tr('Der Weg zum Shop', 'Finding the shop'), text: tr('Hier öffnest du den Shop. Dort findest du auch Impressum und Datenschutz.', 'Open the shop here. You’ll also find legal and privacy information there.')}
+      ];
+    }
+    return [];
+  }
+  function otherModal() { return [...document.querySelectorAll('dialog[open],[role="dialog"][aria-modal="true"]')].some(node => !root?.contains(node)); }
+  function ready() {
+    if (!current || !game.__lockLootI18n || document.hidden || innerHeight <= innerWidth || otherModal()) return false;
+    if (menu === 'selection') { const s = current.__lockLootPersonalSelection; return s?.phase === 'ready' && !s.active && !s.needsFresh && !s.pendingMutation; }
+    return menu === 'calendar' && !!current.__lockLootCalendarScene && !current.__lockLootCalendarScene.pending;
+  }
+  function layout() {
+    const list = steps(), step = list[index], r = step && rect(step.target);
+    if (!r) { close(); return; }
+    root.lang = en() ? 'en' : 'de';
+    title.textContent = step.title; body.textContent = step.text; counter.textContent = (index + 1) + '/' + list.length;
+    next.textContent = index === list.length - 1 ? tr('Verstanden', 'Got it') : tr('Weiter', 'Next');
+    skip.textContent = tr('Überspringen', 'Skip');
+    style(highlight, {left: (r.x - 3) + 'px', top: (r.y - 3) + 'px', width: (r.width + 6) + 'px', height: (r.height + 6) + 'px'});
+    bubble.style.width = Math.min(264, innerWidth - 32) + 'px';
+    const b = bubble.getBoundingClientRect(), left = Math.max(16, Math.min(innerWidth - b.width - 16, r.x + r.width / 2 - b.width / 2));
+    const below = r.y + r.height + 16 + b.height <= innerHeight - 16;
+    const top = below ? r.y + r.height + 16 : Math.max(16, r.y - b.height - 16);
+    style(bubble, {left: left + 'px', top: top + 'px'});
+    const px = Math.max(left + 18, Math.min(left + b.width - 30, r.x + r.width / 2 - 7));
+    style(pointer, {left: px + 'px', top: (below ? top - 7 : top + b.height - 7) + 'px', transform: 'rotate(45deg)', border: '2px solid #a47730', borderRight: below ? 'none' : '2px solid #a47730', borderBottom: below ? 'none' : '2px solid #a47730', borderLeft: below ? '2px solid #a47730' : 'none', borderTop: below ? '2px solid #a47730' : 'none'});
+    root.dataset.helpStep = String(index); root.dataset.helpTarget = step.target;
+  }
+  function open() {
+    if (!ready() || !steps().length || !rect(steps()[0].target)) return;
+    close(); index = 0; prefs.seen(menu);
+    root = document.createElement('div'); root.dataset.lockLootHelp = 'overlay';
+    style(root, {position: 'fixed', inset: '0', zIndex: '99990', touchAction: 'none'});
+    highlight = document.createElement('div'); style(highlight, {position: 'fixed', boxSizing: 'border-box', border: '2px solid #ffdc7b', borderRadius: '9px', boxShadow: '0 0 0 9999px #071a2666,0 0 8px #f4cd76', pointerEvents: 'none'});
+    pointer = document.createElement('div'); style(pointer, {position: 'fixed', width: '14px', height: '14px', background: '#efdbaf', boxSizing: 'border-box', pointerEvents: 'none'});
+    bubble = document.createElement('section'); bubble.setAttribute('role', 'dialog'); bubble.setAttribute('aria-modal', 'true'); bubble.setAttribute('aria-labelledby', 'lockloot-help-title');
+    style(bubble, {position: 'fixed', boxSizing: 'border-box', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', padding: '11px 12px 7px', border: '2px solid #a47730', borderRadius: '12px', background: '#efdbaf url("' + art('mainmenu_language_panel_l049.png') + '") center/160% 180% no-repeat', color: '#432c18', boxShadow: '0 5px 16px #07141c88', fontFamily: 'Arial,sans-serif'});
+    const heading = document.createElement('div'); style(heading, {display: 'flex', alignItems: 'start', gap: '8px'});
+    title = document.createElement('h2'); title.id = 'lockloot-help-title'; title.tabIndex = -1; style(title, {font: 'bold 17px/1.15 Georgia,serif', margin: '0', flex: '1', outline: 'none'});
+    counter = document.createElement('span'); style(counter, {fontSize: '12px', lineHeight: '22px', color: '#6f5430'}); heading.append(title, counter);
+    body = document.createElement('p'); style(body, {fontSize: '14.5px', lineHeight: '1.3', margin: '7px 0 4px'});
+    const controls = document.createElement('div'); style(controls, {display: 'flex', gap: '8px', justifyContent: 'space-between', alignItems: 'center'});
+    skip = document.createElement('button'); skip.type = 'button'; skip.dataset.helpSkip = ''; style(skip, {background: 'transparent', border: '0', padding: '4px 0', minHeight: '44px', color: '#6b4c29', textDecoration: 'underline', fontSize: '13px', cursor: 'pointer'});
+    next = document.createElement('button'); next.type = 'button'; next.dataset.helpNext = ''; style(next, {background: 'transparent url("' + art('mainmenu_button.png') + '") center/100% 100% no-repeat', border: '0', borderRadius: '7px', minWidth: '100px', textShadow: '0 1px 2px #321704', padding: '8px 13px', minHeight: '44px', color: '#fff3d4', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer'});
+    skip.addEventListener('click', () => { prefs.skip(menu); close(); });
+    next.addEventListener('click', () => { if (index + 1 < steps().length) { index++; layout(); title.focus({preventScroll: true}); } else { prefs.complete(menu); close(); } });
+    controls.append(skip, next); bubble.append(heading, body, controls); root.append(highlight, pointer, bubble);
+    for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'mousedown', 'mouseup', 'click', 'touchstart', 'touchend', 'touchcancel', 'wheel']) root.addEventListener(type, event => { event.stopPropagation(); if (event.target === root) event.preventDefault(); }, {passive: false});
+    root.addEventListener('keydown', event => { event.stopPropagation(); if (event.key === 'Tab') { event.preventDefault(); const focus = [skip, next], at = focus.indexOf(document.activeElement); focus[(at + (event.shiftKey ? -1 : 1) + focus.length) % focus.length].focus(); } else if (event.key === 'Escape') { event.preventDefault(); prefs.skip(menu); close(); } });
+    document.body.append(root); if (entry) entry.hidden = true; layout(); title.focus({preventScroll: true}); flag(current);
+  }
+  function ensureEntry() {
+    if (entry) return;
+    entry = document.createElement('button'); entry.type = 'button'; entry.dataset.lockLootHelpEntry = ''; entry.textContent = '?';
+    style(entry, {position: 'fixed', zIndex: '99980', width: '44px', height: '44px', padding: '0', border: '1px solid #ac853c', borderRadius: '50%', background: '#143c40dd', color: '#fff0bd', font: 'bold 23px Georgia,serif', cursor: 'pointer', boxShadow: '0 1px 3px #0006'});
+    entry.addEventListener('click', event => { event.preventDefault(); event.stopPropagation(); open(); });
+    for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend']) entry.addEventListener(type, event => event.stopPropagation());
+    document.body.append(entry);
+  }
+  function tick(scene) {
+    if (disposed) return;
+    if (current !== scene) { leave(); current = scene; menu = sceneIds[scene.getName()] || null; }
+    flag(scene);
+    if (!menu) return;
+    if (!ready()) { close(); if (entry) entry.hidden = true; flag(scene); return; }
+    ensureEntry();
+    const canvas = game.getRenderer().getCanvas().getBoundingClientRect();
+    const entryTop = menu === 'selection' && canvas.width < 340 ? canvas.top + canvas.height * 0.815 : canvas.top + 4;
+    style(entry, {left: Math.min(innerWidth - 48, canvas.right - 48) + 'px', top: entryTop + 'px'});
+    entry.setAttribute('aria-label', tr('Hilfe erneut öffnen', 'Open help again')); entry.hidden = !!root;
+    if (!root && prefs.mayAuto(menu) && now() >= releaseUntil) open();
+    if (root) layout(); flag(scene);
+  }
+  const unload = scene => { if (scene === current) leave(); };
+  const hidden = () => { if (document.hidden) close(); };
+  const pagehide = () => { close(); if (entry) entry.hidden = true; };
+  gdjs.registerRuntimeSceneUnloadingCallback(unload); document.addEventListener('visibilitychange', hidden); window.addEventListener('pagehide', pagehide);
+  return Object.freeze({tick, blocksInput, open, close, state: () => ({menu, step: index, open: !!root, status: menu ? prefs.status(menu) : null}),
+    dispose() { if (disposed) return; leave(); disposed = true; document.removeEventListener('visibilitychange', hidden); window.removeEventListener('pagehide', pagehide); const i = gdjs.callbacksRuntimeSceneUnloading.indexOf(unload); if (i >= 0) gdjs.callbacksRuntimeSceneUnloading.splice(i, 1); }});
+};
+  game.__lockLootHelp = createFirstVisitHelp({game, gdjs});
+}
+game.__lockLootHelp.tick(runtimeScene);
+};
+gdjs.TreasureCalendarSceneCode.userFunc0xa70208 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Eine zentrale, lokale und szenenübergreifende Musiksteuerung für alle aktiven Spielerszenen.
 const musicGame = runtimeScene.getGame();
@@ -724,7 +881,7 @@ if (!musicGame[musicControllerKey]) {
 }
 musicGame[musicControllerKey].updateForScene(runtimeScene);
 };
-gdjs.TreasureCalendarSceneCode.userFunc0xa6c9b8 = function GDJSInlineCode(runtimeScene) {
+gdjs.TreasureCalendarSceneCode.userFunc0xa81678 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Zentrales lokales Lokalisierungssystem; keine Cloud- oder Firebase-Abhängigkeit.
 const localizationGame = runtimeScene.getGame();
@@ -769,7 +926,7 @@ gdjs.TreasureCalendarSceneCode.mapOfGDgdjs_9546TreasureCalendarSceneCode_9546GDC
 gdjs.TreasureCalendarSceneCode.mapOfGDgdjs_9546TreasureCalendarSceneCode_9546GDCalendarBackButtonObjects1Objects = Hashtable.newFrom({"CalendarBackButton": gdjs.TreasureCalendarSceneCode.GDCalendarBackButtonObjects1});
 gdjs.TreasureCalendarSceneCode.mapOfGDgdjs_9546TreasureCalendarSceneCode_9546GDCalendarParrotObjects1Objects = Hashtable.newFrom({"CalendarParrot": gdjs.TreasureCalendarSceneCode.GDCalendarParrotObjects1});
 gdjs.TreasureCalendarSceneCode.mapOfGDgdjs_9546TreasureCalendarSceneCode_9546GDCalendarShopButtonObjects1Objects = Hashtable.newFrom({"CalendarShopButton": gdjs.TreasureCalendarSceneCode.GDCalendarShopButtonObjects1});
-gdjs.TreasureCalendarSceneCode.userFunc0xe2f6c8 = function GDJSInlineCode(runtimeScene) {
+gdjs.TreasureCalendarSceneCode.userFunc0xd91bf0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-043: Kalenderbootstrap, clientsichere Konfigurationsanzeige und serverautoritiver Claim.
 // Ausschließlich lokale Firebase-Emulatoren; keine Zahlung, kein Shop und keine lokale Gutschrift.
@@ -1152,7 +1309,7 @@ if (calendarState && calendarAction) {
   }
 }
 };
-gdjs.TreasureCalendarSceneCode.userFunc0xe1dd00 = function GDJSInlineCode(runtimeScene) {
+gdjs.TreasureCalendarSceneCode.userFunc0xd91cb0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-045 · professioneller Schatzkarten-Renderer: sechs Seiten mit je fünf Loginstufen.
 // Rein visuelle Projektion clientsicherer Serverdaten; Claim und Wallet bleiben in L&L-045 Phase A serverautoritativ.
@@ -1405,9 +1562,9 @@ if (!backendEnabled && statusMessage && !(mapBookRuntime && mapBookRuntime.rende
 } else if (statusObject) {
   statusObject.hide(true);
 }
-placeSprite(first("CalendarShopButton"), 262, 1060, 88, 88, 255, "255;230;175");
-placeCenteredText(first("CalendarShopButtonText"), mapBookT("calendar.shop"), 306, 1113, 76, 32, 18, "255;252;214");
-placeSprite(first("CalendarBackButton"), 370, 1060, 88, 88);
+placeSprite(first("CalendarShopButton"), 256, 1054, 100, 100, 255, "255;230;175");
+placeCenteredText(first("CalendarShopButtonText"), mapBookT("calendar.shop"), 306, 1113, 88, 32, 18, "255;252;214");
+placeSprite(first("CalendarBackButton"), 364, 1054, 100, 100);
 // Local free-calendar projection: reuse the two reward cards for cookies and
 // lockpicks of the SAME free level. No premium entitlement, price or purchase.
 if (mapBookRuntime && mapBookRuntime.freeOnly) {
@@ -1436,7 +1593,7 @@ if (mapBookRuntime && mapBookRuntime.freeOnly) {
   placeCenteredText(statusObject, mapBookRuntime.statusMessage+(hasBooster?"\n"+mapBookT("calendar.local_boosters"):""),360,966,484,128,24,"255;244;206");
 }
 };
-gdjs.TreasureCalendarSceneCode.userFunc0xff15a0 = function GDJSInlineCode(runtimeScene) {
+gdjs.TreasureCalendarSceneCode.userFunc0xd91d70 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Statische Kalender-Spielertexte aus dem zentralen Katalog.
 if (runtimeScene.getGame().__lockLootPersonalRuntime) return;
@@ -1451,7 +1608,7 @@ if (!runtimeScene.__lockLootL047Calendar || runtimeScene.__lockLootL047Calendar 
   const state = runtimeScene.__lockLootCalendarScene; if (state && state.calendar && state.wallet && typeof calendarRender === "function") calendarRender(state);
 }
 };
-gdjs.TreasureCalendarSceneCode.userFunc0xa6b220 = function GDJSInlineCode(runtimeScene) {
+gdjs.TreasureCalendarSceneCode.userFunc0xa836f8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-048: Zentrales, rein lesendes Ressourcen-HUD aus bestätigten Serverantworten.
 const resourceHudGame = runtimeScene.getGame();
@@ -1533,7 +1690,7 @@ if (!runtimeScene.getObjects("ResourceHudCookieFrame").length) {
 }
 resourceHud.render(runtimeScene);
 };
-gdjs.TreasureCalendarSceneCode.userFunc0x10aa0f0 = function GDJSInlineCode(runtimeScene) {
+gdjs.TreasureCalendarSceneCode.userFunc0xd91ed8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Confirmed local wallet must follow the historical shared HUD projection.
 const personal = runtimeScene.getGame().__lockLootPersonalRuntime;
@@ -1544,7 +1701,7 @@ gdjs.TreasureCalendarSceneCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.TreasureCalendarSceneCode.userFunc0xe2f588(runtimeScene);
+gdjs.TreasureCalendarSceneCode.userFunc0xd92018(runtimeScene);
 
 }
 
@@ -1552,7 +1709,7 @@ gdjs.TreasureCalendarSceneCode.userFunc0xe2f588(runtimeScene);
 {
 
 
-gdjs.TreasureCalendarSceneCode.userFunc0xfb24e8(runtimeScene);
+gdjs.TreasureCalendarSceneCode.userFunc0xd920d8(runtimeScene);
 
 }
 
@@ -1560,7 +1717,15 @@ gdjs.TreasureCalendarSceneCode.userFunc0xfb24e8(runtimeScene);
 {
 
 
-gdjs.TreasureCalendarSceneCode.userFunc0xa6c9b8(runtimeScene);
+gdjs.TreasureCalendarSceneCode.userFunc0xa70208(runtimeScene);
+
+}
+
+
+{
+
+
+gdjs.TreasureCalendarSceneCode.userFunc0xa81678(runtimeScene);
 
 }
 
@@ -1575,6 +1740,11 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.TreasureCalendarScen
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(13).getAsNumber() == 0);
+}
+}
 }
 if (isConditionTrue_0) {
 {runtimeScene.getScene().getVariables().getFromIndex(0).setString("page-prev");
@@ -1594,6 +1764,11 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.TreasureCalendarScen
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(13).getAsNumber() == 0);
+}
+}
 }
 if (isConditionTrue_0) {
 {runtimeScene.getScene().getVariables().getFromIndex(0).setString("page-next");
@@ -1613,6 +1788,11 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.TreasureCalendarScen
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(13).getAsNumber() == 0);
+}
+}
 }
 if (isConditionTrue_0) {
 {runtimeScene.getScene().getVariables().getFromIndex(0).setString("claim");
@@ -1632,6 +1812,11 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.TreasureCalendarScen
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(13).getAsNumber() == 0);
+}
+}
 }
 if (isConditionTrue_0) {
 {gdjs.evtTools.runtimeScene.replaceScene(runtimeScene, "MainMenu", true);
@@ -1651,6 +1836,11 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.TreasureCalendarScen
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(13).getAsNumber() == 0);
+}
+}
 }
 if (isConditionTrue_0) {
 {runtimeScene.getScene().getVariables().getFromIndex(0).setString("parrot-info");
@@ -1670,6 +1860,11 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.TreasureCalendarScen
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(13).getAsNumber() == 0);
+}
+}
 }
 if (isConditionTrue_0) {
 {gdjs.evtTools.runtimeScene.replaceScene(runtimeScene, "ShopSzene", true);
@@ -1682,7 +1877,7 @@ if (isConditionTrue_0) {
 {
 
 
-gdjs.TreasureCalendarSceneCode.userFunc0xe2f6c8(runtimeScene);
+gdjs.TreasureCalendarSceneCode.userFunc0xd91bf0(runtimeScene);
 
 }
 
@@ -1690,7 +1885,7 @@ gdjs.TreasureCalendarSceneCode.userFunc0xe2f6c8(runtimeScene);
 {
 
 
-gdjs.TreasureCalendarSceneCode.userFunc0xe1dd00(runtimeScene);
+gdjs.TreasureCalendarSceneCode.userFunc0xd91cb0(runtimeScene);
 
 }
 
@@ -1698,7 +1893,7 @@ gdjs.TreasureCalendarSceneCode.userFunc0xe1dd00(runtimeScene);
 {
 
 
-gdjs.TreasureCalendarSceneCode.userFunc0xff15a0(runtimeScene);
+gdjs.TreasureCalendarSceneCode.userFunc0xd91d70(runtimeScene);
 
 }
 
@@ -1706,7 +1901,7 @@ gdjs.TreasureCalendarSceneCode.userFunc0xff15a0(runtimeScene);
 {
 
 
-gdjs.TreasureCalendarSceneCode.userFunc0xa6b220(runtimeScene);
+gdjs.TreasureCalendarSceneCode.userFunc0xa836f8(runtimeScene);
 
 }
 
@@ -1714,7 +1909,7 @@ gdjs.TreasureCalendarSceneCode.userFunc0xa6b220(runtimeScene);
 {
 
 
-gdjs.TreasureCalendarSceneCode.userFunc0x10aa0f0(runtimeScene);
+gdjs.TreasureCalendarSceneCode.userFunc0xd91ed8(runtimeScene);
 
 }
 
