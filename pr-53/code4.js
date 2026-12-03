@@ -101,7 +101,7 @@ gdjs.TreasureCalendarSceneCode.GDResourceHudLockpicksTextObjects1= [];
 gdjs.TreasureCalendarSceneCode.GDResourceHudLockpicksTextObjects2= [];
 
 
-gdjs.TreasureCalendarSceneCode.userFunc0x10d2b18 = function GDJSInlineCode(runtimeScene) {
+gdjs.TreasureCalendarSceneCode.userFunc0xd33810 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-051/L&L-059: Zentrale, fail-closed Backendumgebung und letzte Lösung.
 const backendGame = runtimeScene.getGame();
@@ -497,7 +497,7 @@ for (const badge of runtimeScene.getObjects("StagingBadge")) {
 }
 // Unmarked environments retain their existing independent runtime.
 };
-gdjs.TreasureCalendarSceneCode.userFunc0x100f280 = function GDJSInlineCode(runtimeScene) {
+gdjs.TreasureCalendarSceneCode.userFunc0xd33948 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Local first-visit help: separate preferences, never resource actions.
 const game = runtimeScene.getGame();
@@ -691,10 +691,11 @@ if (!game.__lockLootHelp) {
     if (!ready()) { close(); if (entry) entry.hidden = true; flag(scene); return; }
     ensureEntry();
     const canvas = game.getRenderer().getCanvas().getBoundingClientRect();
-    const solutionBack=menu==="solution"?rect("SolutionBack"):null;
-    const entryTop = menu==='shop' ? canvas.top+canvas.height*.79 : solutionBack ? solutionBack.y+solutionBack.height+6 : host ? 12 : menu === 'menu' ? canvas.top + canvas.height * 0.205 : menu === 'training' ? canvas.top + canvas.height * 0.835 : menu === 'selection' && canvas.width < 340 ? canvas.top + canvas.height * 0.815 : canvas.top + 4;
-    const entryLeft = menu==="notebook" ? Math.min(innerWidth,host.clientWidth)-52 : host ? innerWidth - 56 : menu === 'menu' ? canvas.left + canvas.width / 2 - 22 : Math.min(innerWidth - 48, canvas.right - 48);
-    style(entry, {position:menu==='notebook'?'absolute':'fixed',left: entryLeft + 'px', top:(menu==='notebook'?Math.max(22,innerHeight*.06-17):entryTop)+'px'});
+    const selectionCorner = menu==='selection' ? {left:canvas.right-52,top:canvas.top+Math.max(4,canvas.height*68/1280-22)} : null;
+    const entryTop = menu==='shop' ? canvas.top+canvas.height*.79 : menu==='solution' ? canvas.top+70 : host ? 12 : menu==='menu' ? canvas.top+canvas.height*.205 : menu==='training' ? canvas.top+canvas.height*.835 : canvas.top+4;
+    const notebookBook = menu==='notebook' ? host.querySelector('.ll-note-book')?.getBoundingClientRect() : null;
+    const entryLeft = menu==='notebook' ? (notebookBook?.right??innerWidth)-52 : host ? innerWidth-56 : menu==='menu' ? canvas.left+canvas.width/2-22 : Math.min(innerWidth-48,canvas.right-48);
+    style(entry, {position:menu==='notebook'?'absolute':'fixed',left:(selectionCorner?.left??entryLeft)+'px',top:(selectionCorner?.top??(menu==='notebook'?(notebookBook?.top??0)+Math.max(16,(notebookBook?.height??innerHeight)*.067-22):entryTop))+'px',width:'44px',height:'44px',opacity:'1'});
     entry.setAttribute('aria-label', tr('Hilfe erneut öffnen', 'Open help again')); entry.hidden = !!root;
     if (!root && prefs.mayAuto(menu) && now() >= releaseUntil) open();
     if (root) layout(); flag(scene);
@@ -710,7 +711,7 @@ if (!game.__lockLootHelp) {
 }
 game.__lockLootHelp.tick(runtimeScene);
 };
-gdjs.TreasureCalendarSceneCode.userFunc0xe1cb48 = function GDJSInlineCode(runtimeScene) {
+gdjs.TreasureCalendarSceneCode.userFunc0xfd94e0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Eine zentrale, lokale und szenenübergreifende Musiksteuerung für alle aktiven Spielerszenen.
 const musicGame = runtimeScene.getGame();
@@ -937,7 +938,7 @@ if (!musicGame[musicControllerKey]) {
 }
 musicGame[musicControllerKey].updateForScene(runtimeScene);
 };
-gdjs.TreasureCalendarSceneCode.userFunc0xe1cbf8 = function GDJSInlineCode(runtimeScene) {
+gdjs.TreasureCalendarSceneCode.userFunc0x11ae148 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Zentrales lokales Lokalisierungssystem; keine Cloud- oder Firebase-Abhängigkeit.
 const localizationGame = runtimeScene.getGame();
@@ -982,7 +983,7 @@ gdjs.TreasureCalendarSceneCode.mapOfGDgdjs_9546TreasureCalendarSceneCode_9546GDC
 gdjs.TreasureCalendarSceneCode.mapOfGDgdjs_9546TreasureCalendarSceneCode_9546GDCalendarBackButtonObjects1Objects = Hashtable.newFrom({"CalendarBackButton": gdjs.TreasureCalendarSceneCode.GDCalendarBackButtonObjects1});
 gdjs.TreasureCalendarSceneCode.mapOfGDgdjs_9546TreasureCalendarSceneCode_9546GDCalendarParrotObjects1Objects = Hashtable.newFrom({"CalendarParrot": gdjs.TreasureCalendarSceneCode.GDCalendarParrotObjects1});
 gdjs.TreasureCalendarSceneCode.mapOfGDgdjs_9546TreasureCalendarSceneCode_9546GDCalendarShopButtonObjects1Objects = Hashtable.newFrom({"CalendarShopButton": gdjs.TreasureCalendarSceneCode.GDCalendarShopButtonObjects1});
-gdjs.TreasureCalendarSceneCode.userFunc0xfff358 = function GDJSInlineCode(runtimeScene) {
+gdjs.TreasureCalendarSceneCode.userFunc0xd33358 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-043: Kalenderbootstrap, clientsichere Konfigurationsanzeige und serverautoritiver Claim.
 // Ausschließlich lokale Firebase-Emulatoren; keine Zahlung, kein Shop und keine lokale Gutschrift.
@@ -1365,7 +1366,7 @@ if (calendarState && calendarAction) {
   }
 }
 };
-gdjs.TreasureCalendarSceneCode.userFunc0xb3d668 = function GDJSInlineCode(runtimeScene) {
+gdjs.TreasureCalendarSceneCode.userFunc0xd33430 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-045 · professioneller Schatzkarten-Renderer: sechs Seiten mit je fünf Loginstufen.
 // Rein visuelle Projektion clientsicherer Serverdaten; Claim und Wallet bleiben in L&L-045 Phase A serverautoritativ.
@@ -1649,7 +1650,7 @@ if (mapBookRuntime && mapBookRuntime.freeOnly) {
   placeCenteredText(statusObject, mapBookRuntime.statusMessage+(hasBooster?"\n"+mapBookT("calendar.local_boosters"):""),360,966,484,128,24,"255;244;206");
 }
 };
-gdjs.TreasureCalendarSceneCode.userFunc0xb7d658 = function GDJSInlineCode(runtimeScene) {
+gdjs.TreasureCalendarSceneCode.userFunc0xd33508 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Statische Kalender-Spielertexte aus dem zentralen Katalog.
 if (runtimeScene.getGame().__lockLootPersonalRuntime) return;
@@ -1664,7 +1665,7 @@ if (!runtimeScene.__lockLootL047Calendar || runtimeScene.__lockLootL047Calendar 
   const state = runtimeScene.__lockLootCalendarScene; if (state && state.calendar && state.wallet && typeof calendarRender === "function") calendarRender(state);
 }
 };
-gdjs.TreasureCalendarSceneCode.userFunc0x1002348 = function GDJSInlineCode(runtimeScene) {
+gdjs.TreasureCalendarSceneCode.userFunc0xe1dda8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-048: Zentrales, rein lesendes Ressourcen-HUD aus bestätigten Serverantworten.
 const resourceHudGame = runtimeScene.getGame();
@@ -1746,7 +1747,7 @@ if (!runtimeScene.getObjects("ResourceHudCookieFrame").length) {
 }
 resourceHud.render(runtimeScene);
 };
-gdjs.TreasureCalendarSceneCode.userFunc0x10c03e0 = function GDJSInlineCode(runtimeScene) {
+gdjs.TreasureCalendarSceneCode.userFunc0xd336a0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Confirmed local wallet must follow the historical shared HUD projection.
 const personal = runtimeScene.getGame().__lockLootPersonalRuntime;
@@ -1757,7 +1758,7 @@ gdjs.TreasureCalendarSceneCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.TreasureCalendarSceneCode.userFunc0x10d2b18(runtimeScene);
+gdjs.TreasureCalendarSceneCode.userFunc0xd33810(runtimeScene);
 
 }
 
@@ -1765,7 +1766,7 @@ gdjs.TreasureCalendarSceneCode.userFunc0x10d2b18(runtimeScene);
 {
 
 
-gdjs.TreasureCalendarSceneCode.userFunc0x100f280(runtimeScene);
+gdjs.TreasureCalendarSceneCode.userFunc0xd33948(runtimeScene);
 
 }
 
@@ -1773,7 +1774,7 @@ gdjs.TreasureCalendarSceneCode.userFunc0x100f280(runtimeScene);
 {
 
 
-gdjs.TreasureCalendarSceneCode.userFunc0xe1cb48(runtimeScene);
+gdjs.TreasureCalendarSceneCode.userFunc0xfd94e0(runtimeScene);
 
 }
 
@@ -1781,7 +1782,7 @@ gdjs.TreasureCalendarSceneCode.userFunc0xe1cb48(runtimeScene);
 {
 
 
-gdjs.TreasureCalendarSceneCode.userFunc0xe1cbf8(runtimeScene);
+gdjs.TreasureCalendarSceneCode.userFunc0x11ae148(runtimeScene);
 
 }
 
@@ -1963,7 +1964,7 @@ if (isConditionTrue_0) {
 {
 
 
-gdjs.TreasureCalendarSceneCode.userFunc0xfff358(runtimeScene);
+gdjs.TreasureCalendarSceneCode.userFunc0xd33358(runtimeScene);
 
 }
 
@@ -1971,7 +1972,7 @@ gdjs.TreasureCalendarSceneCode.userFunc0xfff358(runtimeScene);
 {
 
 
-gdjs.TreasureCalendarSceneCode.userFunc0xb3d668(runtimeScene);
+gdjs.TreasureCalendarSceneCode.userFunc0xd33430(runtimeScene);
 
 }
 
@@ -1979,7 +1980,7 @@ gdjs.TreasureCalendarSceneCode.userFunc0xb3d668(runtimeScene);
 {
 
 
-gdjs.TreasureCalendarSceneCode.userFunc0xb7d658(runtimeScene);
+gdjs.TreasureCalendarSceneCode.userFunc0xd33508(runtimeScene);
 
 }
 
@@ -1987,7 +1988,7 @@ gdjs.TreasureCalendarSceneCode.userFunc0xb7d658(runtimeScene);
 {
 
 
-gdjs.TreasureCalendarSceneCode.userFunc0x1002348(runtimeScene);
+gdjs.TreasureCalendarSceneCode.userFunc0xe1dda8(runtimeScene);
 
 }
 
@@ -1995,7 +1996,7 @@ gdjs.TreasureCalendarSceneCode.userFunc0x1002348(runtimeScene);
 {
 
 
-gdjs.TreasureCalendarSceneCode.userFunc0x10c03e0(runtimeScene);
+gdjs.TreasureCalendarSceneCode.userFunc0xd336a0(runtimeScene);
 
 }
 

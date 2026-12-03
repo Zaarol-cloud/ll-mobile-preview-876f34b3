@@ -63,7 +63,7 @@ gdjs.ShopSzeneCode.GDResourceHudLockpicksTextObjects1= [];
 gdjs.ShopSzeneCode.GDResourceHudLockpicksTextObjects2= [];
 
 
-gdjs.ShopSzeneCode.userFunc0xe1cb48 = function GDJSInlineCode(runtimeScene) {
+gdjs.ShopSzeneCode.userFunc0xfd94e0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Keep the existing 720x1280 shop complete on tall phones; restore all shared state on leave.
 const shopFitGame=runtimeScene.getGame();
@@ -86,7 +86,7 @@ const shopFitStyle={position:'fixed',left:Math.floor((window.innerWidth-shopFitW
 for(const [key,value] of Object.entries(shopFitStyle))runtimeScene.__lockLootShopFit.canvas.style.setProperty(key,value,'important');
 for(const element of [document.documentElement,document.body]){element.style.setProperty('background','#170d06','important');element.style.setProperty('background-color','#170d06','important');}
 };
-gdjs.ShopSzeneCode.userFunc0x1018038 = function GDJSInlineCode(runtimeScene) {
+gdjs.ShopSzeneCode.userFunc0xba9560 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Local first-visit help: separate preferences, never resource actions.
 const game = runtimeScene.getGame();
@@ -280,10 +280,11 @@ if (!game.__lockLootHelp) {
     if (!ready()) { close(); if (entry) entry.hidden = true; flag(scene); return; }
     ensureEntry();
     const canvas = game.getRenderer().getCanvas().getBoundingClientRect();
-    const solutionBack=menu==="solution"?rect("SolutionBack"):null;
-    const entryTop = menu==='shop' ? canvas.top+canvas.height*.79 : solutionBack ? solutionBack.y+solutionBack.height+6 : host ? 12 : menu === 'menu' ? canvas.top + canvas.height * 0.205 : menu === 'training' ? canvas.top + canvas.height * 0.835 : menu === 'selection' && canvas.width < 340 ? canvas.top + canvas.height * 0.815 : canvas.top + 4;
-    const entryLeft = menu==="notebook" ? Math.min(innerWidth,host.clientWidth)-52 : host ? innerWidth - 56 : menu === 'menu' ? canvas.left + canvas.width / 2 - 22 : Math.min(innerWidth - 48, canvas.right - 48);
-    style(entry, {position:menu==='notebook'?'absolute':'fixed',left: entryLeft + 'px', top:(menu==='notebook'?Math.max(22,innerHeight*.06-17):entryTop)+'px'});
+    const selectionCorner = menu==='selection' ? {left:canvas.right-52,top:canvas.top+Math.max(4,canvas.height*68/1280-22)} : null;
+    const entryTop = menu==='shop' ? canvas.top+canvas.height*.79 : menu==='solution' ? canvas.top+70 : host ? 12 : menu==='menu' ? canvas.top+canvas.height*.205 : menu==='training' ? canvas.top+canvas.height*.835 : canvas.top+4;
+    const notebookBook = menu==='notebook' ? host.querySelector('.ll-note-book')?.getBoundingClientRect() : null;
+    const entryLeft = menu==='notebook' ? (notebookBook?.right??innerWidth)-52 : host ? innerWidth-56 : menu==='menu' ? canvas.left+canvas.width/2-22 : Math.min(innerWidth-48,canvas.right-48);
+    style(entry, {position:menu==='notebook'?'absolute':'fixed',left:(selectionCorner?.left??entryLeft)+'px',top:(selectionCorner?.top??(menu==='notebook'?(notebookBook?.top??0)+Math.max(16,(notebookBook?.height??innerHeight)*.067-22):entryTop))+'px',width:'44px',height:'44px',opacity:'1'});
     entry.setAttribute('aria-label', tr('Hilfe erneut öffnen', 'Open help again')); entry.hidden = !!root;
     if (!root && prefs.mayAuto(menu) && now() >= releaseUntil) open();
     if (root) layout(); flag(scene);
@@ -299,7 +300,7 @@ if (!game.__lockLootHelp) {
 }
 game.__lockLootHelp.tick(runtimeScene);
 };
-gdjs.ShopSzeneCode.userFunc0x1194960 = function GDJSInlineCode(runtimeScene) {
+gdjs.ShopSzeneCode.userFunc0xe20000 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-051/L&L-059: Zentrale, fail-closed Backendumgebung und letzte Lösung.
 const backendGame = runtimeScene.getGame();
@@ -695,7 +696,7 @@ for (const badge of runtimeScene.getObjects("StagingBadge")) {
 }
 // Unmarked environments retain their existing independent runtime.
 };
-gdjs.ShopSzeneCode.userFunc0xe1cbf8 = function GDJSInlineCode(runtimeScene) {
+gdjs.ShopSzeneCode.userFunc0x11ae148 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Eine zentrale, lokale und szenenübergreifende Musiksteuerung für alle aktiven Spielerszenen.
 const musicGame = runtimeScene.getGame();
@@ -922,7 +923,7 @@ if (!musicGame[musicControllerKey]) {
 }
 musicGame[musicControllerKey].updateForScene(runtimeScene);
 };
-gdjs.ShopSzeneCode.userFunc0x1135118 = function GDJSInlineCode(runtimeScene) {
+gdjs.ShopSzeneCode.userFunc0xe1dda8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Zentrales lokales Lokalisierungssystem; keine Cloud- oder Firebase-Abhängigkeit.
 const localizationGame = runtimeScene.getGame();
@@ -965,7 +966,7 @@ gdjs.ShopSzeneCode.mapOfGDgdjs_9546ShopSzeneCode_9546GDShopTabCookiesObjects1Obj
 gdjs.ShopSzeneCode.mapOfGDgdjs_9546ShopSzeneCode_9546GDShopTabLockpicksObjects1Objects = Hashtable.newFrom({"ShopTabLockpicks": gdjs.ShopSzeneCode.GDShopTabLockpicksObjects1});
 gdjs.ShopSzeneCode.mapOfGDgdjs_9546ShopSzeneCode_9546GDShopCardFrameObjects1Objects = Hashtable.newFrom({"ShopCardFrame": gdjs.ShopSzeneCode.GDShopCardFrameObjects1});
 gdjs.ShopSzeneCode.mapOfGDgdjs_9546ShopSzeneCode_9546GDShopPremiumPanelObjects1Objects = Hashtable.newFrom({"ShopPremiumPanel": gdjs.ShopSzeneCode.GDShopPremiumPanelObjects1});
-gdjs.ShopSzeneCode.userFunc0xe2f6c0 = function GDJSInlineCode(runtimeScene) {
+gdjs.ShopSzeneCode.userFunc0x118ff90 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-044: Zentralen Shopkatalog laden, Wallet anzeigen und Käufe sicher deaktiviert lassen.
 const shopVariables = runtimeScene.getVariables();
@@ -1134,7 +1135,7 @@ if (shopState && shopAction) {
 };
 gdjs.ShopSzeneCode.mapOfGDgdjs_9546ShopSzeneCode_9546GDShopCalendarButtonObjects1Objects = Hashtable.newFrom({"ShopCalendarButton": gdjs.ShopSzeneCode.GDShopCalendarButtonObjects1});
 gdjs.ShopSzeneCode.mapOfGDgdjs_9546ShopSzeneCode_9546GDShopBackButtonObjects1Objects = Hashtable.newFrom({"ShopBackButton": gdjs.ShopSzeneCode.GDShopBackButtonObjects1});
-gdjs.ShopSzeneCode.userFunc0x10cde68 = function GDJSInlineCode(runtimeScene) {
+gdjs.ShopSzeneCode.userFunc0xe1ff38 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Statische Shop-Spielertexte aus dem zentralen Katalog.
 const i18n = runtimeScene.getGame().__lockLootI18n;
@@ -1147,7 +1148,7 @@ if (!runtimeScene.__lockLootL047Shop || runtimeScene.__lockLootL047Shop !== i18n
   const state = runtimeScene.__lockLootShopScene; if (state && typeof shopRender === "function") shopRender(state);
 }
 };
-gdjs.ShopSzeneCode.userFunc0x1135778 = function GDJSInlineCode(runtimeScene) {
+gdjs.ShopSzeneCode.userFunc0xe1d348 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-048: Zentrales, rein lesendes Ressourcen-HUD aus bestätigten Serverantworten.
 const resourceHudGame = runtimeScene.getGame();
@@ -1234,7 +1235,7 @@ gdjs.ShopSzeneCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.ShopSzeneCode.userFunc0xe1cb48(runtimeScene);
+gdjs.ShopSzeneCode.userFunc0xfd94e0(runtimeScene);
 
 }
 
@@ -1242,7 +1243,7 @@ gdjs.ShopSzeneCode.userFunc0xe1cb48(runtimeScene);
 {
 
 
-gdjs.ShopSzeneCode.userFunc0x1018038(runtimeScene);
+gdjs.ShopSzeneCode.userFunc0xba9560(runtimeScene);
 
 }
 
@@ -1250,7 +1251,7 @@ gdjs.ShopSzeneCode.userFunc0x1018038(runtimeScene);
 {
 
 
-gdjs.ShopSzeneCode.userFunc0x1194960(runtimeScene);
+gdjs.ShopSzeneCode.userFunc0xe20000(runtimeScene);
 
 }
 
@@ -1258,7 +1259,7 @@ gdjs.ShopSzeneCode.userFunc0x1194960(runtimeScene);
 {
 
 
-gdjs.ShopSzeneCode.userFunc0xe1cbf8(runtimeScene);
+gdjs.ShopSzeneCode.userFunc0x11ae148(runtimeScene);
 
 }
 
@@ -1266,7 +1267,7 @@ gdjs.ShopSzeneCode.userFunc0xe1cbf8(runtimeScene);
 {
 
 
-gdjs.ShopSzeneCode.userFunc0x1135118(runtimeScene);
+gdjs.ShopSzeneCode.userFunc0xe1dda8(runtimeScene);
 
 }
 
@@ -1370,7 +1371,7 @@ if (isConditionTrue_0) {
 {
 
 
-gdjs.ShopSzeneCode.userFunc0xe2f6c0(runtimeScene);
+gdjs.ShopSzeneCode.userFunc0x118ff90(runtimeScene);
 
 }
 
@@ -1426,7 +1427,7 @@ if (isConditionTrue_0) {
 {
 
 
-gdjs.ShopSzeneCode.userFunc0x10cde68(runtimeScene);
+gdjs.ShopSzeneCode.userFunc0xe1ff38(runtimeScene);
 
 }
 
@@ -1434,7 +1435,7 @@ gdjs.ShopSzeneCode.userFunc0x10cde68(runtimeScene);
 {
 
 
-gdjs.ShopSzeneCode.userFunc0x1135778(runtimeScene);
+gdjs.ShopSzeneCode.userFunc0xe1d348(runtimeScene);
 
 }
 

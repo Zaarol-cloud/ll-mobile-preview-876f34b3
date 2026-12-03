@@ -13,13 +13,12 @@ const CSS = `
 .ll-note-target{position:fixed;z-index:10000;padding:0;border:0;background:transparent;touch-action:none}
 .ll-note-marker{position:fixed;z-index:9999;pointer-events:none;border:3px solid #00e1df;border-radius:8px;box-shadow:0 0 0 1px #063f43,0 0 7px #00d4d1}
 .ll-note-marker:before{content:'';position:absolute;left:50%;top:-18px;transform:translateX(-50%);border-left:9px solid transparent;border-right:9px solid transparent;border-top:12px solid #00e1df;filter:drop-shadow(0 1px 1px #12565b)}
-dialog.ll-notebook{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#123b49;color:#352312;overflow:auto;overscroll-behavior:contain}
+dialog.ll-notebook{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#123b49;color:#352312;overflow:hidden;overscroll-behavior:contain}
 dialog.ll-notebook::backdrop{background:#123b49}
-dialog.ll-notebook:has(>[data-lock-loot-help-entry]) .ll-note-title{padding-right:40px;font-size:clamp(22px,6.8vw,32px);height:max(52px,calc(12dvh - 26px))}
-dialog.ll-notebook:has(>[data-lock-loot-help-entry]) .ll-note-top-back{top:max(22px,calc(6dvh - 17px))}
-.ll-note-book{position:relative;width:100%;max-width:480px;min-height:100%;margin:0 auto;padding:18px 7% 20px 10%;background:center/100% 100% no-repeat;font-family:Georgia,serif}
-.ll-note-top-back{position:absolute;left:2px;top:22px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent center/100% 100% no-repeat}
-.ll-note-title{height:52px;margin:0 0 16px 4%;display:flex;align-items:center;justify-content:center;color:#fff2cd;text-shadow:0 2px 2px #071e28;font-size:clamp(24px,7.8vw,36px);white-space:nowrap}
+.ll-note-book{position:relative;width:100%;max-width:480px;--note-inset-left:10vw;--note-inset-right:7vw;height:100%;min-height:100%;display:flex;flex-direction:column;margin:0 auto;padding:max(12px,calc(6.7dvh - 26px)) var(--note-inset-right) 12px var(--note-inset-left);background:center/100% 100% no-repeat;font-family:Georgia,serif}
+.ll-note-content{min-height:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding-right:2px}
+.ll-note-footer{display:flex;justify-content:flex-end;flex:0 0 64px;padding-top:12px}
+.ll-note-title{flex:0 0 52px;height:52px;width:calc(100% + var(--note-inset-left) + var(--note-inset-right));margin:0 calc(-1 * var(--note-inset-right)) 16px calc(-1 * var(--note-inset-left));padding:0 56px;display:flex;align-items:center;justify-content:center;color:#fff2cd;text-shadow:0 2px 2px #071e28;font-size:clamp(22px,6.8vw,32px);white-space:nowrap}
 .ll-note-settings{text-align:center;font:bold 15px/1.45 Arial,sans-serif;margin:0 0 12px;padding:0 8px 10px;border-bottom:1px solid #b58c49}
 .ll-note-factor{display:block;font-family:Georgia,serif;font-size:19px;padding-top:3px}
 .ll-note-help{text-align:center;font:14px/1.35 Arial,sans-serif;margin:0 2px 14px}
@@ -35,9 +34,9 @@ dialog.ll-notebook:has(>[data-lock-loot-help-entry]) .ll-note-top-back{top:max(2
 .ll-note-digit.ll-note-struck{color:#8a6a43}
 .ll-note-save{text-align:center;font:13px/1.4 Arial,sans-serif;min-height:19px;margin:8px 2px}
 .ll-note-reset{display:block;min-height:36px;margin:0 auto 8px;padding:6px 16px;border:1px solid #a07835;border-radius:14px;background:#f8e5b4;color:#45301c;font:15px Georgia,serif}
-.ll-note-close{display:block;width:100%;min-height:49px;border:2px solid #d1a446;border-radius:10px;background:linear-gradient(#1e5667,#0a2f42);color:#fff2cc;font:bold 21px Georgia,serif;box-shadow:0 2px 3px #4b321855;padding:8px 12px}
+.ll-note-close{flex:0 0 52px;width:52px;height:52px;min-height:52px;padding:0;border:0;border-radius:50%;background:transparent center/100% 100% no-repeat;font-size:0;filter:drop-shadow(0 2px 2px #071e2870)}
 .ll-note-toast{position:fixed;z-index:10005;padding:8px 12px;border:1px solid #b99b56;border-radius:9px;background:#fff2d8;color:#382713;text-align:center;font:14px/1.3 Arial,sans-serif;pointer-events:none;box-shadow:0 2px 8px #0005}
-@media(min-width:430px){.ll-note-book{padding-left:43px;padding-right:30px}}
+@media(min-width:430px){.ll-note-book{--note-inset-left:43px;--note-inset-right:30px}}
 @media(max-width:340px){.ll-note-title{font-size:25px}.ll-note-card{padding-left:2px;padding-right:2px}.ll-note-card strong{font-size:14px}.ll-note-card-digits{font-size:14px}.ll-note-settings{font-size:14px}.ll-note-factor{font-size:18px}}
 `;
 
@@ -87,7 +86,6 @@ export function createNotebookView({databaseName,uid,onModalChange=()=>{},storag
     dialog=el('dialog','ll-notebook');dialog.dataset.lockLootNotebook='dialog';dialog.lang=en()?'en':'de';dialog.setAttribute('aria-label',label('Meine Notizen','My notes'));isolate(dialog);
     const book=el('section','ll-note-book');book.style.backgroundImage=`url("${art('notebook_full_20261127.png')}")`;
     const title=el('h1','ll-note-title',label('Meine Notizen','My notes'));
-    const topBack=el('button','ll-note-top-back');topBack.dataset.noteTopClose='';topBack.setAttribute('aria-label',label('Zurück zur Kiste','Back to the chest'));topBack.style.backgroundImage=`url("${art('notebook_back_20261127.png')}")`;activate(topBack,()=>close());
     const settings=el('div','ll-note-settings');settings.textContent=scene.getGame().__lockLootI18n.t('personal.profile_'+chest.selection.profileId)+' · '+chest.selection.codeLength+label(' Stellen · ',' digits · ')+chest.selection.packageCount+label(' Pakete',' packs');
     settings.append(el('span','ll-note-factor',label('Schatzfaktor ×','Treasure multiplier ×')+chest.selection.factors.total));
     const help=el('p','ll-note-help',label('Stelle wählen, Ziffern merken oder streichen.','Choose a position. Keep or cross out digits.'));
@@ -97,9 +95,9 @@ export function createNotebookView({databaseName,uid,onModalChange=()=>{},storag
     digitButtons=Array.from({length:10},(_,d)=>{const b=el('button','ll-note-digit',String(d));b.dataset.noteDigit=String(d);activate(b,()=>{notes=store.toggle(owner,notes.selected,d);render();});editor.append(b);return b;});
     saveText=el('p','ll-note-save');saveText.setAttribute('aria-live','polite');
     const reset=el('button','ll-note-reset',label('Stelle zurücksetzen','Reset this position'));activate(reset,()=>{notes=store.reset(owner,notes.selected);render();});
-    const back=el('button','ll-note-close',label('Zurück zur Kiste','Back to the chest'));back.dataset.noteClose='';activate(back,()=>close());
-    book.append(topBack,title,settings,help,grid,editTitle,editor,saveText,reset,back);dialog.append(book);document.body.append(dialog);
-    dialog.addEventListener('cancel',e=>{e.preventDefault();close(true);});onModalChange(true);render();dialog.tabIndex=-1;dialog.showModal();dialog.focus({preventScroll:true});dialog.scrollTop=0;
+    const back=el('button','ll-note-close',label('Zurück zur Kiste','Back to the chest'));back.dataset.noteClose='';back.setAttribute('aria-label',back.textContent);back.style.backgroundImage=`url("${art('training_back_button.png')}")`;activate(back,()=>close());
+    const content=el('div','ll-note-content');content.dataset.noteContent='';content.append(settings,help,grid,editTitle,editor,saveText,reset);const footer=el('footer','ll-note-footer');footer.append(back);book.append(title,content,footer);dialog.append(book);document.body.append(dialog);
+    dialog.addEventListener('cancel',e=>{e.preventDefault();close(true);});onModalChange(true);render();dialog.tabIndex=-1;dialog.showModal();dialog.focus({preventScroll:true});dialog.scrollTop=0;content.scrollTop=0;
   }
   function mount() {
     style=el('style');style.textContent=CSS;document.head.append(style);

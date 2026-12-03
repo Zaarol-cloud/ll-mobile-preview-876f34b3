@@ -141,7 +141,7 @@ gdjs.MainMenuCode.GDResourceHudLockpicksTextObjects1= [];
 gdjs.MainMenuCode.GDResourceHudLockpicksTextObjects2= [];
 
 
-gdjs.MainMenuCode.userFunc0xb89ef0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xe35a08 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-051/L&L-059: Zentrale, fail-closed Backendumgebung und letzte Lösung.
 const backendGame = runtimeScene.getGame();
@@ -537,7 +537,7 @@ for (const badge of runtimeScene.getObjects("StagingBadge")) {
 }
 // Unmarked environments retain their existing independent runtime.
 };
-gdjs.MainMenuCode.userFunc0x1002348 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xfdac78 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Local first-visit help: separate preferences, never resource actions.
 const game = runtimeScene.getGame();
@@ -731,10 +731,11 @@ if (!game.__lockLootHelp) {
     if (!ready()) { close(); if (entry) entry.hidden = true; flag(scene); return; }
     ensureEntry();
     const canvas = game.getRenderer().getCanvas().getBoundingClientRect();
-    const solutionBack=menu==="solution"?rect("SolutionBack"):null;
-    const entryTop = menu==='shop' ? canvas.top+canvas.height*.79 : solutionBack ? solutionBack.y+solutionBack.height+6 : host ? 12 : menu === 'menu' ? canvas.top + canvas.height * 0.205 : menu === 'training' ? canvas.top + canvas.height * 0.835 : menu === 'selection' && canvas.width < 340 ? canvas.top + canvas.height * 0.815 : canvas.top + 4;
-    const entryLeft = menu==="notebook" ? Math.min(innerWidth,host.clientWidth)-52 : host ? innerWidth - 56 : menu === 'menu' ? canvas.left + canvas.width / 2 - 22 : Math.min(innerWidth - 48, canvas.right - 48);
-    style(entry, {position:menu==='notebook'?'absolute':'fixed',left: entryLeft + 'px', top:(menu==='notebook'?Math.max(22,innerHeight*.06-17):entryTop)+'px'});
+    const selectionCorner = menu==='selection' ? {left:canvas.right-52,top:canvas.top+Math.max(4,canvas.height*68/1280-22)} : null;
+    const entryTop = menu==='shop' ? canvas.top+canvas.height*.79 : menu==='solution' ? canvas.top+70 : host ? 12 : menu==='menu' ? canvas.top+canvas.height*.205 : menu==='training' ? canvas.top+canvas.height*.835 : canvas.top+4;
+    const notebookBook = menu==='notebook' ? host.querySelector('.ll-note-book')?.getBoundingClientRect() : null;
+    const entryLeft = menu==='notebook' ? (notebookBook?.right??innerWidth)-52 : host ? innerWidth-56 : menu==='menu' ? canvas.left+canvas.width/2-22 : Math.min(innerWidth-48,canvas.right-48);
+    style(entry, {position:menu==='notebook'?'absolute':'fixed',left:(selectionCorner?.left??entryLeft)+'px',top:(selectionCorner?.top??(menu==='notebook'?(notebookBook?.top??0)+Math.max(16,(notebookBook?.height??innerHeight)*.067-22):entryTop))+'px',width:'44px',height:'44px',opacity:'1'});
     entry.setAttribute('aria-label', tr('Hilfe erneut öffnen', 'Open help again')); entry.hidden = !!root;
     if (!root && prefs.mayAuto(menu) && now() >= releaseUntil) open();
     if (root) layout(); flag(scene);
@@ -750,7 +751,7 @@ if (!game.__lockLootHelp) {
 }
 game.__lockLootHelp.tick(runtimeScene);
 };
-gdjs.MainMenuCode.userFunc0xe1cbf8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xfd94e0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Eine zentrale, lokale und szenenübergreifende Musiksteuerung für alle aktiven Spielerszenen.
 const musicGame = runtimeScene.getGame();
@@ -977,7 +978,7 @@ if (!musicGame[musicControllerKey]) {
 }
 musicGame[musicControllerKey].updateForScene(runtimeScene);
 };
-gdjs.MainMenuCode.userFunc0xe1b768 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0x10ca898 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-061: Das bestehende Hauptmenü bleibt im lokalen und mobilen Hochformat vollständig sichtbar.
 const journalMenuGame = runtimeScene.getGame();
@@ -1069,7 +1070,7 @@ if (typeof document !== "undefined") for (const element of [document.documentEle
   element.style.setProperty("background-color", "#102f36", "important");
 }
 };
-gdjs.MainMenuCode.userFunc0xe19768 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xe33ae8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Zentrales lokales Lokalisierungssystem; keine Cloud- oder Firebase-Abhängigkeit.
 const localizationGame = runtimeScene.getGame();
@@ -1108,11 +1109,11 @@ if (!localizationGame.__lockLootI18n) {
 const sceneLocalization = localizationGame.__lockLootI18n;
 localizationGame.getVariables().get("localizationLanguage").setString(sceneLocalization.language);
 };
-gdjs.MainMenuCode.userFunc0xe1cb48 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xe1d348 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Initialisierung und Laufzeitaktualisierung erfolgen zentral über MusicController_Events.
 };
-gdjs.MainMenuCode.userFunc0xe035a8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xe48108 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-024: Rein visuelle Steuerung des modularen Hauptmenüs.
 // Die bestehende modulare Welt und alle anderen Szenen bleiben unverändert.
@@ -1181,7 +1182,7 @@ for (let index = 0; index < sparkles.length; index += 1) {
 
 
 };
-gdjs.MainMenuCode.userFunc0xe07728 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xfd7f10 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-046/L&L-047/L&L-052/L&L-059: Hauptnavigation, persistente Musik, Sprachwahl und serverautoritative letzte Lösung.
 const menuGame = runtimeScene.getGame();
@@ -1368,7 +1369,7 @@ if (!menuPortraitNoticeVisible && !menuGame.__lockLootHelp?.blocksInput(runtimeS
   } else if (menuState.languagePanelOpen) menuState.languagePanelOpen = false;
 }
 };
-gdjs.MainMenuCode.userFunc0xb87ef8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xe33ba8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-061 MENU-BOOK CORE: exakt derselbe geprüfte Journal-Controller.
 const menuBookCoreGame = runtimeScene.getGame();
@@ -1706,7 +1707,7 @@ module.exports = Object.freeze({URLS, createLocalJournalTransport, createJournal
   menuBookCoreGame.__lockLootJournalCore = module.exports;
 }
 };
-gdjs.MainMenuCode.userFunc0xba4228 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xe3d8a0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-061 MENU-BOOK VIEW
 // L&L-061: Kompaktes Hauptmenübuch mit verifiziertem Platz 1.
@@ -1994,7 +1995,7 @@ if (menuBookState.active && menuBookCurrent() && !menuBookPanelOpen &&
   }
 }
 };
-gdjs.MainMenuCode.userFunc0xb8a9d8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xe36468 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const personal = runtimeScene.getGame().__lockLootPersonalRuntime;
 if (personal?.phase === 'ready') { personal.bridge.noWallet(runtimeScene); if (runtimeScene.getName() === 'TrainingScene') personal.bridge.tickTraining(runtimeScene); }
@@ -2004,7 +2005,7 @@ gdjs.MainMenuCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.MainMenuCode.userFunc0xb89ef0(runtimeScene);
+gdjs.MainMenuCode.userFunc0xe35a08(runtimeScene);
 
 }
 
@@ -2012,7 +2013,7 @@ gdjs.MainMenuCode.userFunc0xb89ef0(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0x1002348(runtimeScene);
+gdjs.MainMenuCode.userFunc0xfdac78(runtimeScene);
 
 }
 
@@ -2020,7 +2021,7 @@ gdjs.MainMenuCode.userFunc0x1002348(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xe1cbf8(runtimeScene);
+gdjs.MainMenuCode.userFunc0xfd94e0(runtimeScene);
 
 }
 
@@ -2028,7 +2029,7 @@ gdjs.MainMenuCode.userFunc0xe1cbf8(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xe1b768(runtimeScene);
+gdjs.MainMenuCode.userFunc0x10ca898(runtimeScene);
 
 }
 
@@ -2036,7 +2037,7 @@ gdjs.MainMenuCode.userFunc0xe1b768(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xe19768(runtimeScene);
+gdjs.MainMenuCode.userFunc0xe33ae8(runtimeScene);
 
 }
 
@@ -2044,7 +2045,7 @@ gdjs.MainMenuCode.userFunc0xe19768(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xe1cb48(runtimeScene);
+gdjs.MainMenuCode.userFunc0xe1d348(runtimeScene);
 
 }
 
@@ -2052,7 +2053,7 @@ gdjs.MainMenuCode.userFunc0xe1cb48(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xe035a8(runtimeScene);
+gdjs.MainMenuCode.userFunc0xe48108(runtimeScene);
 
 }
 
@@ -2060,7 +2061,7 @@ gdjs.MainMenuCode.userFunc0xe035a8(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xe07728(runtimeScene);
+gdjs.MainMenuCode.userFunc0xfd7f10(runtimeScene);
 
 }
 
@@ -2068,7 +2069,7 @@ gdjs.MainMenuCode.userFunc0xe07728(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xb87ef8(runtimeScene);
+gdjs.MainMenuCode.userFunc0xe33ba8(runtimeScene);
 
 }
 
@@ -2076,7 +2077,7 @@ gdjs.MainMenuCode.userFunc0xb87ef8(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xba4228(runtimeScene);
+gdjs.MainMenuCode.userFunc0xe3d8a0(runtimeScene);
 
 }
 
@@ -2084,7 +2085,7 @@ gdjs.MainMenuCode.userFunc0xba4228(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xb8a9d8(runtimeScene);
+gdjs.MainMenuCode.userFunc0xe36468(runtimeScene);
 
 }
 
@@ -2094,7 +2095,8 @@ gdjs.MainMenuCode.userFunc0xb8a9d8(runtimeScene);
 
 let isConditionTrue_0 = false;
 isConditionTrue_0 = false;
-/* Unknown instruction - skipped. */if (isConditionTrue_0) {
+isConditionTrue_0 = gdjs.evtTools.runtimeScene.sceneJustBegins(runtimeScene);
+if (isConditionTrue_0) {
 {gdjs.evtsExt__LockLootPrivacy__DisableMetrics.func(runtimeScene, null);
 }
 }

@@ -21,10 +21,10 @@ export const createCheatSheetGlossary = function createCheatSheetGlossary() {
     before_last_maximum: [['Vor dem letzten Maximum', 'Before the last maximum'], ['Die Ziffer direkt links neben der letzten größten Ziffer im Code. Bei mehreren gleichen größten Ziffern zählt die am weitesten rechts.', 'The digit directly to the left of the last largest digit in the code. If the largest digit appears more than once, use the rightmost occurrence.']],
     divisor: [['Teiler', 'Divisor'], ['Ein Teiler ist eine Zahl außer 0, durch die du eine andere Zahl ohne Rest teilen kannst.', 'A divisor is a number other than 0 that you can divide another number by without leaving a remainder.']],
     extrema: [['Extremwert', 'Extreme value'], ['Damit ist die kleinste oder größte Zahl in einer Gruppe gemeint.', 'This means the smallest or largest number in a group.']],
-    sum: [['Summe', 'Sum'], ['Das Ergebnis, wenn du Zahlen zusammenzählst.', 'The result you get when you add numbers together.']],
-    difference: [['Differenz', 'Difference'], ['Das Ergebnis, wenn du eine Zahl von einer anderen abziehst.', 'The result you get when you take one number away from another.']],
-    product: [['Produkt', 'Product'], ['Das Ergebnis, wenn du eine Zahl mit einer anderen malnimmst.', 'The result you get when you work out one number times another.']],
-    quotient: [['Quotient', 'Quotient'], ['Das Ergebnis, wenn du eine Zahl durch eine andere teilst.', 'The result you get when you divide one number by another.']],
+    sum: [['Summe', 'Sum'], ['Das Ergebnis, wenn du Zahlen addierst (zusammenzählst).', 'The result of addition (counting numbers together).']],
+    difference: [['Differenz', 'Difference'], ['Das Ergebnis, wenn du eine Zahl von einer anderen subtrahierst (abziehst).', 'The result of subtraction (taking one number away from another).']],
+    product: [['Produkt', 'Product'], ['Das Ergebnis, wenn du eine Zahl mit einer anderen multiplizierst (malnimmst).', 'The result of multiplication (working out one number times another).']],
+    quotient: [['Quotient', 'Quotient'], ['Das Ergebnis, wenn du eine Zahl durch eine andere dividierst (teilst).', 'The result of division (sharing a number into equal groups).']],
     digit_sum: [['Quersumme', 'Digit sum'], ['Zähle die einzelnen Ziffern einer Zahl zusammen.', 'Add together the individual digits of a number.']],
     even: [['Gerade Zahl', 'Even number'], ['Eine gerade Zahl lässt sich ohne Rest durch 2 teilen; auch 0 ist gerade.', 'An even number divides by 2 with no remainder; 0 is even too.']],
     odd: [['Ungerade Zahl', 'Odd number'], ['Bei einer ungeraden Zahl bleibt beim Teilen durch 2 ein Rest von 1.', 'An odd number leaves a remainder of 1 when divided by 2.']],
@@ -378,11 +378,11 @@ export const createCheatSheetGlossary = function createCheatSheetGlossary() {
 });
   data.parity = [['Parität', 'Parity'], ['Gemeint ist: gerade oder ungerade. Gleiche Parität heißt beide gerade oder beide ungerade. Unterschiedliche Parität heißt eine gerade und eine ungerade Zahl.', 'This means even or odd. The same parity means both even or both odd. Different parity means one even and one odd number.']];
   data.composite = [['Zusammengesetzte Zahl', 'Composite number'], ['Eine ganze Zahl größer als 1, die keine Primzahl ist. Sie lässt sich außer durch 1 und sich selbst auch durch eine weitere ganze Zahl ohne Rest teilen. Diese passenden Zahlen zum Teilen heißen Teiler. Es gibt also mehr als zwei Teiler.', 'A whole number greater than 1 that is not prime. It can be divided by another whole number besides 1 and itself without a remainder. Those numbers you can divide by are called divisors. There are more than two of them.']];
-  data.arithmetic_sequence = [['Gleicher Schritt', 'The same step'], ['Lies die Ziffern in der angegebenen Reihenfolge. Von jeder Ziffer zur jeweils nächsten zählst du immer gleich viel dazu oder ziehst gleich viel ab. Hier ist der Schritt nicht 0: Die Zahlen dürfen nicht alle gleich sein.', 'Read the digits in the stated order. From each digit to the next, always add the same amount or take away the same amount. The step here is not 0: the numbers cannot all be equal.']];
+  data.arithmetic_sequence = [['Gleicher Schritt', 'The same step'], ['Gehe in der genannten Reihenfolge immer um gleich viel weiter: jedes Mal hinauf oder jedes Mal hinunter. Der Schritt darf hier nicht 0 sein.', 'Follow the stated order. Go up by the same amount each time, or down by the same amount each time. The step here cannot be 0.']];
   const digitSets = {even:[0,2,4,6,8],odd:[1,3,5,7,9],prime:[2,3,5,7],composite:[4,6,8,9],power_two:[1,2,4,8],square:[0,1,4,9],cube:[0,1,8],fibonacci:[0,1,2,3,5,8],factorial:[1,2,6],triangular:[0,1,3,6],addition_identity:[0],multiplication_identity:[1]};
   const group = (label, values) => Object.freeze({label, values:Object.freeze([...values])});
   const groupsFor = (id, language, hintId) => {
-    const de=language==='de', values=digitSets[id];
+    const de=language==='de', values=digitSets[['fixed_digit_rule','two_distinct_primes'].includes(id)?'prime':id];
     const groups=values ? [group(de?'Passende Ziffern (0–9)':'Matching digits (0–9)',values)] : [];
     if (id==='parity' || id==='first_even_last_odd') groups.push(group(de?'Gerade Ziffern':'Even digits',digitSets.even),group(de?'Ungerade Ziffern':'Odd digits',digitSets.odd));
     const primeHelpers=['code_prime_max','primes_in_code','before_first_prime','after_last_prime','after_first_prime','before_last_prime','outer_prime_neighbors'];
@@ -390,13 +390,6 @@ export const createCheatSheetGlossary = function createCheatSheetGlossary() {
     if(id==='code_even_min')groups.push(group(de?'Gerade Ziffern (0–9)':'Even digits (0–9)',digitSets.even));
     if(id==='code_odd_max')groups.push(group(de?'Ungerade Ziffern (0–9)':'Odd digits (0–9)',digitSets.odd));
     if(id==='triangle_sides')groups.push(group(de?'Einzelne Seitenziffern (0–9)':'Individual side digits (0–9)',[1,2,3,4,5,6,7,8,9]));
-    if(id==='two_distinct_primes')groups.push(group(de?'Passende Ergebnisse (0–9)':'Matching results (0–9)',[5,7,8,9]));
-    const result = id==='square' && hintId==='T2-02' ? [de?'Quadratzahl-Ergebnisse beim Zusammenzählen zweier Ziffern (0–18)':'Square results when adding two digits (0–18)',[0,1,4,9,16]] :
-      id==='square' && hintId==='T2-07' ? [de?'Quadratzahl-Ergebnisse beim Malnehmen zweier Ziffern (0–81)':'Square results when working out two digits times each other (0–81)',[0,1,4,9,16,25,36,49,64,81]] :
-      id==='square' && hintId==='T2-12' ? [de?'Echte zweistellige Quadratzahlen (10–99)':'True two-digit square numbers (10–99)',[16,25,36,49,64,81]] :
-      id==='prime' && hintId==='T2-16' ? [de?'Primzahl-Ergebnisse beim Zusammenzählen zweier Ziffern (0–18)':'Prime results when adding two digits (0–18)',[2,3,5,7,11,13,17]] :
-      id==='fibonacci' && hintId==='T2-10' ? [de?'Passende Ergebnisse beim Zusammenzählen zweier Ziffern (0–18)':'Matching results when adding two digits (0–18)',[0,1,2,3,5,8,13]] : null;
-    if(result)return Object.freeze([group(...result)]);
     return Object.freeze(groups);
   };
   rules.unshift(...[
@@ -466,14 +459,6 @@ export const createCheatSheetGlossary = function createCheatSheetGlossary() {
       "T3-06",
       "T4-13",
       "T5-03"
-    ]
-  ],
-  [
-    "two_distinct_primes",
-    "Summe zweier verschiedener Primzahlen",
-    "sum of two different prime digits",
-    [
-      "T1-12"
     ]
   ],
   [
@@ -694,20 +679,6 @@ export const createCheatSheetGlossary = function createCheatSheetGlossary() {
       "T4-CODE-05"
     ]
   ],
-  [
-    "fixed_digit_rule",
-    "(?:Die .+ Ziffer ist .+|Die (?:Ziffer|Zahl) .+ ist .+|An .+ steht .+)",
-    "The digit .+ is .+",
-    [
-      "T1-DIGIT-02",
-      "T1-DIGIT-03",
-      "T1-DIGIT-04",
-      "T1-DIGIT-05",
-      "T1-DIGIT-07",
-      "T1-DIGIT-08",
-      "T1-DIGIT-09"
-    ]
-  ]
 ]);
   // DEC02_FULL_VARIANTS: remaining audited operator and occurrence variants.
   Object.assign(data,{
@@ -842,11 +813,595 @@ export const createCheatSheetGlossary = function createCheatSheetGlossary() {
     ]
   ]
 ]);
-  data.composite = [['Zusammengesetzte Zahl', 'Composite number'], ['Eine ganze Zahl größer als 1, die keine Primzahl ist. Sie lässt sich außer durch 1 und sich selbst auch durch eine weitere ganze Zahl ohne Rest teilen. Diese passenden Zahlen zum Teilen heißen Teiler. Sie hat mehr als zwei Teiler; eine Primzahl hätte nur 1 und sich selbst.', 'A whole number greater than 1 that is not prime. It can be divided by another whole number besides 1 and itself without a remainder. Those numbers you can divide by are called divisors. There are more than two of them; a prime would have only 1 and itself.']];
+  data.composite = [['Zusammengesetzte Zahl', 'Composite number'], ['Eine ganze Zahl größer als 1 mit mehr als zwei Teilern. Teiler sind Zahlen, durch die du sie ohne Rest teilen kannst. Sie ist keine Primzahl.', 'A whole number greater than 1 with more than two divisors. Divisors are numbers you can divide it by with nothing left over. It is not a prime number.']];
   Object.assign(data,{"group_totals":[["Zwei Gruppen zusammenzählen und vergleichen","Add two groups and compare"],["Zähle zuerst die Ziffern der ersten genannten Gruppe zusammen. Zähle danach die der zweiten Gruppe zusammen. Vergleiche die beiden fertigen Ergebnisse. Bei „genauso viel“ müssen sie gleich sein.","First add the digits in the first named group. Then add the digits in the second group. Compare the two finished results. “The same amount” means they must be equal."]]});
   rules.unshift(...[["group_totals",".+ergeben zusammen.+",".+sum.+",["T4-02","T4-08","T4-14"]]]);
+  // DEC03: examples teach one concept; none are computed from a hint or chest.
+  data.fixed_digit_rule = data.prime; // historical term ID, no longer visibly matched
+  data.two_distinct_primes = data.prime; // historical term ID, no precomputed sums
+  const learningSteps = {
+  "prime": [
+    [
+      "7 lässt sich nur durch 1 und 7 ohne Rest teilen.",
+      "7 ÷ 1 = 7 und 7 ÷ 7 = 1.",
+      "Auch größere Zahlen können Primzahlen sein, etwa 11 und 13."
+    ],
+    [
+      "7 can be divided only by 1 and 7 without a remainder.",
+      "7 ÷ 1 = 7 and 7 ÷ 7 = 1.",
+      "Larger numbers can be prime too, such as 11 and 13."
+    ]
+  ],
+  "square": [
+    [
+      "0 × 0 = 0",
+      "1 × 1 = 1",
+      "2 × 2 = 4",
+      "3 × 3 = 9",
+      "4 × 4 = 16",
+      "5 × 5 = 25",
+      "6 × 6 = 36",
+      "7 × 7 = 49",
+      "8 × 8 = 64",
+      "9 × 9 = 81"
+    ],
+    [
+      "0 × 0 = 0",
+      "1 × 1 = 1",
+      "2 × 2 = 4",
+      "3 × 3 = 9",
+      "4 × 4 = 16",
+      "5 × 5 = 25",
+      "6 × 6 = 36",
+      "7 × 7 = 49",
+      "8 × 8 = 64",
+      "9 × 9 = 81"
+    ]
+  ],
+  "cube": [
+    [
+      "0 × 0 × 0 = 0",
+      "1 × 1 × 1 = 1",
+      "2 × 2 × 2 = 8",
+      "3 × 3 × 3 = 27",
+      "Bei 2: zuerst 2 × 2 = 4, dann 4 × 2 = 8."
+    ],
+    [
+      "0 × 0 × 0 = 0",
+      "1 × 1 × 1 = 1",
+      "2 × 2 × 2 = 8",
+      "3 × 3 × 3 = 27",
+      "For 2: first 2 × 2 = 4, then 4 × 2 = 8."
+    ]
+  ],
+  "power_two": [
+    [
+      "Start: 1",
+      "1 × 2 = 2",
+      "2 × 2 = 4",
+      "4 × 2 = 8",
+      "8 × 2 = 16 – so geht es weiter."
+    ],
+    [
+      "Start: 1",
+      "1 × 2 = 2",
+      "2 × 2 = 4",
+      "4 × 2 = 8",
+      "8 × 2 = 16 – keep going in the same way."
+    ]
+  ],
+  "fibonacci": [
+    [
+      "Start: 0 und 1",
+      "0 + 1 = 1",
+      "1 + 1 = 2",
+      "1 + 2 = 3",
+      "2 + 3 = 5",
+      "3 + 5 = 8",
+      "5 + 8 = 13 – immer die letzten beiden zusammenzählen."
+    ],
+    [
+      "Start: 0 and 1",
+      "0 + 1 = 1",
+      "1 + 1 = 2",
+      "1 + 2 = 3",
+      "2 + 3 = 5",
+      "3 + 5 = 8",
+      "5 + 8 = 13 – always add the last two numbers."
+    ]
+  ],
+  "factorial": [
+    [
+      "Das Zeichen ! bedeutet „Fakultät“.",
+      "0! = 1 (für 0 festgelegt)",
+      "1! = 1",
+      "2! = 2 × 1 = 2",
+      "3! = 3 × 2 × 1 = 6",
+      "4! = 4 × 3 × 2 × 1 = 24"
+    ],
+    [
+      "The ! sign means “factorial”.",
+      "0! = 1 (the rule for 0)",
+      "1! = 1",
+      "2! = 2 × 1 = 2",
+      "3! = 3 × 2 × 1 = 6",
+      "4! = 4 × 3 × 2 × 1 = 24"
+    ]
+  ],
+  "triangular": [
+    [
+      "Start: 0",
+      "0 + 1 = 1",
+      "1 + 2 = 3",
+      "3 + 3 = 6",
+      "6 + 4 = 10",
+      "Jedes Mal kommt die nächste ganze Zahl dazu."
+    ],
+    [
+      "Start: 0",
+      "0 + 1 = 1",
+      "1 + 2 = 3",
+      "3 + 3 = 6",
+      "6 + 4 = 10",
+      "Each time, add the next whole number."
+    ]
+  ],
+  "composite": [
+    [
+      "Bei 6 geht das Teilen ohne Rest so:",
+      "6 ÷ 1 = 6; 6 ÷ 2 = 3",
+      "6 ÷ 3 = 2; 6 ÷ 6 = 1",
+      "Es passen also 1, 2, 3 und 6: mehr als zwei Teiler."
+    ],
+    [
+      "For 6, these divisions leave no remainder:",
+      "6 ÷ 1 = 6; 6 ÷ 2 = 3",
+      "6 ÷ 3 = 2; 6 ÷ 6 = 1",
+      "So 1, 2, 3 and 6 work: more than two divisors."
+    ]
+  ],
+  "even": [
+    [
+      "6 ÷ 2 = 3, Rest 0.",
+      "Du kannst 6 Dinge in zwei gleich große Gruppen aufteilen."
+    ],
+    [
+      "6 ÷ 2 = 3, remainder 0.",
+      "You can split 6 things into two equal groups."
+    ]
+  ],
+  "odd": [
+    [
+      "7 ÷ 2 = 3, Rest 1.",
+      "Zwei gleich große Gruppen mit je 3 Dingen; eines bleibt übrig."
+    ],
+    [
+      "7 ÷ 2 = 3, remainder 1.",
+      "Two equal groups of 3 things; one is left over."
+    ]
+  ],
+  "parity": [
+    [
+      "4 und 6 sind beide gerade: gleiche Parität.",
+      "4 ist gerade, 7 ungerade: unterschiedliche Parität."
+    ],
+    [
+      "4 and 6 are both even: the same parity.",
+      "4 is even and 7 is odd: different parity."
+    ]
+  ],
+  "sum": [
+    [
+      "3 + 4 = 7",
+      "3 Dinge und 4 weitere sind zusammen 7."
+    ],
+    [
+      "3 + 4 = 7",
+      "3 things and 4 more make 7 altogether."
+    ]
+  ],
+  "difference": [
+    [
+      "8 − 3 = 5",
+      "Du nimmst von 8 Dingen 3 weg; es bleiben 5."
+    ],
+    [
+      "8 − 3 = 5",
+      "Take 3 things away from 8; 5 are left."
+    ]
+  ],
+  "product": [
+    [
+      "2 × 3 = 6",
+      "3 Gruppen mit je 2 Keksen: 2 + 2 + 2 = 6."
+    ],
+    [
+      "2 × 3 = 6",
+      "3 groups of 2 cookies: 2 + 2 + 2 = 6."
+    ]
+  ],
+  "quotient": [
+    [
+      "6 ÷ 3 = 2",
+      "Teile 6 Dinge gleichmäßig auf 3 Gruppen auf. Jede Gruppe erhält 2."
+    ],
+    [
+      "6 ÷ 3 = 2",
+      "Split 6 things equally into 3 groups. Each group gets 2."
+    ]
+  ],
+  "divisor": [
+    [
+      "6 ÷ 3 = 2, Rest 0. Deshalb ist 3 ein Teiler von 6."
+    ],
+    [
+      "6 ÷ 3 = 2, remainder 0. So 3 is a divisor of 6."
+    ]
+  ],
+  "divisibility": [
+    [
+      "8 ÷ 2 = 4, Rest 0: geht ohne Rest.",
+      "Durch 0 kannst du nicht teilen."
+    ],
+    [
+      "8 ÷ 2 = 4, remainder 0: nothing is left over.",
+      "You cannot divide by 0."
+    ]
+  ],
+  "remainder": [
+    [
+      "7 Dinge, Gruppen mit je 3:",
+      "2 volle Gruppen brauchen 2 × 3 = 6 Dinge.",
+      "7 − 6 = 1. Dieses eine Ding ist der Rest."
+    ],
+    [
+      "7 things, with 3 in each group:",
+      "2 full groups use 2 × 3 = 6 things.",
+      "7 − 6 = 1. That one thing is the remainder."
+    ]
+  ],
+  "digit_sum": [
+    [
+      "Bei 27: 2 + 7 = 9.",
+      "Bei 105: 1 + 0 + 5 = 6."
+    ],
+    [
+      "For 27: 2 + 7 = 9.",
+      "For 105: 1 + 0 + 5 = 6."
+    ]
+  ],
+  "average": [
+    [
+      "Die Zahlen 2, 4 und 6 zusammenzählen: 2 + 4 + 6 = 12.",
+      "Es sind 3 Zahlen. Deshalb: 12 ÷ 3 = 4."
+    ],
+    [
+      "Add 2, 4 and 6: 2 + 4 + 6 = 12.",
+      "There are 3 numbers, so 12 ÷ 3 = 4."
+    ]
+  ],
+  "median": [
+    [
+      "Bei 7, 1, 4 zuerst sortieren: 1, 4, 7. Die Mitte ist 4.",
+      "Bei 1, 3, 5, 7 gibt es zwei mittlere Zahlen: 3 und 5.",
+      "(3 + 5) ÷ 2 = 8 ÷ 2 = 4."
+    ],
+    [
+      "For 7, 1, 4, first put them in order: 1, 4, 7. The middle is 4.",
+      "For 1, 3, 5, 7, the two middle numbers are 3 and 5.",
+      "(3 + 5) ÷ 2 = 8 ÷ 2 = 4."
+    ]
+  ],
+  "arithmetic_sequence": [
+    [
+      "2 → 4 → 6: jedes Mal +2.",
+      "8 → 5 → 2: jedes Mal −3."
+    ],
+    [
+      "2 → 4 → 6: add 2 each time.",
+      "8 → 5 → 2: take away 3 each time."
+    ]
+  ],
+  "triangle_sides": [
+    [
+      "Bei Seitenlängen 3, 4 und 5: die beiden kleineren sind 3 und 4.",
+      "3 + 4 = 7. Weil 7 größer als 5 ist, passen die drei Seiten."
+    ],
+    [
+      "For side lengths 3, 4 and 5, the two smaller ones are 3 and 4.",
+      "3 + 4 = 7. Since 7 is greater than 5, these three sides work."
+    ]
+  ],
+  "order_operations": [
+    [
+      "1 + 2 × 3: zuerst 2 × 3 = 6.",
+      "Dann 1 + 6 = 7."
+    ],
+    [
+      "1 + 2 × 3: first 2 × 3 = 6.",
+      "Then 1 + 6 = 7."
+    ]
+  ],
+  "parentheses": [
+    [
+      "(1 + 2) × 3: zuerst 1 + 2 = 3.",
+      "Dann 3 × 3 = 9."
+    ],
+    [
+      "(1 + 2) × 3: first 1 + 2 = 3.",
+      "Then 3 × 3 = 9."
+    ]
+  ],
+  "addition_identity": [
+    [
+      "6 + 0 = 6",
+      "0 + 6 = 6"
+    ],
+    [
+      "6 + 0 = 6",
+      "0 + 6 = 6"
+    ]
+  ],
+  "multiplication_identity": [
+    [
+      "6 × 1 = 6",
+      "1 × 6 = 6"
+    ],
+    [
+      "6 × 1 = 6",
+      "1 × 6 = 6"
+    ]
+  ],
+  "place_value": [
+    [
+      "Bei 27 steht die 2 für 20 und die 7 für 7.",
+      "20 + 7 = 27."
+    ],
+    [
+      "In 27, the 2 means 20 and the 7 means 7.",
+      "20 + 7 = 27."
+    ]
+  ],
+  "composed_number": [
+    [
+      "Die Ziffern 2 und 7 hintereinander gelesen ergeben 27.",
+      "Die 2 steht für 20: 20 + 7 = 27."
+    ],
+    [
+      "Reading the digits 2 and 7 next to each other gives 27.",
+      "The 2 means 20: 20 + 7 = 27."
+    ]
+  ],
+  "last_result_digit": [
+    [
+      "3 × 8 = 24. Die letzte Ziffer dieses Ergebnisses ist 4."
+    ],
+    [
+      "3 × 8 = 24. The last digit of this result is 4."
+    ]
+  ],
+  "product_digit_sum": [
+    [
+      "4 × 6 = 24.",
+      "Dann die Ziffern von 24 zusammenzählen: 2 + 4 = 6."
+    ],
+    [
+      "4 × 6 = 24.",
+      "Then add the digits of 24: 2 + 4 = 6."
+    ]
+  ],
+  "two_sums_distance": [
+    [
+      "Erste Gruppe: 2 + 3 = 5. Zweite Gruppe: 4 + 5 = 9.",
+      "Der Abstand: 9 − 5 = 4."
+    ],
+    [
+      "First group: 2 + 3 = 5. Second group: 4 + 5 = 9.",
+      "Their distance: 9 − 5 = 4."
+    ]
+  ],
+  "group_totals": [
+    [
+      "Erste Gruppe: 2 + 4 = 6. Zweite Gruppe: 1 + 5 = 6.",
+      "Beide Gruppen ergeben gleich viel: 6."
+    ],
+    [
+      "First group: 2 + 4 = 6. Second group: 1 + 5 = 6.",
+      "Both groups have the same total: 6."
+    ]
+  ],
+  "equal_distances": [
+    [
+      "8 − 3 = 5 und 7 − 2 = 5.",
+      "Die beiden Abstände sind gleich groß."
+    ],
+    [
+      "8 − 3 = 5 and 7 − 2 = 5.",
+      "The two distances are equal."
+    ]
+  ],
+  "code_distance": [
+    [
+      "Feste Beispielwerte: größter Wert 9; zwei andere Werte 6 und 1.",
+      "9 − 6 = 3. Daneben: 9 − 1 = 8.",
+      "Der Abstand 3 ist kleiner als der Abstand 8."
+    ],
+    [
+      "Fixed example values: largest value 9; two other values 6 and 1.",
+      "9 − 6 = 3. Separately: 9 − 1 = 8.",
+      "The distance 3 is smaller than the distance 8."
+    ]
+  ],
+  "mirrored_five": [
+    [
+      "Bei den festen Beispielwerten 3 und 7:",
+      "5 − 3 = 2 und 7 − 5 = 2. Beide sind gleich weit von 5 entfernt."
+    ],
+    [
+      "For the fixed example values 3 and 7:",
+      "5 − 3 = 2 and 7 − 5 = 2. Both are equally far from 5."
+    ]
+  ],
+  "twice_half": [
+    [
+      "3 × 2 = 6: 6 ist doppelt so groß wie 3.",
+      "6 ÷ 2 = 3: 3 ist halb so groß wie 6."
+    ],
+    [
+      "3 × 2 = 6: 6 is twice as large as 3.",
+      "6 ÷ 2 = 3: 3 is half as large as 6."
+    ]
+  ],
+  "frequency": [
+    [
+      "In 3, 6, 3, 3 steht die 3 dreimal.",
+      "Ihre Häufigkeit ist hier 3."
+    ],
+    [
+      "In 3, 6, 3, 3, the value 3 appears three times.",
+      "Its frequency here is 3."
+    ]
+  ],
+  "pattern_abab": [
+    [
+      "2 – 5 – 2 – 5: die erste Zahl wiederholt sich an der dritten Stelle.",
+      "Die zweite wiederholt sich an der vierten Stelle."
+    ],
+    [
+      "2 – 5 – 2 – 5: the first number repeats in the third place.",
+      "The second repeats in the fourth place."
+    ]
+  ],
+  "pattern_aabb": [
+    [
+      "2 – 2 – 5 – 5: zwei gleiche Zahlen, dann zwei andere gleiche Zahlen."
+    ],
+    [
+      "2 – 2 – 5 – 5: two equal numbers, then two other equal numbers."
+    ]
+  ],
+  "pattern_abcabc": [
+    [
+      "2 – 5 – 2 | 2 – 5 – 2",
+      "Der Dreierblock 2 – 5 – 2 steht zweimal da."
+    ],
+    [
+      "2 – 5 – 2 | 2 – 5 – 2",
+      "The three-number block 2 – 5 – 2 appears twice."
+    ]
+  ],
+  "derived_pattern": [
+    [
+      "4 – 8 – 4: außen steht beide Male 4, in der Mitte eine andere Zahl."
+    ],
+    [
+      "4 – 8 – 4: both outside numbers are 4, with a different number in the middle."
+    ]
+  ],
+  "six_pair_sums": [
+    [
+      "Feste sechs Beispielwerte: 1, 2, 3, 4, 5, 6.",
+      "1 + 6 = 7; 2 + 5 = 7; 3 + 4 = 7."
+    ],
+    [
+      "Six fixed example values: 1, 2, 3, 4, 5, 6.",
+      "1 + 6 = 7; 2 + 5 = 7; 3 + 4 = 7."
+    ]
+  ],
+  "position_groups": [
+    [
+      "Feste Beispielreihe: 2, 4, 3, 1.",
+      "Stellen 1 und 3: 2 + 3 = 5.",
+      "Stellen 2 und 4: 4 + 1 = 5."
+    ],
+    [
+      "Fixed example row: 2, 4, 3, 1.",
+      "Positions 1 and 3: 2 + 3 = 5.",
+      "Positions 2 and 4: 4 + 1 = 5."
+    ]
+  ],
+  "minimum": [
+    [
+      "Bei 3, 1, 6 ist 1 das Minimum: die kleinste Zahl."
+    ],
+    [
+      "For 3, 1, 6, the minimum is 1: the smallest number."
+    ]
+  ],
+  "maximum": [
+    [
+      "Bei 3, 1, 6 ist 6 das Maximum: die größte Zahl."
+    ],
+    [
+      "For 3, 1, 6, the maximum is 6: the largest number."
+    ]
+  ],
+  "extrema": [
+    [
+      "Bei 2, 8, 5 sind 2 und 8 die beiden Extremwerte: die kleinste und die größte Zahl."
+    ],
+    [
+      "For 2, 8, 5, the two extreme values are 2 and 8: the smallest and largest numbers."
+    ]
+  ],
+  "palindrome": [
+    [
+      "1221 sieht von links und von rechts gelesen gleich aus."
+    ],
+    [
+      "1221 reads the same from the left and from the right."
+    ]
+  ],
+  "strict_order": [
+    [
+      "2 → 4 → 6: jedes Mal größer.",
+      "7 → 5 → 1: jedes Mal kleiner."
+    ],
+    [
+      "2 → 4 → 6: larger each time.",
+      "7 → 5 → 1: smaller each time."
+    ]
+  ],
+  "strict_between": [
+    [
+      "4 liegt strikt zwischen 2 und 7: 2 < 4 < 7.",
+      "Das Zeichen < bedeutet „ist kleiner als“."
+    ],
+    [
+      "4 is strictly between 2 and 7: 2 < 4 < 7.",
+      "The < sign means “is smaller than”."
+    ]
+  ],
+  "equal_counts": [
+    [
+      "Zählbeispiel: In 2, 5, 2 steht die 2 zweimal und die 5 einmal."
+    ],
+    [
+      "Counting example: in 2, 5, 2, the value 2 appears twice and 5 appears once."
+    ]
+  ],
+  "first_median": [
+    [
+      "Feste Beispielreihe: 7, 1, 4, 4.",
+      "Sortiert: 1, 4, 4, 7. In der Mitte stehen 4 und 4.",
+      "(4 + 4) ÷ 2 = 4.",
+      "In der ursprünglichen Reihe steht die erste 4 am dritten Platz."
+    ],
+    [
+      "Fixed example row: 7, 1, 4, 4.",
+      "In order: 1, 4, 4, 7. The middle numbers are 4 and 4.",
+      "(4 + 4) ÷ 2 = 4.",
+      "In the original row, the first 4 is in the third place."
+    ]
+  ]
+};
+  const learningAliases = {"fixed_digit_rule":"prime","two_distinct_primes":"prime","global_minimum":"minimum","global_maximum":"maximum","global_extrema":"extrema","ordered_values":"strict_order"};
+  const learningFor = (id,language) => {
+    const source=learningSteps[learningAliases[id]||id];
+    return source ? Object.freeze([...source[language==='de'?0:1]]) : Object.freeze([]);
+  };
   const entries = Object.freeze(Object.fromEntries(Object.entries(data).map(([id, [titles, texts]]) => [id, Object.freeze({id,
-    de: Object.freeze({title: titles[0], text: texts[0], groups:groupsFor(id,'de')}), en: Object.freeze({title: titles[1], text: texts[1], groups:groupsFor(id,'en')})})])));
+    de: Object.freeze({title: titles[0], text: texts[0], groups:groupsFor(id,'de'),steps:learningFor(id,'de')}), en: Object.freeze({title: titles[1], text: texts[1], groups:groupsFor(id,'en'),steps:learningFor(id,'en')})})])));
   const compiled = rules.map(([id, de, en, ids]) => ({id, ids, de: new RegExp('(?<![\\p{L}\\p{N}_])(?:' + de + ')(?![\\p{L}\\p{N}_])','giu'), en: new RegExp('(?<![\\p{L}\\p{N}_])(?:' + en + ')(?![\\p{L}\\p{N}_])','giu')}));
   const contextBodies = {
   "order_operations": {
@@ -902,43 +1457,6 @@ export const createCheatSheetGlossary = function createCheatSheetGlossary() {
     ]
   }
 };
-  const fixedDigitRules = {
-  "T1-DIGIT-02": [
-    2,
-    "Unter den Primzahlen 2, 3, 5 und 7 ist nur die 2 gerade.",
-    "Among the prime digits 2, 3, 5 and 7, only 2 is even."
-  ],
-  "T1-DIGIT-03": [
-    3,
-    "Die ungeraden Primzahlen von 0 bis 9 sind 3, 5 und 7. Die kleinste davon ist 3.",
-    "The odd prime digits from 0 to 9 are 3, 5 and 7. The smallest is 3."
-  ],
-  "T1-DIGIT-04": [
-    4,
-    "Die kleinste Primzahl ist 2. Nimm 2 mal sich selbst; das ergibt 4.",
-    "The smallest prime number is 2. Work out 2 times itself; that gives 4."
-  ],
-  "T1-DIGIT-05": [
-    5,
-    "Von den ungeraden Primzahlen 3, 5 und 7 kannst du nur durch 5 die Zahl 10 ohne Rest teilen.",
-    "Of the odd prime digits 3, 5 and 7, only 5 divides 10 without a remainder."
-  ],
-  "T1-DIGIT-07": [
-    7,
-    "Die Primzahlen von 0 bis 9 sind 2, 3, 5 und 7. Die größte ist 7.",
-    "The prime digits from 0 to 9 are 2, 3, 5 and 7. The largest is 7."
-  ],
-  "T1-DIGIT-08": [
-    8,
-    "Die kleinste Primzahl ist 2. Nimm 2 mal 2 und das Ergebnis noch einmal mal 2. Das ergibt 8.",
-    "The smallest prime number is 2. Work out 2 times 2, then that result times 2 again. That gives 8."
-  ],
-  "T1-DIGIT-09": [
-    9,
-    "Die kleinste ungerade Primzahl ist 3. Nimm 3 mal sich selbst; das ergibt 9.",
-    "The smallest odd prime number is 3. Work out 3 times itself; that gives 9."
-  ]
-};
   const contextEntries = new Map();
   function get(id, language, hintId) {
     const base=language==='de'||language==='en'?entries[id]?.[language]:null;
@@ -948,16 +1466,16 @@ export const createCheatSheetGlossary = function createCheatSheetGlossary() {
     const index=language==='de'?0:1,body=contextBodies[id]?.[hintId]?.[index];
     let groups=groupsFor(id,language,hintId),text=body||base.text;
     if(id==='difference'&&['T2-03','T2-06','T2-13','T3-08','T3-11','T3-13','T4-05','T4-CODE-05'].includes(hintId))text=index===0?'Ziehe den kleineren der beiden Werte vom größeren ab. Das Ergebnis ist ihr Abstand und kann auch 0 sein.':'Take the smaller of the two values away from the larger one. The result is their distance and can also be 0.';
-    if(id==='fixed_digit_rule'&&fixedDigitRules[hintId]){const fixed=fixedDigitRules[hintId];text=fixed[index+1];groups=Object.freeze([group(index===0?'Passende Ziffer (0–9)':'Matching digit (0–9)',[fixed[0]])]);}
     if(id==='remainder'&&hintId==='T5-02')text=index===0?'Teile die beiden zuerst genannten Werte jeweils durch den dritten. Was nach dem Aufteilen in ganze Gruppen übrig bleibt, ist der Rest. Bei beiden muss gleich viel übrig bleiben. Durch 0 kannst du nicht teilen.':'Divide each of the first two named values by the third. What is left after making whole groups is the remainder. Both must leave the same amount. You cannot divide by 0.';
     if(id==='difference'&&hintId==='T3-13')text=index===0?'Betrachte nur die genannten Stellen. Suche dort den kleinsten und den größten Ziffernwert. Ziehe den kleineren vom größeren ab. Dieses Ergebnis ist ihr Abstand.':'Look only at the named positions. Find the smallest and largest digit values there. Take the smaller away from the larger. The result is their distance.';
-        const value=Object.freeze({...base,text,groups,...(id==='composite'?{example:index===0?'6 lässt sich durch 1, 2, 3 und 6 ohne Rest teilen. Das sind mehr als zwei Teiler.':'6 can be divided by 1, 2, 3 and 6 without a remainder. That is more than two divisors.'}:{})});contextEntries.set(cacheKey,value);return value;
+        const value=Object.freeze({...base,text,groups});contextEntries.set(cacheKey,value);return value;
   }
   function terms({hintId, text, language} = {}) {
     if (typeof hintId !== 'string' || !knownIds.has(hintId) || typeof text !== 'string' || text.length > 2000 || !['de','en'].includes(language)) return Object.freeze([]);
     const candidates = [];
     for (const rule of compiled) {
       if (rule.ids && !rule.ids.includes(hintId)) continue;
+      if (['even','odd'].includes(rule.id) && /^T1-DIGIT-0[2345789]$/.test(hintId)) continue;
       const re = rule[language]; re.lastIndex = 0;
       for (const match of text.matchAll(re)) candidates.push({id: rule.id, start: match.index, end: match.index + match[0].length, label: match[0]});
     }

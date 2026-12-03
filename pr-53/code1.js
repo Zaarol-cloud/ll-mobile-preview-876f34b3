@@ -92,6 +92,7 @@ gdjs.PersonalSelectionSceneCode.GDPersonalHuntModePlateObjects1= [];
 gdjs.PersonalSelectionSceneCode.GDPersonalHuntModeFactorObjects1= [];
 gdjs.PersonalSelectionSceneCode.GDPersonalHuntModeFactorPlateObjects1= [];
 gdjs.PersonalSelectionSceneCode.GDPersonalHuntPlannedObjects1= [];
+gdjs.PersonalSelectionSceneCode.GDPersonalCabinCornerSourceObjects1= [];
 gdjs.PersonalSelectionSceneCode.GDResourceHudCookieFrameObjects1= [];
 gdjs.PersonalSelectionSceneCode.GDResourceHudLockpickFrameObjects1= [];
 gdjs.PersonalSelectionSceneCode.GDResourceHudCookieIconObjects1= [];
@@ -100,7 +101,7 @@ gdjs.PersonalSelectionSceneCode.GDResourceHudCookiesTextObjects1= [];
 gdjs.PersonalSelectionSceneCode.GDResourceHudLockpicksTextObjects1= [];
 
 
-gdjs.PersonalSelectionSceneCode.userFunc0xe08430 = function GDJSInlineCode(runtimeScene) {
+gdjs.PersonalSelectionSceneCode.userFunc0xfdac78 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-060: Lokale Desktop- und Dateivorschau bleibt durchgehend proportional im 720x1280-Handyformat.
 const trainingPortraitGame = runtimeScene.getGame();
@@ -125,8 +126,35 @@ if (trainingPortraitEnabled) {
   if (stage?.canvas && typeof window !== 'undefined') { const scale = Math.min(window.innerWidth / 720, window.innerHeight / 1280); const width = Math.max(1, Math.floor(720 * scale)); const height = Math.max(1, Math.floor(1280 * scale)); const desired = { position: 'fixed', left: Math.floor((window.innerWidth - width) / 2) + 'px', top: Math.floor((window.innerHeight - height) / 2) + 'px', width: width + 'px', height: height + 'px' }; for (const [property, value] of Object.entries(desired)) stage.canvas.style.setProperty(property, value, 'important'); }
   if (typeof document !== 'undefined') { for (const element of [document.documentElement, document.body]) { element.style.setProperty('background', '#123f50', 'important'); element.style.setProperty('background-color', '#123f50', 'important'); } }
 }
+// Native navigation covers the historical baked arrow/start artwork in every state.
+const selectionBackground = runtimeScene.getObjects("PersonalBackground")[0]?.getRendererObject?.();
+if (selectionBackground?.parent && typeof PIXI !== "undefined") {
+  if (!runtimeScene.__lockLootNavigationMask) { const g = new PIXI.Graphics(); g.name = "SelectionNavigationFrame"; selectionBackground.parent.addChild(g); runtimeScene.__lockLootNavigationMask = g; }
+  const g = runtimeScene.__lockLootNavigationMask, parent = selectionBackground.parent;
+  parent.setChildIndex(g, Math.min(parent.children.length - 1, parent.getChildIndex(selectionBackground) + 1));
+  g.clear();
+  // Reuse the matching original cabin corner without its baked navigation arrow.
+  // This is a native texture region; both registered image files remain unchanged.
+  const cornerSource = runtimeScene.getObjects("PersonalCabinCornerSource")[0];
+  cornerSource?.hide(true);
+  const corner = cornerSource?.getRendererObject()?.texture;
+  if (!runtimeScene.__lockLootNavigationCorner && corner?.baseTexture?.valid && corner.width > 500 && corner.height > 1000) {
+    const texture = new PIXI.Texture(corner.baseTexture, new PIXI.Rectangle(0, 0, corner.width * 112 / 720, corner.height * 112 / 1280));
+    const sprite = new PIXI.Sprite(texture); sprite.name = "SelectionOriginalCabinCorner";
+    sprite.position.set(0, 0); sprite.width = 112; sprite.height = 112;
+    parent.addChild(sprite); runtimeScene.__lockLootNavigationCorner = sprite;
+  }
+  const cornerSprite = runtimeScene.__lockLootNavigationCorner;
+  if (cornerSprite) parent.setChildIndex(cornerSprite, Math.min(parent.children.length - 1, parent.getChildIndex(selectionBackground) + 1));
+  else { g.beginFill(0x42281b, 1); g.drawRect(0, 0, 112, 112); g.endFill(); }
+  g.lineStyle(3, 0x9d6c2b, 1); g.beginFill(0x42281b, 1); g.drawRoundedRect(44, 1134, 660, 128, 28); g.endFill();
+}
+const selectionBack = runtimeScene.getObjects("PersonalBackPlate")[0];
+if (selectionBack) { selectionBack.setPosition(604, 1156); selectionBack.setSize(100, 100); selectionBack.setOpacity(255); selectionBack.hide(false); }
+// Only the shared round help entry is interactive; selection has no language toggle.
+for (const name of ["PersonalBack", "PersonalLanguage"]) runtimeScene.getObjects(name)[0]?.hide(true);
 };
-gdjs.PersonalSelectionSceneCode.userFunc0xe1cb48 = function GDJSInlineCode(runtimeScene) {
+gdjs.PersonalSelectionSceneCode.userFunc0xe3baa8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Local first-visit help: separate preferences, never resource actions.
 const game = runtimeScene.getGame();
@@ -320,10 +348,11 @@ if (!game.__lockLootHelp) {
     if (!ready()) { close(); if (entry) entry.hidden = true; flag(scene); return; }
     ensureEntry();
     const canvas = game.getRenderer().getCanvas().getBoundingClientRect();
-    const solutionBack=menu==="solution"?rect("SolutionBack"):null;
-    const entryTop = menu==='shop' ? canvas.top+canvas.height*.79 : solutionBack ? solutionBack.y+solutionBack.height+6 : host ? 12 : menu === 'menu' ? canvas.top + canvas.height * 0.205 : menu === 'training' ? canvas.top + canvas.height * 0.835 : menu === 'selection' && canvas.width < 340 ? canvas.top + canvas.height * 0.815 : canvas.top + 4;
-    const entryLeft = menu==="notebook" ? Math.min(innerWidth,host.clientWidth)-52 : host ? innerWidth - 56 : menu === 'menu' ? canvas.left + canvas.width / 2 - 22 : Math.min(innerWidth - 48, canvas.right - 48);
-    style(entry, {position:menu==='notebook'?'absolute':'fixed',left: entryLeft + 'px', top:(menu==='notebook'?Math.max(22,innerHeight*.06-17):entryTop)+'px'});
+    const selectionCorner = menu==='selection' ? {left:canvas.right-52,top:canvas.top+Math.max(4,canvas.height*68/1280-22)} : null;
+    const entryTop = menu==='shop' ? canvas.top+canvas.height*.79 : menu==='solution' ? canvas.top+70 : host ? 12 : menu==='menu' ? canvas.top+canvas.height*.205 : menu==='training' ? canvas.top+canvas.height*.835 : canvas.top+4;
+    const notebookBook = menu==='notebook' ? host.querySelector('.ll-note-book')?.getBoundingClientRect() : null;
+    const entryLeft = menu==='notebook' ? (notebookBook?.right??innerWidth)-52 : host ? innerWidth-56 : menu==='menu' ? canvas.left+canvas.width/2-22 : Math.min(innerWidth-48,canvas.right-48);
+    style(entry, {position:menu==='notebook'?'absolute':'fixed',left:(selectionCorner?.left??entryLeft)+'px',top:(selectionCorner?.top??(menu==='notebook'?(notebookBook?.top??0)+Math.max(16,(notebookBook?.height??innerHeight)*.067-22):entryTop))+'px',width:'44px',height:'44px',opacity:'1'});
     entry.setAttribute('aria-label', tr('Hilfe erneut öffnen', 'Open help again')); entry.hidden = !!root;
     if (!root && prefs.mayAuto(menu) && now() >= releaseUntil) open();
     if (root) layout(); flag(scene);
@@ -339,7 +368,7 @@ if (!game.__lockLootHelp) {
 }
 game.__lockLootHelp.tick(runtimeScene);
 };
-gdjs.PersonalSelectionSceneCode.userFunc0x1002348 = function GDJSInlineCode(runtimeScene) {
+gdjs.PersonalSelectionSceneCode.userFunc0xfd94e0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-051/L&L-059: Zentrale, fail-closed Backendumgebung und letzte Lösung.
 const backendGame = runtimeScene.getGame();
@@ -735,7 +764,7 @@ for (const badge of runtimeScene.getObjects("StagingBadge")) {
 }
 // Unmarked environments retain their existing independent runtime.
 };
-gdjs.PersonalSelectionSceneCode.userFunc0xe1cbf8 = function GDJSInlineCode(runtimeScene) {
+gdjs.PersonalSelectionSceneCode.userFunc0x1246218 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Eine zentrale, lokale und szenenübergreifende Musiksteuerung für alle aktiven Spielerszenen.
 const musicGame = runtimeScene.getGame();
@@ -962,7 +991,7 @@ if (!musicGame[musicControllerKey]) {
 }
 musicGame[musicControllerKey].updateForScene(runtimeScene);
 };
-gdjs.PersonalSelectionSceneCode.userFunc0xe19768 = function GDJSInlineCode(runtimeScene) {
+gdjs.PersonalSelectionSceneCode.userFunc0xe1dda8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Zentrales lokales Lokalisierungssystem; keine Cloud- oder Firebase-Abhängigkeit.
 const localizationGame = runtimeScene.getGame();
@@ -1001,7 +1030,7 @@ if (!localizationGame.__lockLootI18n) {
 const sceneLocalization = localizationGame.__lockLootI18n;
 localizationGame.getVariables().get("localizationLanguage").setString(sceneLocalization.language);
 };
-gdjs.PersonalSelectionSceneCode.userFunc0xe1b6b8 = function GDJSInlineCode(runtimeScene) {
+gdjs.PersonalSelectionSceneCode.userFunc0xe1d348 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const personal = runtimeScene.getGame().__lockLootPersonalRuntime;
 if (personal?.phase === 'ready') personal.bridge.tickSelection(runtimeScene);
@@ -1012,7 +1041,7 @@ gdjs.PersonalSelectionSceneCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.PersonalSelectionSceneCode.userFunc0xe08430(runtimeScene);
+gdjs.PersonalSelectionSceneCode.userFunc0xfdac78(runtimeScene);
 
 }
 
@@ -1020,7 +1049,7 @@ gdjs.PersonalSelectionSceneCode.userFunc0xe08430(runtimeScene);
 {
 
 
-gdjs.PersonalSelectionSceneCode.userFunc0xe1cb48(runtimeScene);
+gdjs.PersonalSelectionSceneCode.userFunc0xe3baa8(runtimeScene);
 
 }
 
@@ -1028,7 +1057,7 @@ gdjs.PersonalSelectionSceneCode.userFunc0xe1cb48(runtimeScene);
 {
 
 
-gdjs.PersonalSelectionSceneCode.userFunc0x1002348(runtimeScene);
+gdjs.PersonalSelectionSceneCode.userFunc0xfd94e0(runtimeScene);
 
 }
 
@@ -1036,7 +1065,7 @@ gdjs.PersonalSelectionSceneCode.userFunc0x1002348(runtimeScene);
 {
 
 
-gdjs.PersonalSelectionSceneCode.userFunc0xe1cbf8(runtimeScene);
+gdjs.PersonalSelectionSceneCode.userFunc0x1246218(runtimeScene);
 
 }
 
@@ -1044,7 +1073,7 @@ gdjs.PersonalSelectionSceneCode.userFunc0xe1cbf8(runtimeScene);
 {
 
 
-gdjs.PersonalSelectionSceneCode.userFunc0xe19768(runtimeScene);
+gdjs.PersonalSelectionSceneCode.userFunc0xe1dda8(runtimeScene);
 
 }
 
@@ -1052,7 +1081,7 @@ gdjs.PersonalSelectionSceneCode.userFunc0xe19768(runtimeScene);
 {
 
 
-gdjs.PersonalSelectionSceneCode.userFunc0xe1b6b8(runtimeScene);
+gdjs.PersonalSelectionSceneCode.userFunc0xe1d348(runtimeScene);
 
 }
 
@@ -1153,6 +1182,7 @@ gdjs.PersonalSelectionSceneCode.GDPersonalHuntModePlateObjects1.length = 0;
 gdjs.PersonalSelectionSceneCode.GDPersonalHuntModeFactorObjects1.length = 0;
 gdjs.PersonalSelectionSceneCode.GDPersonalHuntModeFactorPlateObjects1.length = 0;
 gdjs.PersonalSelectionSceneCode.GDPersonalHuntPlannedObjects1.length = 0;
+gdjs.PersonalSelectionSceneCode.GDPersonalCabinCornerSourceObjects1.length = 0;
 gdjs.PersonalSelectionSceneCode.GDResourceHudCookieFrameObjects1.length = 0;
 gdjs.PersonalSelectionSceneCode.GDResourceHudLockpickFrameObjects1.length = 0;
 gdjs.PersonalSelectionSceneCode.GDResourceHudCookieIconObjects1.length = 0;
@@ -1252,6 +1282,7 @@ gdjs.PersonalSelectionSceneCode.GDPersonalHuntModePlateObjects1.length = 0;
 gdjs.PersonalSelectionSceneCode.GDPersonalHuntModeFactorObjects1.length = 0;
 gdjs.PersonalSelectionSceneCode.GDPersonalHuntModeFactorPlateObjects1.length = 0;
 gdjs.PersonalSelectionSceneCode.GDPersonalHuntPlannedObjects1.length = 0;
+gdjs.PersonalSelectionSceneCode.GDPersonalCabinCornerSourceObjects1.length = 0;
 gdjs.PersonalSelectionSceneCode.GDResourceHudCookieFrameObjects1.length = 0;
 gdjs.PersonalSelectionSceneCode.GDResourceHudLockpickFrameObjects1.length = 0;
 gdjs.PersonalSelectionSceneCode.GDResourceHudCookieIconObjects1.length = 0;

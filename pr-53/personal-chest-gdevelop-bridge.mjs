@@ -168,7 +168,7 @@ export function createGDevelopBridge({sdkPorts=null,noteStorage=null}={}) {
     const error=document.createElement('p');error.setAttribute('role','alert');Object.assign(error.style,{fontSize:'14px',lineHeight:'1.35',textAlign:'center',fontWeight:'bold',color:'#8b2420',minHeight:'20px',margin:'8px 0 0'});let errorKey=null,busy=false,field=null;const modalButtons=[];
     const valid=()=>current(scene)&&overlay?.root===root&&!control.signal.aborted;
     async function canChoose(){if(!valid())return false;if(state.phase!=='ready'){errorKey='error';return false;}const latest=await service.restore({signal:control.signal,isCurrent:valid});if(!valid())return false;if(state.phase!=='ready'){errorKey='error';return false;}state.active=latest?.snapshot.chest?latest.snapshot:null;state.needsFresh=false;state.nextRefresh=Date.now()+refreshInterval;if(state.active){state.selection=state.active.chest.selection;wallet=state.active.wallet;errorKey='crew_active_conflict';return false;}return true;}
-    const button=(key,action,id)=>{const node=document.createElement('button');node.type='button';node.dataset.crewAction=id;labels.push([node,key]);modalButtons.push([node,id]);Object.assign(node.style,{width:'100%',minHeight:id==='close'?'44px':'64px',marginTop:id==='close'?'4px':'10px',padding:id==='close'?'8px 20px':'18px 16%',border:'0',background:id==='close'?'transparent':'transparent url("'+buttonArt+'") center/100% 100% no-repeat',color:id==='close'?'#234955':'#fff4ce',textShadow:id==='close'?'none':'0 2px 2px #10252e',textDecoration:id==='close'?'underline':'none',textUnderlineOffset:'4px',fontSize:id==='close'?'17px':'20px',fontWeight:'bold',lineHeight:'1.2',cursor:'pointer'});node.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(scene.getGame().__lockLootHelp?.blocksInput(scene))return;if(busy&&id!=='close')return;if(id!=='close')busy=true;const run=id==='copy'?new Promise(resolve=>resolve(action())):Promise.resolve().then(action);if(id==='copy'&&valid())overlay.render();run.catch(()=>{if(valid())errorKey='error';}).finally(()=>{busy=false;if(valid())overlay.render();});},{signal:control.signal});panel.append(node);return node;};
+    const button=(key,action,id)=>{const node=document.createElement('button');node.type='button';node.dataset.crewAction=id;labels.push([node,key]);modalButtons.push([node,id]);Object.assign(node.style,{display:'block',width:id==='close'?'auto':'100%',marginLeft:id==='close'?'auto':'0',minHeight:id==='close'?'44px':'64px',marginTop:id==='close'?'4px':'10px',padding:id==='close'?'8px 20px':'18px 16%',border:'0',background:id==='close'?'transparent':'transparent url("'+buttonArt+'") center/100% 100% no-repeat',color:id==='close'?'#234955':'#fff4ce',textShadow:id==='close'?'none':'0 2px 2px #10252e',textDecoration:id==='close'?'underline':'none',textUnderlineOffset:'4px',fontSize:id==='close'?'17px':'20px',fontWeight:'bold',lineHeight:'1.2',cursor:'pointer'});node.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(scene.getGame().__lockLootHelp?.blocksInput(scene))return;if(busy&&id!=='close')return;if(id!=='close')busy=true;const run=id==='copy'?new Promise(resolve=>resolve(action())):Promise.resolve().then(action);if(id==='copy'&&valid())overlay.render();run.catch(()=>{if(valid())errorKey='error';}).finally(()=>{busy=false;if(valid())overlay.render();});},{signal:control.signal});panel.append(node);return node;};
     if(kind==='code'){
       error.setAttribute('role','status');error.setAttribute('aria-live','polite');
       const chest=training?.chest||state?.active?.chest,view=parseInvitation(chest.instanceBinding.invitationCode),code=document.createElement('textarea');code.dataset.crewCode='public';code.readOnly=true;code.value=view.displayCode;code.rows=3;code.setAttribute('aria-label',t('crew_code'));Object.assign(code.style,{boxSizing:'border-box',width:'100%',height:'112px',padding:'12px',resize:'none',font:'bold 17px/1.65 monospace',letterSpacing:'.02em',border:'2px solid #a7782e',borderRadius:'8px',background:'#123d49',boxShadow:'inset 0 2px 8px #001a24aa,0 1px #fff3cb',color:'#fff2cb',overflowWrap:'anywhere',whiteSpace:'pre-wrap',touchAction:'auto'});panel.append(code);const config=label('p','crew_configuration');labels.pop();Object.assign(config.style,{fontSize:'14px',lineHeight:'1.45',textAlign:'center',margin:'12px 0 4px',color:'#244b45'});config.textContent=t('crew_configuration',{length:view.selection.codeLength,profile:t('profile_'+view.selection.profileId),packages:view.selection.packageCount});labels.push([config,()=>t('crew_configuration',{length:view.selection.codeLength,profile:t('profile_'+view.selection.profileId),packages:view.selection.packageCount})]);
@@ -295,11 +295,11 @@ export function createGDevelopBridge({sdkPorts=null,noteStorage=null}={}) {
     };
     place('PersonalBackground',0,0,720,1280);
     for(const name of ['PersonalBodyPlate','PersonalTitlePlate','PersonalFooterPlate','PersonalRewardPlate'])one(scene,name)?.hide(true);
-    const title=caption('PersonalTitle',t('title'),134,24,484,92,42,'255;244;206');
+    const title=caption('PersonalTitle',t('title'),135,24,450,92,36,'255;244;206');
     const titleRenderer=title?.getRendererObject?.();if(titleRenderer?.style)titleRenderer.style.fontFamily='Georgia';
-    one(scene,'PersonalBack')?.hide(true);
-    const back=place('PersonalBackPlate',16,18,96,100);back?.setOpacity(0);
-    const language=caption('PersonalLanguage',scene.getGame().__lockLootI18n.language.toUpperCase(),645,94,50,46,25,'255;244;206');
+    if(title){title.setPadding(0);title.setWrapping(true);title.setWrappingWidth(450);title.setLineHeight(40);title.setCenterPositionInScene(360,68);}
+    const back=place('PersonalBackPlate',604,1156,100,100);back?.setOpacity(255);
+    one(scene,'PersonalLanguage')?.hide(true);
     // The approved illustration contains the frames, pictures and empty badges.
     // Native objects remain responsible for text and hit testing.
     const backgroundRenderer=one(scene,'PersonalBackground')?.getRendererObject?.();
@@ -351,17 +351,15 @@ export function createGDevelopBridge({sdkPorts=null,noteStorage=null}={}) {
     caption('PersonalTotalFactor','×'+state.selection.factors.total,504,989,116,56,40,'255;237;173');
     caption('PersonalReward',t(state.selection.preview.points===1?'compact_reward_one':'compact_reward',state.selection.preview),50,1055,620,61,28);
     caption('PersonalStatus',state.progressError?t('progress_error'):!state.progression?.historyComplete?t('progress_checking'):'',48,1108,624,40,23);
-    // The new background contains the green start plaque; this transparent
-    // sprite retains the original native hit target and operation guards.
-    const startButton=place('PersonalStartPlate',70,1146,580,99);
-    if(startButton)startButton.setOpacity(0);
-    const startText=caption('PersonalStart',t(closedInvitation?'crew_closed_action':state.phase==='starting'?'starting':state.active||state.pendingMutation?'continue':'start'),90,1146,540,99,38,'255;244;206');
+    // The native footer owns both visible buttons and their guarded hit targets.
+    const startButton=place('PersonalStartPlate',60,1144,518,100);
+    if(startButton)startButton.setOpacity(255);
+    const startText=caption('PersonalStart',t(closedInvitation?'crew_closed_action':state.phase==='starting'?'starting':state.active||state.pendingMutation?'continue':'start'),78,1144,482,100,38,'255;244;206');
     if(startText)startText.setColor(closedInvitation?'185;185;185':'255;244;206');
     // Hide the choices while deciding whether this is a new or existing chest.
     if(state.phase==='restoring'){for(const object of scene.getAdhocListOfAllInstances())if(object.getName().startsWith('Personal')&&!['PersonalBackground','PersonalBackPlate'].includes(object.getName()))object.hide(true);}
     if(released&&!dragged&&!blocked){
       if(hit(back,x,y)){state.controller?.abort();gdjs.evtTools.runtimeScene.replaceScene(scene,'MainMenu',false);}
-      else if(hit(language,x,y))scene.getGame().__lockLootI18n.setLanguage(scene.getGame().__lockLootI18n.language==='de'?'en':'de');
       else if(hit(startButton,x,y)&&state.phase!=='restoring'&&!state.needsFresh&&!closedInvitation){
         if(state.phase==='starting'){ /* Duplicate click: the first start owns this operation. Back cancels. */ }
         else if(sdkPorts?.pending()){state.controller?.abort();state.phase='starting';state.controller=new AbortController();const held=sdkPorts.pending();void sdkPorts.retry({signal:state.controller.signal,isCurrent:()=>current(scene)}).then(result=>{if(['attemptPersonalChest','attemptTreasureHunt'].includes(held.name)&&result.receipt?.outcome==='SUCCESS')drafts.remove({chestId:held.request.chestId,selection:{codeLength:held.request.enteredCode.length}});return view.snapshot({signal:state.controller.signal,isCurrent:()=>current(scene)});}).then(snapshot=>{if(current(scene)){state.pendingMutation=false;state.phase='ready';wallet=snapshot.wallet;state.active=snapshot.chest?snapshot:null;state.navigate=snapshot.chest?'TrainingScene':'MainMenu';}}).catch(()=>{if(current(scene)){state.phase='ready';state.error=true;state.pendingMutation=!!sdkPorts.pending();state.nextRefresh=0;}});}

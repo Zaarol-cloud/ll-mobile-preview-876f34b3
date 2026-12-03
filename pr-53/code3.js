@@ -233,6 +233,8 @@ gdjs.SolutionSceneCode.GDSolutionHintFolioTitleObjects1= [];
 gdjs.SolutionSceneCode.GDSolutionHintFolioTitleObjects2= [];
 gdjs.SolutionSceneCode.GDSolutionHintFolioCountObjects1= [];
 gdjs.SolutionSceneCode.GDSolutionHintFolioCountObjects2= [];
+gdjs.SolutionSceneCode.GDSolutionTitleFrameObjects1= [];
+gdjs.SolutionSceneCode.GDSolutionTitleFrameObjects2= [];
 gdjs.SolutionSceneCode.GDResourceHudCookieFrameObjects1= [];
 gdjs.SolutionSceneCode.GDResourceHudCookieFrameObjects2= [];
 gdjs.SolutionSceneCode.GDResourceHudLockpickFrameObjects1= [];
@@ -247,7 +249,7 @@ gdjs.SolutionSceneCode.GDResourceHudLockpicksTextObjects1= [];
 gdjs.SolutionSceneCode.GDResourceHudLockpicksTextObjects2= [];
 
 
-gdjs.SolutionSceneCode.userFunc0xb7ae30 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0xe37038 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-051/L&L-059: Zentrale, fail-closed Backendumgebung und letzte Lösung.
 const backendGame = runtimeScene.getGame();
@@ -643,7 +645,7 @@ for (const badge of runtimeScene.getObjects("StagingBadge")) {
 }
 // Unmarked environments retain their existing independent runtime.
 };
-gdjs.SolutionSceneCode.userFunc0x11a0f58 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0xe37170 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Local first-visit help: separate preferences, never resource actions.
 const game = runtimeScene.getGame();
@@ -837,10 +839,11 @@ if (!game.__lockLootHelp) {
     if (!ready()) { close(); if (entry) entry.hidden = true; flag(scene); return; }
     ensureEntry();
     const canvas = game.getRenderer().getCanvas().getBoundingClientRect();
-    const solutionBack=menu==="solution"?rect("SolutionBack"):null;
-    const entryTop = menu==='shop' ? canvas.top+canvas.height*.79 : solutionBack ? solutionBack.y+solutionBack.height+6 : host ? 12 : menu === 'menu' ? canvas.top + canvas.height * 0.205 : menu === 'training' ? canvas.top + canvas.height * 0.835 : menu === 'selection' && canvas.width < 340 ? canvas.top + canvas.height * 0.815 : canvas.top + 4;
-    const entryLeft = menu==="notebook" ? Math.min(innerWidth,host.clientWidth)-52 : host ? innerWidth - 56 : menu === 'menu' ? canvas.left + canvas.width / 2 - 22 : Math.min(innerWidth - 48, canvas.right - 48);
-    style(entry, {position:menu==='notebook'?'absolute':'fixed',left: entryLeft + 'px', top:(menu==='notebook'?Math.max(22,innerHeight*.06-17):entryTop)+'px'});
+    const selectionCorner = menu==='selection' ? {left:canvas.right-52,top:canvas.top+Math.max(4,canvas.height*68/1280-22)} : null;
+    const entryTop = menu==='shop' ? canvas.top+canvas.height*.79 : menu==='solution' ? canvas.top+70 : host ? 12 : menu==='menu' ? canvas.top+canvas.height*.205 : menu==='training' ? canvas.top+canvas.height*.835 : canvas.top+4;
+    const notebookBook = menu==='notebook' ? host.querySelector('.ll-note-book')?.getBoundingClientRect() : null;
+    const entryLeft = menu==='notebook' ? (notebookBook?.right??innerWidth)-52 : host ? innerWidth-56 : menu==='menu' ? canvas.left+canvas.width/2-22 : Math.min(innerWidth-48,canvas.right-48);
+    style(entry, {position:menu==='notebook'?'absolute':'fixed',left:(selectionCorner?.left??entryLeft)+'px',top:(selectionCorner?.top??(menu==='notebook'?(notebookBook?.top??0)+Math.max(16,(notebookBook?.height??innerHeight)*.067-22):entryTop))+'px',width:'44px',height:'44px',opacity:'1'});
     entry.setAttribute('aria-label', tr('Hilfe erneut öffnen', 'Open help again')); entry.hidden = !!root;
     if (!root && prefs.mayAuto(menu) && now() >= releaseUntil) open();
     if (root) layout(); flag(scene);
@@ -856,7 +859,7 @@ if (!game.__lockLootHelp) {
 }
 game.__lockLootHelp.tick(runtimeScene);
 };
-gdjs.SolutionSceneCode.userFunc0x11a1090 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0x11b0470 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Eine zentrale, lokale und szenenübergreifende Musiksteuerung für alle aktiven Spielerszenen.
 const musicGame = runtimeScene.getGame();
@@ -1083,7 +1086,7 @@ if (!musicGame[musicControllerKey]) {
 }
 musicGame[musicControllerKey].updateForScene(runtimeScene);
 };
-gdjs.SolutionSceneCode.userFunc0xe1cb48 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0xfd94e0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Zentrales lokales Lokalisierungssystem; keine Cloud- oder Firebase-Abhängigkeit.
 const localizationGame = runtimeScene.getGame();
@@ -1122,11 +1125,11 @@ if (!localizationGame.__lockLootI18n) {
 const sceneLocalization = localizationGame.__lockLootI18n;
 localizationGame.getVariables().get("localizationLanguage").setString(sceneLocalization.language);
 };
-gdjs.SolutionSceneCode.userFunc0xe1b6b8 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0xe1d348 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Einmalige Auflösungsmusik und AUS-Schutz erfolgen zentral über MusicController_Events.
 };
-gdjs.SolutionSceneCode.userFunc0x1130490 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0xda41a8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-025/L&L-056A: Rein darstellende Lernansicht. Es gibt bewusst keine Schlossversuche.
 // Datenquelle ist ausschließlich der tief eingefrorene, serverautoritativ geprüfte L&L-059-Snapshot.
@@ -1296,6 +1299,7 @@ function createSolutionExplanationEngine({t, cleanPlayerText = (value) => String
   const isPowerOfTwo = (value) => [1, 2, 4, 8].includes(value);
   const isCubeDigit = (value) => [0, 1, 8].includes(value);
   const isFibonacciDigit = (value) => [0, 1, 2, 3, 5, 8].includes(value);
+  const isFibonacciSum = (value) => [0, 1, 2, 3, 5, 8, 13].includes(value);
   const isFactorialDigit = (value) => [1, 2, 6].includes(value);
   const isTriangularDigit = (value) => [0, 1, 3, 6].includes(value);
   const digitSum = (value) => String(Math.abs(Number(value))).split("").reduce((sum, digit) => sum + Number(digit), 0);
@@ -1340,6 +1344,32 @@ function createSolutionExplanationEngine({t, cleanPlayerText = (value) => String
   };
   const factorialWitness = (value) => value === 6 ? "3 × 2 × 1 = 6" : value === 2 ? "2 × 1 = 2" : value === 1 ? "1! = 1" : t("solution.explain.list.factorial_digits");
   const triangularWitness = (value) => value === 6 ? "1 + 2 + 3 = 6" : value === 3 ? "1 + 2 = 3" : value === 1 ? "1 = 1" : value === 0 ? "0 = 0" : t("solution.explain.list.triangular_digits");
+
+  const distanceWitness = (a, b) => `${Math.max(a, b)} − ${Math.min(a, b)} = ${Math.abs(a - b)}`;
+  const cubeWitness = value => [0, 1, 8].includes(value) ? `${Math.round(Math.cbrt(value))} × ${Math.round(Math.cbrt(value))} = ${Math.round(Math.cbrt(value)) ** 2}\n${Math.round(Math.cbrt(value)) ** 2} × ${Math.round(Math.cbrt(value))} = ${value}` : t("solution.explain.list.cube_digits");
+  const powerWitness = value => value === 1 ? "1" : value === 2 ? "1 × 2 = 2" : value === 4 ? "1 × 2 = 2; 2 × 2 = 4" : value === 8 ? "1 × 2 = 2; 2 × 2 = 4\n4 × 2 = 8" : t("solution.explain.list.power_two_digits");
+  const fibonacciWitness = value => {
+    const numbers = [0, 1], equations = [];
+    while (numbers.at(-1) <= value && numbers.length < 10) {
+      const a = numbers.at(-2), b = numbers.at(-1), next = a + b;
+      if (next > value) break;
+      equations.push(`${a} + ${b} = ${next}`); numbers.push(next);
+    }
+    const lines = [];
+    for (let i = 0; i < equations.length; i += 3) lines.push(equations.slice(i, i + 3).join("; "));
+    return lines.length ? lines.join("\n") : "0, 1";
+  };
+  const remainderWitness = (value, divisor) => {
+    const groups = Math.floor(value / divisor), used = groups * divisor;
+    return `${groups} × ${divisor} = ${used}\n${value} − ${used} = ${value % divisor} ${germanUi ? "Rest" : "left over"}`;
+  };
+  const distinctPrimeSumWitness = value => {
+    const pairs = [[2, 3], [2, 5], [2, 7], [3, 5], [3, 7], [5, 7]];
+    const match = pairs.find(([a, b]) => a + b === value);
+    if (match) return `${match[0]} + ${match[1]} = ${value}`;
+    return [0, 2, 4].map(i => pairs.slice(i, i + 2).map(([a, b]) => `${a} + ${b} = ${a + b}`).join("; ")).join("\n");
+  };
+  const stepWitness = value => `${germanUi ? "Schritt" : "Step"}: ${value}`;
 
   const normalizeItem = (item = {}, codeLength = 11) => {
     const data = item.explanationData && typeof item.explanationData === "object" ? item.explanationData : {};
@@ -1487,7 +1517,9 @@ function createSolutionExplanationEngine({t, cleanPlayerText = (value) => String
   const arithmeticSequenceCalculation = (values) => {
     const differences = arithmeticDifferences(values);
     if (!isNonZeroArithmeticSequence(values)) return "";
-    return differences.map((difference, index) => `${values[index + 1]} − ${values[index]} = ${difference}`).concat(`d = ${differences[0]}`).join("\n");
+    const equations = differences.map((difference, index) => `${values[index + 1]} − ${values[index]} = ${difference}`);
+    const lines = []; for (let i = 0; i < equations.length; i += 2) lines.push(equations.slice(i, i + 2).join("; "));
+    return lines.concat(stepWitness(differences[0])).join("\n");
   };
 
   const singleProperty = (context) => {
@@ -1505,7 +1537,7 @@ function createSolutionExplanationEngine({t, cleanPlayerText = (value) => String
     if (id === "T1-05") return parts(rule("solution.explain.rule.composite"), `${givenPosition}   |   ${primeWitness(value)}`, propertyResult(value, isComposite(value) ? "solution.explain.fact.composite" : "solution.explain.fact.not_composite"));
     if (id === "T1-06") return parts(rule("solution.explain.rule.power_two"), `${givenPosition}   |   ${isPowerOfTwo(value) ? (value === 1 ? "2⁰ = 1" : value === 2 ? "2¹ = 2" : value === 4 ? "2² = 4" : "2³ = 8") : t("solution.explain.list.power_two_digits")}`, propertyResult(value, isPowerOfTwo(value) ? "solution.explain.fact.power_two" : "solution.explain.fact.not_power_two"));
     if (id === "T1-07") return parts(rule("solution.explain.rule.cube"), `${givenPosition}   |   ${value === 8 ? "2 × 2 × 2 = 8" : value === 1 ? "1 × 1 × 1 = 1" : value === 0 ? "0 × 0 × 0 = 0" : t("solution.explain.list.cube_digits")}`, propertyResult(value, isCubeDigit(value) ? "solution.explain.fact.cube" : "solution.explain.fact.not_cube"));
-    if (id === "T1-08") return parts(rule("solution.explain.rule.fibonacci"), `${givenPosition}   |   ${t("solution.explain.list.fibonacci_digits")}`, propertyResult(value, isFibonacciDigit(value) ? "solution.explain.fact.fibonacci" : "solution.explain.fact.not_fibonacci"));
+    if (id === "T1-08") return parts(rule("solution.explain.rule.fibonacci"), `${givenPosition}   |   ${fibonacciWitness(value)}`, propertyResult(value, isFibonacciDigit(value) ? "solution.explain.fact.fibonacci" : "solution.explain.fact.not_fibonacci"));
     if (id === "T1-09") {
       const valueParity = value % 2 === 0 ? t("solution.explain.label.even") : t("solution.explain.label.odd");
       const positionParity = position % 2 === 0 ? t("solution.explain.label.even") : t("solution.explain.label.odd");
@@ -1566,18 +1598,18 @@ function createSolutionExplanationEngine({t, cleanPlayerText = (value) => String
     const given = assignments(positions, values);
     if (id === "T2-01") return parts(rule("solution.explain.rule.compare"), given, confirmed(`${a} ${relationSymbol(a, b)} ${b}`));
     if (id === "T2-02") { const value = a + b; return parts(rule("solution.explain.rule.sum_property"), `${a} + ${b} = ${value}   |   ${squareWitness(value)}`, propertyResult(value, isSquare(value) ? "solution.explain.fact.square" : "solution.explain.fact.not_square")); }
-    if (id === "T2-03") { const value = Math.abs(a - b); return parts(rule("solution.explain.rule.difference_property"), `|${a} − ${b}| = ${value}   |   ${squareWitness(value)}`, propertyResult(value, isSquare(value) ? "solution.explain.fact.square" : "solution.explain.fact.not_square")); }
+    if (id === "T2-03") { const value = Math.abs(a - b); return parts(rule("solution.explain.rule.difference_property"), `${distanceWitness(a, b)}   |   ${squareWitness(value)}`, propertyResult(value, isSquare(value) ? "solution.explain.fact.square" : "solution.explain.fact.not_square")); }
     if (id === "T2-04") { const same = a % 2 === b % 2; return parts(rule("solution.explain.rule.parity_compare"), `${a}: ${a % 2 === 0 ? t("solution.explain.label.even") : t("solution.explain.label.odd")}   |   ${b}: ${b % 2 === 0 ? t("solution.explain.label.even") : t("solution.explain.label.odd")}`, confirmed(t(same ? "solution.explain.fact.same_parity" : "solution.explain.fact.different_parity", {}))); }
-    if (id === "T2-06") { const value = Math.abs(a - b); return parts(rule("solution.explain.rule.difference_parity"), `|${a} − ${b}| = ${value}`, propertyResult(value, value % 2 === 0 ? "solution.explain.fact.even" : "solution.explain.fact.odd")); }
+    if (id === "T2-06") { const value = Math.abs(a - b); return parts(rule("solution.explain.rule.difference_parity"), distanceWitness(a, b), propertyResult(value, value % 2 === 0 ? "solution.explain.fact.even" : "solution.explain.fact.odd")); }
     if (id === "T2-07") { const value = a * b; return parts(rule("solution.explain.rule.product_property"), `${a} × ${b} = ${value}   |   ${squareWitness(value)}`, propertyResult(value, isSquare(value) ? "solution.explain.fact.square" : "solution.explain.fact.not_square")); }
-    if (id === "T2-08") return parts(rule("solution.explain.rule.neighbours"), `|${a} − ${b}| = ${Math.abs(a - b)}`, confirmed(t("solution.explain.fact.distance_one", {})));
+    if (id === "T2-08") return parts(rule("solution.explain.rule.neighbours"), distanceWitness(a, b), confirmed(t("solution.explain.fact.distance_one", {})));
     if (id === "T2-09") { const smaller = Math.min(a, b); const larger = Math.max(a, b); return parts(rule("solution.explain.rule.ratio"), `${smaller} × 2 = ${larger}`, confirmed(t("solution.explain.fact.half_double", {smaller, larger}))); }
-    if (id === "T2-10") { const value = a + b; return parts(rule("solution.explain.rule.sum_fibonacci"), `${a} + ${b} = ${value}   |   ${t("solution.explain.list.fibonacci_digits")}`, propertyResult(value, isFibonacciDigit(value) ? "solution.explain.fact.fibonacci" : "solution.explain.fact.not_fibonacci")); }
+    if (id === "T2-10") { const value = a + b; return parts(rule("solution.explain.rule.sum_fibonacci"), `${a} + ${b} = ${value}   |   ${fibonacciWitness(value)}`, propertyResult(value, isFibonacciSum(value) ? "solution.explain.fact.fibonacci" : "solution.explain.fact.not_fibonacci")); }
     if (id === "T2-11") return parts(rule("solution.explain.rule.divisibility"), `${a} ÷ ${b} = ${a / b}`, confirmed(t("solution.explain.fact.no_remainder", {})));
     if (id === "T2-12") { const value = Number(`${a}${b}`); return parts(rule("solution.explain.rule.compose_number"), `${a} · 10 + ${b} = ${value}   |   ${squareWitness(value)}`, propertyResult(value, isSquare(value) ? "solution.explain.fact.square" : "solution.explain.fact.not_square")); }
-    if (id === "T2-13") { const value = Math.abs(a - b); return parts(rule("solution.explain.rule.difference_prime"), `|${a} − ${b}| = ${value}   |   ${primeWitness(value)}`, propertyResult(value, isPrime(value) ? "solution.explain.fact.prime" : "solution.explain.fact.not_prime")); }
+    if (id === "T2-13") { const value = Math.abs(a - b); return parts(rule("solution.explain.rule.difference_prime"), `${distanceWitness(a, b)}   |   ${primeWitness(value)}`, propertyResult(value, isPrime(value) ? "solution.explain.fact.prime" : "solution.explain.fact.not_prime")); }
     if (id === "T2-14") return parts(rule("solution.explain.rule.equal_values"), given, confirmed(`${a} ${relationSymbol(a, b)} ${b}`));
-    if (id === "T2-15") return parts(rule("solution.rule.t2_15"), `|${a} − 5| = ${Math.abs(a - 5)}   |   |${b} − 5| = ${Math.abs(b - 5)}`, confirmed(`${Math.abs(a - 5)} = ${Math.abs(b - 5)}`));
+    if (id === "T2-15") return parts(rule("solution.rule.t2_15"), `${distanceWitness(a, 5)}   |   ${distanceWitness(b, 5)}`, confirmed(`${Math.abs(a - 5)} = ${Math.abs(b - 5)}`));
     const value = a + b;
     return parts(rule("solution.explain.rule.sum_prime"), `${a} + ${b} = ${value}   |   ${primeWitness(value)}`, propertyResult(value, isPrime(value) ? "solution.explain.fact.prime" : "solution.explain.fact.not_prime"));
   };
@@ -1596,7 +1628,7 @@ function createSolutionExplanationEngine({t, cleanPlayerText = (value) => String
     }
     const extremum = t2Code04ExtremumValue(hintText, code);
     const firstDistance = Math.abs(a - extremum); const secondDistance = Math.abs(b - extremum);
-    return parts(rule("solution.rule.t2_code_04"), `|${a} − ${extremum}| = ${firstDistance}   |   |${b} − ${extremum}| = ${secondDistance}`, confirmed(`${hasExplicitNonzero(id, hintText) ? "0 < " : ""}${firstDistance} < ${secondDistance}`));
+    return parts(rule("solution.rule.t2_code_04"), `${distanceWitness(a, extremum)}   |   ${distanceWitness(b, extremum)}`, confirmed(`${hasExplicitNonzero(id, hintText) ? "0 < " : ""}${firstDistance} < ${secondDistance}`));
   };
 
   const tripleRelation = (context) => {
@@ -1606,18 +1638,18 @@ function createSolutionExplanationEngine({t, cleanPlayerText = (value) => String
     if (id === "T3-02") return parts(rule("solution.explain.rule.ordered_sequence"), assignments(positions, values), confirmed(`${a} ${relationSymbol(a, b)} ${b} ${relationSymbol(b, c)} ${c}`));
     if (id === "T3-03") { const product = a * b; return parts(rule("solution.explain.rule.product_compare"), `${a} × ${b} = ${product}   |   ${assignment(positions[2], c)}`, confirmed(`${product} ${relationSymbol(product, c)} ${c}`)); }
     if (id === "T3-04") return parts(rule("solution.explain.rule.frequency"), assignments(positions, values), confirmed(frequencyText(values)));
-    if (id === "T3-06") return parts(rule("solution.explain.rule.arithmetic_sequence"), arithmeticSequenceCalculation(values), confirmed(`d = ${b - a}${hasExplicitNonzero(id, context.hintText) ? " ≠ 0" : ""}`));
+    if (id === "T3-06") return parts(rule("solution.explain.rule.arithmetic_sequence"), arithmeticSequenceCalculation(values), confirmed(`${stepWitness(b - a)}${hasExplicitNonzero(id, context.hintText) ? " ≠ 0" : ""}`));
     if (id === "T3-07") return parts(rule("solution.rule.t3_07"), `${assignment(positions[1], b)}   |   ${assignment(positions[0], a)}   |   ${assignment(positions[2], c)}`, confirmed(`${b} < ${a} < ${c}`));
-    if (id === "T3-08") { const distance = Math.abs(a - b); return parts(rule("solution.explain.rule.distance_compare"), `|${a} − ${b}| = ${distance}   |   ${assignment(positions[2], c)}`, confirmed(`${distance} ${relationSymbol(distance, c)} ${c}`)); }
+    if (id === "T3-08") { const distance = Math.abs(a - b); return parts(rule("solution.explain.rule.distance_compare"), `${distanceWitness(a, b)}   |   ${assignment(positions[2], c)}`, confirmed(`${distance} ${relationSymbol(distance, c)} ${c}`)); }
     if (id === "T3-09") { const number = Number(`${a}${b}${c}`); return parts(rule("solution.explain.rule.palindrome"), `${number} ↔ ${String(number).split("").reverse().join("")}`, confirmed(t("solution.explain.fact.palindrome", {value: number}))); }
     if (id === "T3-10") return parts(rule("solution.explain.rule.target_sum"), `${a} + ${b} = ${a + b}`, confirmed(assignment(positions[2], c)));
-    if (id === "T3-11") return parts(rule("solution.rule.t3_11"), `|${a} − ${b}| = ${Math.abs(a - b)}`, confirmed(assignment(positions[2], c)));
+    if (id === "T3-11") return parts(rule("solution.rule.t3_11"), distanceWitness(a, b), confirmed(assignment(positions[2], c)));
     if (id === "T3-12") return parts(rule("solution.explain.rule.average"), `(${a} + ${b}) ÷ 2 = ${(a + b) / 2}`, confirmed(assignment(positions[2], c)));
     if (id === "T3-13") { const distance = Math.max(...values) - Math.min(...values); return parts(rule("solution.explain.rule.range_prime"), `${Math.max(...values)} − ${Math.min(...values)} = ${distance}   |   ${primeWitness(distance)}`, propertyResult(distance, isPrime(distance) ? "solution.explain.fact.prime" : "solution.explain.fact.not_prime")); }
     if (id === "T3-14") { const sorted = values.slice().sort((left, right) => left - right); return parts(rule("solution.explain.rule.triangle"), `${sorted[0]} + ${sorted[1]} = ${sorted[0] + sorted[1]}   |   ${t("solution.explain.largest_side", {value: sorted[2]})}`, confirmed(`${sorted[0] + sorted[1]} > ${sorted[2]}`)); }
     if (id === "T3-15") { const sum = a + b + c; return parts(rule("solution.explain.rule.sum_parity"), `${a} + ${b} + ${c} = ${sum}`, propertyResult(sum, sum % 2 === 0 ? "solution.explain.fact.even" : "solution.explain.fact.odd")); }
     const product = a * b;
-    return parts(rule("solution.rule.t3_16"), `${a} × ${b} = ${product}   |   ${product} mod 10 = ${product % 10}`, confirmed(assignment(positions[2], c)));
+    return parts(rule("solution.rule.t3_16"), `${a} × ${b} = ${product}   |   ${remainderWitness(product, 10)}`, confirmed(assignment(positions[2], c)));
   };
 
   const l054 = (context) => {
@@ -1660,7 +1692,7 @@ function createSolutionExplanationEngine({t, cleanPlayerText = (value) => String
     if (id === "T4-02") { const left = values[0] + values[1]; const right = values[2] + values[3]; return parts(rule("solution.explain.rule.group_sums"), `${values[0]} + ${values[1]} = ${left}   |   ${values[2]} + ${values[3]} = ${right}`, confirmed(`${left} ${relationSymbol(left, right)} ${right}`)); }
     if (id === "T4-03") { const left = values[0] + values[1]; const right = values[2] + values[3]; return parts(rule("solution.explain.rule.sum_parity_compare"), `${left}: ${left % 2 === 0 ? t("solution.explain.label.even") : t("solution.explain.label.odd")}   |   ${right}: ${right % 2 === 0 ? t("solution.explain.label.even") : t("solution.explain.label.odd")}`, confirmed(t(left % 2 === right % 2 ? "solution.explain.fact.same_parity" : "solution.explain.fact.different_parity", {}))); }
     if (id === "T4-04") return parts(rule("solution.explain.rule.pattern"), assignments(positions, values), confirmed(`${values[0]} = ${values[2]}   |   ${values[1]} = ${values[3]}`));
-    if (id === "T4-05") { const left = Math.abs(values[0] - values[1]); const right = Math.abs(values[2] - values[3]); return parts(rule("solution.explain.rule.equal_distances"), `|${values[0]} − ${values[1]}| = ${left}   |   |${values[2]} − ${values[3]}| = ${right}`, confirmed(`${left} = ${right}`)); }
+    if (id === "T4-05") { const left = Math.abs(values[0] - values[1]); const right = Math.abs(values[2] - values[3]); return parts(rule("solution.explain.rule.equal_distances"), `${distanceWitness(values[0], values[1])}   |   ${distanceWitness(values[2], values[3])}`, confirmed(`${left} = ${right}`)); }
     if (id === "T4-06") { const left = values[0] * values[1]; const right = values[2] * values[3]; return parts(rule("solution.explain.rule.product_compare"), `${values[0]} × ${values[1]} = ${left}   |   ${values[2]} × ${values[3]} = ${right}`, confirmed(`${left} ${relationSymbol(left, right)} ${right}`)); }
     if (id === "T4-07") return parts(rule("solution.explain.rule.pattern"), assignments(positions, values), confirmed(`${values[0]} = ${values[1]}   |   ${values[2]} = ${values[3]}   |   ${values[0]} ≠ ${values[2]}`));
     if (id === "T4-08" || id === "T4-14") {
@@ -1672,15 +1704,15 @@ function createSolutionExplanationEngine({t, cleanPlayerText = (value) => String
     if (["T4-09", "T4-16", "T4-17", "T4-22"].includes(id)) return parts(rule("solution.explain.rule.frequency"), assignments(positions, values), confirmed(frequencyText(values)));
     if (id === "T4-10") return parts(rule("solution.explain.rule.pattern"), assignments(positions, values), confirmed(`${values.slice(0, 3).join(" – ")} = ${values.slice(3).join(" – ")}`));
     if (id === "T4-11" || id === "T4-12") return parts(rule("solution.explain.rule.ordered_sequence"), assignments(positions, values), confirmed(values.join(id === "T4-11" ? " < " : " > ")));
-    if (id === "T4-13") { const differences = arithmeticDifferences(values); return parts(rule("solution.explain.rule.arithmetic_sequence"), arithmeticSequenceCalculation(values), confirmed(`d = ${differences[0]}`));
+    if (id === "T4-13") { const differences = arithmeticDifferences(values); return parts(rule("solution.explain.rule.arithmetic_sequence"), arithmeticSequenceCalculation(values), confirmed(stepWitness(differences[0])));
     }
     if (id === "T4-15") { const value = values[0]; const count = code.filter((digit) => digit === value).length; return parts(rule("solution.rule.t4_15"), assignment(positions[0], value), confirmed(t("solution.explain.frequency_in_code", {value, count})));
     }
     if (id === "T4-18") { const sums = [[0, 5], [1, 4], [2, 3]].map(([left, right]) => values[left] + values[right]); return parts(rule("solution.explain.rule.pair_sums"), `${values[0]} + ${values[5]} = ${sums[0]}   |   ${values[1]} + ${values[4]} = ${sums[1]}   |   ${values[2]} + ${values[3]} = ${sums[2]}`, confirmed(sums.join(" = "))); }
     if (id === "T4-19") { const first = values[0] + values[1]; const second = values[3] + values[4]; const difference = Math.abs(first - second); return parts(rule("solution.rule.t4_19"), `${values[0]} + ${values[1]} = ${first}   |   ${values[3]} + ${values[4]} = ${second}`, confirmed(`${difference} = ${values[2]} (P${positions[2]})`)); }
-    if (id === "T4-20") { const odd = values.slice(0, 6); const even = values.slice(6); const oddSum = odd.reduce((sum, value) => sum + value, 0); const evenSum = even.reduce((sum, value) => sum + value, 0); return parts(rule("solution.explain.rule.odd_even_position_sums"), `${odd.join(" + ")} = ${oddSum}   |   ${even.join(" + ")} = ${evenSum}`, confirmed(`${oddSum} ${relationSymbol(oddSum, evenSum)} ${evenSum}`)); }
+    if (id === "T4-20") { const odd = values.filter((unused, index) => positions[index] % 2 !== 0); const even = values.filter((unused, index) => positions[index] % 2 === 0); const oddSum = odd.reduce((sum, value) => sum + value, 0); const evenSum = even.reduce((sum, value) => sum + value, 0); return parts(rule("solution.explain.rule.odd_even_position_sums"), `${odd.join(" + ")} = ${oddSum}   |   ${even.join(" + ")} = ${evenSum}`, confirmed(`${oddSum} ${relationSymbol(oddSum, evenSum)} ${evenSum}`)); }
     const sources = values.slice(0, -1); const target = values[values.length - 1]; const sum = sources.reduce((total, value) => total + value, 0);
-    return parts(rule("solution.rule.t4_21"), `${sources.join(" + ")} = ${sum}   |   ${sum} mod 10 = ${sum % 10}`, confirmed(assignment(positions[positions.length - 1], target)));
+    return parts(rule("solution.rule.t4_21"), `${sources.join(" + ")} = ${sum}   |   ${remainderWitness(sum, 10)}`, confirmed(assignment(positions[positions.length - 1], target)));
   };
 
   const l054Comparison = (context) => {
@@ -1717,7 +1749,7 @@ function createSolutionExplanationEngine({t, cleanPlayerText = (value) => String
       const [a, b, c] = values; const firstDifference = b - a; const secondDifference = c - b;
       const pattern = derivedPatternFor(values);
       const patternKeys = {arithmetic: "solution.explain.pattern.arithmetic", ascending: "solution.explain.pattern.ascending", descending: "solution.explain.pattern.descending", first_third_equal: "solution.explain.pattern.first_third_equal"};
-      const statement = pattern === "arithmetic" ? `d = ${firstDifference}` : pattern === "ascending" ? `${a} < ${b} < ${c}` : pattern === "descending" ? `${a} > ${b} > ${c}` : `${a} = ${c}   |   ${a} ≠ ${b}`;
+      const statement = pattern === "arithmetic" ? stepWitness(firstDifference) : pattern === "ascending" ? `${a} < ${b} < ${c}` : pattern === "descending" ? `${a} > ${b} > ${c}` : `${a} = ${c}   |   ${a} ≠ ${b}`;
       const given = pattern === "arithmetic" ? arithmeticSequenceCalculation(values) : assignments(positions, values);
       return parts(rule("solution.explain.rule.derived_pattern"), given, confirmed(statement), t(patternKeys[pattern]));
     }
@@ -1931,7 +1963,7 @@ function createSolutionExplanationEngine({t, cleanPlayerText = (value) => String
   const conceptApplication = (concept, context, explanation) => {
     const {id, positions, values, code, data, roles} = context;
     const source = explanation.given;
-    if (concept === "sum") return id === "T1-12" ? t("solution.explain.list.distinct_prime_sums") : matchingCalculation(source, (part) => part.includes("+") && !part.includes("mod") && !part.includes("÷"));
+    if (concept === "sum") return id === "T1-12" ? distinctPrimeSumWitness(values[0]) : matchingCalculation(source, (part) => part.includes("+") && !part.includes("mod") && !part.includes("÷"));
     if (concept === "difference" || concept === "distance") return matchingCalculation(source, (part) => /[−-]|\|/.test(part));
     if (concept === "product") return matchingCalculation(source, (part) => part.includes("×"));
     if (concept === "quotient") return matchingCalculation(source, (part) => part.includes("÷"));
@@ -1945,6 +1977,7 @@ function createSolutionExplanationEngine({t, cleanPlayerText = (value) => String
     if (["average", "triangle", "parentheses", "place_value", "right_counting"].includes(concept)) return source || explanation.result;
     if (concept === "frequency") return explanation.result || source;
     if (concept === "prime") {
+      if (id === "T1-12") return t("solution.explain.list.prime_digits");
       if (!id.includes("CODE") && id !== "T5-03") return id.startsWith("T1-DIGIT-") ? t("solution.explain.list.prime_digits") : primeWitness(values[0]);
       const lines = [t("solution.calc.primes", {values: primesIn(code).join(", ")})];
       const primePositions = code.map((value, index) => isPrime(value) ? index + 1 : 0).filter(Boolean);
@@ -1969,10 +2002,10 @@ function createSolutionExplanationEngine({t, cleanPlayerText = (value) => String
     if (concept === "parity") return values.map((value, index) => `${assignment(positions[index], value)}: ${value % 2 === 0 ? t("solution.explain.label.even") : t("solution.explain.label.odd")}`).join("   |   ");
     if (concept === "neutral_element") return id === "T1-DIGIT-00" ? "7 + 0 = 7" : "7 × 1 = 7";
     if (concept === "square") return squareWitness(values[0]);
-    if (concept === "cube") return values[0] === 8 ? "2 × 2 × 2 = 8" : values[0] === 1 ? "1 × 1 × 1 = 1" : values[0] === 0 ? "0 × 0 × 0 = 0" : t("solution.explain.list.cube_digits");
-    if (concept === "power") return values[0] === 1 ? "2⁰ = 1" : values[0] === 2 ? "2¹ = 2" : values[0] === 4 ? "2² = 4" : values[0] === 8 ? "2³ = 8" : t("solution.explain.list.power_two_digits");
+    if (concept === "cube") return cubeWitness(values[0]);
+    if (concept === "power") return powerWitness(values[0]);
     if (concept === "factorial") return factorialWitness(values[0]);
-    if (concept === "fibonacci") return t("solution.explain.list.fibonacci_digits");
+    if (concept === "fibonacci") return fibonacciWitness(values[0]);
     if (concept === "triangular") return triangularWitness(values[0]);
     if (concept === "composite") return primeWitness(values[0]);
     if (concept === "palindrome") return source;
@@ -2009,18 +2042,18 @@ function createSolutionExplanationEngine({t, cleanPlayerText = (value) => String
     if (concept === "square") return squareWitness(value);
     if (concept === "prime") return primeWitness(value);
     if (concept === "even" || concept === "odd") return t(value % 2 === 0 ? "solution.explain.fact.even" : "solution.explain.fact.odd", {value});
-    if (concept === "fibonacci") return t("solution.explain.list.fibonacci_digits");
+    if (concept === "fibonacci") return fibonacciWitness(value);
     return String(value);
   };
   const derivedPropertyChain = (context) => {
     const {id, values, positions} = context; const [a, b] = values;
     if (id === "T2-02") return {first: "sum", second: "square", value: a + b, equation: `${a} + ${b} = ${a + b}`, inputs: positions};
-    if (id === "T2-03") return {first: "difference", second: "square", value: Math.abs(a - b), equation: `|${a} − ${b}| = ${Math.abs(a - b)}`, inputs: positions};
-    if (id === "T2-06") return {first: "difference", second: Math.abs(a - b) % 2 === 0 ? "even" : "odd", value: Math.abs(a - b), equation: `|${a} − ${b}| = ${Math.abs(a - b)}`, inputs: positions};
+    if (id === "T2-03") return {first: "difference", second: "square", value: Math.abs(a - b), equation: distanceWitness(a, b), inputs: positions};
+    if (id === "T2-06") return {first: "difference", second: Math.abs(a - b) % 2 === 0 ? "even" : "odd", value: Math.abs(a - b), equation: distanceWitness(a, b), inputs: positions};
     if (id === "T2-07") return {first: "product", second: "square", value: a * b, equation: `${a} × ${b} = ${a * b}`, inputs: positions};
     if (id === "T2-10") return {first: "sum", second: "fibonacci", value: a + b, equation: `${a} + ${b} = ${a + b}`, inputs: positions};
     if (id === "T2-12") { const value = 10 * a + b; return {first: "place_value", second: "square", value, equation: `${a} · 10 + ${b} = ${value}`, inputs: positions}; }
-    if (id === "T2-13") return {first: "difference", second: "prime", value: Math.abs(a - b), equation: `|${a} − ${b}| = ${Math.abs(a - b)}`, inputs: positions};
+    if (id === "T2-13") return {first: "difference", second: "prime", value: Math.abs(a - b), equation: distanceWitness(a, b), inputs: positions};
     if (id === "T2-16") return {first: "sum", second: "prime", value: a + b, equation: `${a} + ${b} = ${a + b}`, inputs: positions};
     if (id === "T3-13") { const value = Math.max(...values) - Math.min(...values); return {first: "distance", second: "prime", value, equation: `${Math.max(...values)} − ${Math.min(...values)} = ${value}`, inputs: positions}; }
     if (id === "T3-15") { const value = values.reduce((sum, entry) => sum + entry, 0); return {first: "sum", second: value % 2 === 0 ? "even" : "odd", value, equation: `${values.join(" + ")} = ${value}`, inputs: positions}; }
@@ -2055,7 +2088,7 @@ function createSolutionExplanationEngine({t, cleanPlayerText = (value) => String
       return concepts.map((concept) => {
         if (concept === "arithmetic_sequence") {
           const difference = values[1] - values[0];
-          return makePlanStep(concept, {dependencies: concepts.filter((entry) => entry !== concept), inputPositions: positions, calculation: arithmeticSequenceCalculation(values).split("\n").slice(0, -1).join("\n"), result: `d = ${difference}`, finalValues: [difference], outputRole: "final"});
+          return makePlanStep(concept, {dependencies: concepts.filter((entry) => entry !== concept), inputPositions: positions, calculation: arithmeticSequenceCalculation(values).split("\n").slice(0, -1).join("\n"), result: stepWitness(difference), finalValues: [difference], outputRole: "final"});
         }
         const indexes = context.roles.map((role, index) => roleMatches(concept, role) ? index : -1).filter((index) => index >= 0);
         const resultPositions = indexes.map((index) => positions[index]);
@@ -2075,7 +2108,7 @@ function createSolutionExplanationEngine({t, cleanPlayerText = (value) => String
       const [first, second] = values; const firstDistance = Math.abs(first - extremum); const secondDistance = Math.abs(second - extremum);
       return [
         makePlanStep("extrema", {inputPositions: code.map((unused, index) => index + 1), intermediatePositions: code.map((value, index) => value === extremum ? index + 1 : 0).filter(Boolean), calculation: t("solution.calc.minimum_maximum", {minimum: Math.min(...code), maximum: Math.max(...code)}), intermediate: intermediateText([extremum]), intermediateValues: [extremum], outputRole: "intermediate"}),
-        makePlanStep("distance", {dependencies: ["extrema"], inputPositions: positions, carried: carriedText("extrema", [extremum]), calculation: `|${first} − ${extremum}| = ${firstDistance}\n|${second} − ${extremum}| = ${secondDistance}`, result: `${hasExplicitNonzero(id, context.hintText) ? "0 < " : ""}${firstDistance} < ${secondDistance}`, finalValues: [firstDistance, secondDistance], outputRole: "final"}),
+        makePlanStep("distance", {dependencies: ["extrema"], inputPositions: positions, carried: `${t2Code04Extremum(context.hintText) === "minimum" ? (germanUi ? "Kleinste Zahl" : "Smallest number") : (germanUi ? "Größte Zahl" : "Largest number")}: ${extremum}`, calculation: `${distanceWitness(first, extremum)}\n${distanceWitness(second, extremum)}`, result: `${hasExplicitNonzero(id, context.hintText) ? "0 < " : ""}${firstDistance} < ${secondDistance}`, finalValues: [firstDistance, secondDistance], outputRole: "final"}),
       ];
     }
     if (id === "T3-17") {
@@ -2110,21 +2143,21 @@ function createSolutionExplanationEngine({t, cleanPlayerText = (value) => String
       const first = id === "T3-16" ? "product" : "sum"; const sources = id === "T3-16" ? values.slice(0, 2) : values.slice(0, -1); const value = id === "T3-16" ? sources[0] * sources[1] : sources.reduce((sum, entry) => sum + entry, 0); const targetPosition = positions[positions.length - 1]; const target = values[values.length - 1];
       return [
         makePlanStep(first, {inputPositions: positions.slice(0, -1), calculation: id === "T3-16" ? `${sources[0]} × ${sources[1]} = ${value}` : `${sources.join(" + ")} = ${value}`, intermediate: intermediateText([value]), intermediateValues: [value], outputRole: "intermediate"}),
-        makePlanStep("modulo", {dependencies: [first], inputPositions: positions.slice(0, -1), resultPositions: [targetPosition], carried: carriedText(first, [value]), calculation: `${value} mod 10 = ${value % 10}`, result: assignment(targetPosition, target), finalValues: [target], outputRole: "final"}),
+        makePlanStep("modulo", {dependencies: [first], inputPositions: positions.slice(0, -1), resultPositions: [targetPosition], carried: carriedText(first, [value]), calculation: remainderWitness(value, 10), result: assignment(targetPosition, target), finalValues: [target], outputRole: "final"}),
       ];
     }
     if (id === "T4-03") {
       const left = values[0] + values[1]; const right = values[2] + values[3];
       return [
         makePlanStep("sum", {inputPositions: positions, calculation: `${values[0]} + ${values[1]} = ${left}\n${values[2]} + ${values[3]} = ${right}`, intermediate: intermediateText([left, right]), intermediateValues: [left, right], outputRole: "intermediate"}),
-        makePlanStep("parity", {dependencies: ["sum"], inputPositions: positions, carried: carriedText("sum", [left, right]), calculation: `${left}: ${left % 2 === 0 ? t("solution.explain.label.even") : t("solution.explain.label.odd")}\n${right}: ${right % 2 === 0 ? t("solution.explain.label.even") : t("solution.explain.label.odd")}`, result: explanation.result, finalValues: [], outputRole: "final"}),
+        makePlanStep("parity", {dependencies: ["sum"], inputPositions: positions, carried: carriedText("sum", [left, right]), calculation: `${left}: ${left % 2 === 0 ? t("solution.explain.label.even") : t("solution.explain.label.odd")}; ${right}: ${right % 2 === 0 ? t("solution.explain.label.even") : t("solution.explain.label.odd")}`, result: explanation.result, finalValues: [], outputRole: "final"}),
       ];
     }
     if (id === "T4-19") {
       const left = values[0] + values[1]; const right = values[3] + values[4]; const difference = Math.abs(left - right);
       return [
         makePlanStep("sum", {inputPositions: [positions[0], positions[1], positions[3], positions[4]], calculation: `${values[0]} + ${values[1]} = ${left}\n${values[3]} + ${values[4]} = ${right}`, intermediate: intermediateText([left, right]), intermediateValues: [left, right], outputRole: "intermediate"}),
-        makePlanStep("difference", {dependencies: ["sum"], inputPositions: [positions[0], positions[1], positions[3], positions[4]], resultPositions: [positions[2]], carried: carriedText("sum", [left, right]), calculation: `|${left} − ${right}| = ${difference}`, result: `${difference} = ${values[2]} (P${positions[2]})`, finalValues: [values[2]], outputRole: "final"}),
+        makePlanStep("difference", {dependencies: ["sum"], inputPositions: [positions[0], positions[1], positions[3], positions[4]], resultPositions: [positions[2]], carried: carriedText("sum", [left, right]), calculation: distanceWitness(left, right), result: `${difference} = ${values[2]} (P${positions[2]})`, finalValues: [values[2]], outputRole: "final"}),
       ];
     }
     if (id === "T4-23") {
@@ -2160,7 +2193,7 @@ function createSolutionExplanationEngine({t, cleanPlayerText = (value) => String
           leftPosition: code.length / 2, rightPosition: code.length / 2 + 1,
           left: sortedCode(code)[code.length / 2 - 1],
           right: sortedCode(code)[code.length / 2], value: median})) :
-        (onlyConcept && !comparison) || targetedLastStep ? explanation.result : concept === "arithmetic_sequence" ? `d = ${values[1] - values[0]}${hasExplicitNonzero(id, context.hintText) ? " ≠ 0" : ""}` : "";
+        (onlyConcept && !comparison) || targetedLastStep ? explanation.result : concept === "arithmetic_sequence" ? `${stepWitness(values[1] - values[0])}${hasExplicitNonzero(id, context.hintText) ? " ≠ 0" : ""}` : "";
       const intermediateValues = comparison && calculationOutputConcept ? valuesFromCalculation : [];
       const outputRole = result ? "final" : intermediateValues.length ? "intermediate" : "none";
       const resultPositions = concept === "median" ?
@@ -2252,9 +2285,9 @@ function createSolutionExplanationEngine({t, cleanPlayerText = (value) => String
     const splitSummary = normalized.id === "T4-23" && validInstance;
     const summaryGiven = splitSummary
       ? `${t("solution.plan.positions_left", {positions: [normalized.positions[2], normalized.positions[0], normalized.positions[1]].map((position) => `P${position}`).join(", ")})}\n${t("solution.plan.positions_right", {positions: [normalized.positions[3], normalized.positions[4], normalized.positions[5]].map((position) => `P${position}`).join(", ")})}`
-      : derivedSummary ? derivedRoleLines(context).join("\n") : positionsLine;
+      : positionsLine;
     const orderNote = ["T3-17", "T4-23"].includes(normalized.id) ? t("solution.plan.order_operations") : "";
-    const summaryBody = !validInstance || normalized.id === "T5-04" ? explanation.body : [explanation.summary, orderNote].filter(Boolean).join("\n");
+    const summaryBody = !validInstance || normalized.id === "T5-04" || plan.length === 0 ? explanation.body : [explanation.summary, orderNote].filter(Boolean).join("\n");
     const summaryResult = derivedSummary && concepts.includes("arithmetic_sequence") ? t("solution.summary.arithmetic_sequence", {difference: values[1] - values[0]}) : (validInstance ? explanation.result : "");
     const leftProduct = splitSummary ? values[0] * values[1] : 0; const rightProduct = splitSummary ? values[4] * values[5] : 0;
     const leftValue = splitSummary ? values[2] + leftProduct : 0; const rightValue = splitSummary ? values[3] + rightProduct : 0;
@@ -2279,14 +2312,7 @@ function createSolutionExplanationEngine({t, cleanPlayerText = (value) => String
     for (const step of plan) pages.push({
       kind: "concept",
       title: t(`solution.concept.${step.concept}.name`),
-      body: step.concept === "median" && code.length !== 11 ?
-        t("solution.concept.median.definition_even", {total: code.length,
-          leftPosition: code.length / 2,
-          rightPosition: code.length / 2 + 1}) :
-        step.concept === "right_counting" && code.length !== 11 ?
-          t("solution.concept.right_counting.definition_variable",
-              {onePastLength: code.length + 1}) :
-          t(`solution.concept.${step.concept}.definition`),
+      body: t(`solution.concept.${step.concept}.definition`),
       given: step.calculation,
       intermediate: [step.carried, step.intermediate].filter(Boolean).join("\n"),
       result: step.result,
@@ -2335,18 +2361,33 @@ for (const sparkle of runtimeScene.getObjects("SolutionSparkle")) {
 // L&L-056A-VISUAL: Auswahl, Lernkarte und Abschluss erhalten getrennte visuelle Zustände.
 // Nicht mehr sichtbarer Altakzent für die Regressionsgrenze: 226;188;92.
 // Measure real wrapped text once per configuration; cached results avoid per-frame text work.
-const measureSolutionText = (value, size, width, lineHeight, probeName = "SolutionDialogText") => {
-  if (!value) return 0;
+const measureSolutionText = (value, size, width, lineHeight, probeName = "SolutionDialogText", includeWidth = false) => {
+  if (!value) return includeWidth ? {height: 0, width: 0} : 0;
   const text = String(value);
   const cache = state.textMeasurementCache || (state.textMeasurementCache = new Map());
   const key = JSON.stringify([probeName, text, size, width, lineHeight]);
-  if (cache.has(key)) return cache.get(key);
+  if (cache.has(key)) return includeWidth ? cache.get(key) : cache.get(key).height;
   const probe = getOne(probeName);
   probe.setCharacterSize(size); probe.setLineHeight(lineHeight); probe.setWrapping(true);
   probe.setWrappingWidth(Math.max(1, width - 16)); probe.setPadding(4); probe.setString(text);
   const height = probe.getHeight();
   if (cache.size > 256) cache.clear();
-  cache.set(key, height); return height;
+  const measured = {height, width: probe.getWidth()}; cache.set(key, measured); return includeWidth ? measured : height;
+};
+// Only hint previews are shortened. The original hint and learning pages stay complete.
+const fitSolutionHintPreview = (value, probeName, size, width, lineHeight, maxHeight, selected) => {
+  const text = String(value || "").replace(/\s+/g, " ").trim(), prefix = selected ? "› " : "";
+  const cache = state.hintPreviewCache || (state.hintPreviewCache = new Map());
+  const key = JSON.stringify([text, probeName, size, width, lineHeight, maxHeight, selected]);
+  if (cache.has(key)) return cache.get(key);
+  let body = compactHintText(text).replace(/…$/, ""); let shortened = body !== text;
+  while (body) {
+    const candidate = prefix + body + (shortened ? "…" : "");
+    const measured = measureSolutionText(candidate, size, width, lineHeight, probeName, true);
+    if (measured.height <= maxHeight + 0.01 && measured.width <= width + 0.01) { if (cache.size > 256) cache.clear(); cache.set(key, candidate); return candidate; }
+    const shorter = body.replace(/\s+\S+$/, "").trim(); body = shorter === body ? body.slice(0, -1) : shorter; shortened = true;
+  }
+  return "…";
 };
 let pageBundle = {pages: [], concepts: []};
 if (selectedHint >= 0 && selectedHint < state.hints.length) pageBundle = solutionPagesFor(selectedHint);
@@ -2381,7 +2422,18 @@ const compactHintText = value => {
 };
 
 const title = getOne("SolutionTitle");
-if (title) configureText(title, 60, 18, 600, 48, 30, 34);
+if (!getOne("SolutionTitleFrame")) { const frame = runtimeScene.createObject("SolutionTitleFrame"); if (frame) { frame.setLayer("UI"); frame.setZOrder(81); } }
+const titleFrame = getOne("SolutionTitleFrame");
+const arrangeSolutionTitle = (center, top, width, height, size) => {
+  if (titleFrame) setBox(titleFrame, center - width / 2, top, width, height);
+  if (!title) return;
+  title.setColor("58;36;25");
+  const renderer = title.getRendererObject?.();
+  if (renderer?.style) { renderer.style.fontFamily = "Georgia"; renderer.style.strokeThickness = 0; }
+  configureText(title, center - width * .39, top + height * .25, width * .78, height * .46, size, size * 1.15);
+  title.setPadding(0); title.setCenterPositionInScene(center, top + height * .49);
+};
+arrangeSolutionTitle(360, 0, 360, 100, 24);
 const back = getOne("SolutionBack");
 if (back) { setBox(back, 620, 1182, 84, 84); back.hide(modalView); }
 const learningPanel = getOne("SolutionLearningPanel");
@@ -2640,7 +2692,7 @@ if (l059NarrowPortrait) {
   const safeHeight = solutionGame.getGameResolutionHeight();
   const portraitScale = safeWidth / portraitViewportWidth;
   const portraitPx = value => value * portraitScale;
-  if (title) configureText(title, portraitPx(8), portraitPx(8), safeWidth - portraitPx(modalView ? 16 : 84), portraitPx(40), portraitPx(21), portraitPx(25));
+  arrangeSolutionTitle(safeWidth / 2, 0, portraitPx(240), portraitPx(70), portraitPx(16));
   if (learningPanel) setBox(learningPanel, portraitPx(8), portraitPx(50), safeWidth - portraitPx(16), portraitPx(270));
   if (speechBubble) setBox(speechBubble, portraitPx(12), portraitPx(54), safeWidth - portraitPx(24), portraitPx(236));
   if (pirate) setBox(pirate, Math.sin(state.time * 0.42) * portraitPx(1.2), portraitPx(286) + Math.sin(state.time * 0.85) * portraitPx(1.5), portraitPx(118), portraitPx(226));
@@ -2673,16 +2725,25 @@ if (l059NarrowPortrait) {
   if (folio) { setBox(folio, folioX + portraitPx(24), portraitPx(438), folioWidth - portraitPx(48), portraitPx(64)); folio.hide(!learningView); }
   if (folioTitle) { folioTitle.setString(solutionT("solution.hints_short")); configureText(folioTitle, folioX + portraitPx(48), portraitPx(453), folioWidth - portraitPx(96), portraitPx(24), portraitPx(14), portraitPx(14)); folioTitle.setPadding(0); folioTitle.setLineHeight(portraitPx(16)); folioTitle.setCenterPositionInScene(folioX + folioWidth / 2, portraitPx(464)); folioTitle.hide(!learningView); }
   if (folioCount) { const first = state.hints.length ? hintListPage * hintPageSize + 1 : 0; const last = Math.min(state.hints.length, (hintListPage + 1) * hintPageSize); folioCount.setString(first + "–" + last + " / " + state.hints.length); configureText(folioCount, folioX + portraitPx(48), portraitPx(471), folioWidth - portraitPx(96), portraitPx(18), portraitPx(11), portraitPx(11)); folioCount.setPadding(0); folioCount.setLineHeight(portraitPx(13)); folioCount.setCenterPositionInScene(folioX + folioWidth / 2, portraitPx(479)); folioCount.hide(!learningView); }
+  // Keep the existing page capacity. On short screens reserve a right-hand back rail;
+  // otherwise compact only the row gaps, without shrinking the learning panel.
+  const backRail = 504 + (hintPageSize / 2 - 1) * 46 + 44 > portraitViewportHeight - 68;
+  const rowStep = backRail ? 50 : 46, rowHeight = backRail ? 48 : 44;
   for (let index = 0; index < 10; index += 1) {
     const button = getOne("SolutionHintButton" + index);
     const text = getOne("SolutionHintText" + index);
     const column = index % 2; const row = Math.floor(index / 2);
-    const gap = portraitPx(8); const buttonWidth = (safeWidth - gap * 3) / 2;
-    const x = gap + column * (buttonWidth + gap); const y = portraitPx(504 + row * 50);
-    if (button) setBox(button, x, y, buttonWidth, portraitPx(48));
-    if (text) configureText(text, x + portraitPx(5), y + portraitPx(2), buttonWidth - portraitPx(10), portraitPx(44), portraitPx(index + hintListPage * hintPageSize === selectedHint ? 13 : 12), portraitPx(index + hintListPage * hintPageSize === selectedHint ? 16 : 15));
+    const gap = portraitPx(8); const buttonWidth = (safeWidth - gap * 3 - portraitPx(backRail ? 64 : 0)) / 2;
+    const x = gap + column * (buttonWidth + gap); const y = portraitPx(504 + row * rowStep);
+    if (button) setBox(button, x, y, buttonWidth, portraitPx(rowHeight));
+    if (text) {
+      const selected = index + hintListPage * hintPageSize === selectedHint;
+      const size = portraitPx(selected ? 13 : 12), lineHeight = portraitPx(selected ? 16 : 15), width = buttonWidth - portraitPx(10);
+      text.setString(fitSolutionHintPreview(state.hints[index + hintListPage * hintPageSize], "SolutionHintText" + index, size, width, lineHeight, portraitPx(40), selected));
+      configureText(text, x + portraitPx(5), y + portraitPx(2), width, portraitPx(rowHeight - 4), size, lineHeight);
+    }
   }
-  if (back) setBox(back, safeWidth - portraitPx(60), 0, portraitPx(52), portraitPx(52));
+  if (back) setBox(back, safeWidth - portraitPx(60), safeHeight - portraitPx(60), portraitPx(52), portraitPx(52));
   if (pageTitle) configureText(pageTitle, portraitPx(42), portraitPx(108), safeWidth - portraitPx(84), portraitPx(22), portraitPx(14), portraitPx(17));
   if (modalView && dialogText) configureText(dialogText, portraitPx(56), portraitPx(92), safeWidth - portraitPx(112), portraitPx(112), portraitPx(15), portraitPx(19));
   else if (detailView && dialogText) configureText(dialogText, portraitPx(42), portraitPx(132), safeWidth - portraitPx(84), portraitPx(72), portraitPx(15), portraitPx(19));
@@ -2781,7 +2842,7 @@ gdjs.SolutionSceneCode.mapOfGDgdjs_9546SolutionSceneCode_9546GDSolutionBackObjec
 gdjs.SolutionSceneCode.mapOfGDgdjs_9546SolutionSceneCode_9546GDSolutionDialogSecondaryObjects1Objects = Hashtable.newFrom({"SolutionDialogSecondary": gdjs.SolutionSceneCode.GDSolutionDialogSecondaryObjects1});
 gdjs.SolutionSceneCode.mapOfGDgdjs_9546SolutionSceneCode_9546GDSolutionDialogSecondaryObjects1Objects = Hashtable.newFrom({"SolutionDialogSecondary": gdjs.SolutionSceneCode.GDSolutionDialogSecondaryObjects1});
 gdjs.SolutionSceneCode.mapOfGDgdjs_9546SolutionSceneCode_9546GDSolutionDialogPrimaryObjects1Objects = Hashtable.newFrom({"SolutionDialogPrimary": gdjs.SolutionSceneCode.GDSolutionDialogPrimaryObjects1});
-gdjs.SolutionSceneCode.userFunc0xb85470 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0xe3daa0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Statische SolutionScene-Spielertexte aus dem zentralen Katalog.
 const i18n = runtimeScene.getGame().__lockLootI18n;
@@ -2801,7 +2862,7 @@ gdjs.SolutionSceneCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.SolutionSceneCode.userFunc0xb7ae30(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0xe37038(runtimeScene);
 
 }
 
@@ -2809,7 +2870,7 @@ gdjs.SolutionSceneCode.userFunc0xb7ae30(runtimeScene);
 {
 
 
-gdjs.SolutionSceneCode.userFunc0x11a0f58(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0xe37170(runtimeScene);
 
 }
 
@@ -2817,7 +2878,7 @@ gdjs.SolutionSceneCode.userFunc0x11a0f58(runtimeScene);
 {
 
 
-gdjs.SolutionSceneCode.userFunc0x11a1090(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0x11b0470(runtimeScene);
 
 }
 
@@ -2825,7 +2886,7 @@ gdjs.SolutionSceneCode.userFunc0x11a1090(runtimeScene);
 {
 
 
-gdjs.SolutionSceneCode.userFunc0xe1cb48(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0xfd94e0(runtimeScene);
 
 }
 
@@ -2833,7 +2894,7 @@ gdjs.SolutionSceneCode.userFunc0xe1cb48(runtimeScene);
 {
 
 
-gdjs.SolutionSceneCode.userFunc0xe1b6b8(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0xe1d348(runtimeScene);
 
 }
 
@@ -2841,7 +2902,7 @@ gdjs.SolutionSceneCode.userFunc0xe1b6b8(runtimeScene);
 {
 
 
-gdjs.SolutionSceneCode.userFunc0x1130490(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0xda41a8(runtimeScene);
 
 }
 
@@ -3429,7 +3490,7 @@ if (isConditionTrue_0) {
 {
 
 
-gdjs.SolutionSceneCode.userFunc0xb85470(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0xe3daa0(runtimeScene);
 
 }
 
@@ -3861,6 +3922,8 @@ gdjs.SolutionSceneCode.GDSolutionHintFolioTitleObjects1.length = 0;
 gdjs.SolutionSceneCode.GDSolutionHintFolioTitleObjects2.length = 0;
 gdjs.SolutionSceneCode.GDSolutionHintFolioCountObjects1.length = 0;
 gdjs.SolutionSceneCode.GDSolutionHintFolioCountObjects2.length = 0;
+gdjs.SolutionSceneCode.GDSolutionTitleFrameObjects1.length = 0;
+gdjs.SolutionSceneCode.GDSolutionTitleFrameObjects2.length = 0;
 gdjs.SolutionSceneCode.GDResourceHudCookieFrameObjects1.length = 0;
 gdjs.SolutionSceneCode.GDResourceHudCookieFrameObjects2.length = 0;
 gdjs.SolutionSceneCode.GDResourceHudLockpickFrameObjects1.length = 0;
@@ -4107,6 +4170,8 @@ gdjs.SolutionSceneCode.GDSolutionHintFolioTitleObjects1.length = 0;
 gdjs.SolutionSceneCode.GDSolutionHintFolioTitleObjects2.length = 0;
 gdjs.SolutionSceneCode.GDSolutionHintFolioCountObjects1.length = 0;
 gdjs.SolutionSceneCode.GDSolutionHintFolioCountObjects2.length = 0;
+gdjs.SolutionSceneCode.GDSolutionTitleFrameObjects1.length = 0;
+gdjs.SolutionSceneCode.GDSolutionTitleFrameObjects2.length = 0;
 gdjs.SolutionSceneCode.GDResourceHudCookieFrameObjects1.length = 0;
 gdjs.SolutionSceneCode.GDResourceHudCookieFrameObjects2.length = 0;
 gdjs.SolutionSceneCode.GDResourceHudLockpickFrameObjects1.length = 0;
