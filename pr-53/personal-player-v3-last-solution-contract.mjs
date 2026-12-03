@@ -31,7 +31,7 @@ export async function evaluateLastSolutionReadSet(value,options={}){
  if(base.head.documentVersion<closedHead.documentVersion)c.fail('HEAD_VERSION_DOWNGRADE');
  if(base.head.revision===closedHead.revision){if(c.canonical(base.head)!==c.canonical(closedHead))c.fail('CLOSURE_HEAD_MISMATCH');}
  else if(base.head.revision!==closedHead.revision+1||base.head.data.activeChestId===null||base.head.data.activeChestId===cid)c.fail('CLOSURE_HEAD_CHRONOLOGY');
- const count=archive.data.record.assignment.purchasedPackageCount,summary=action.documentVersion===5?proof.response.summary:proof.response.actionResult.summary;
+ const count=archive.data.record.assignment.purchasedPackageCount,summary=[5,6,7].includes(action.documentVersion)?proof.response.summary:proof.response.actionResult.summary;
  if(count!==proof.request.expectedPurchasedPackageCount||count!==summary.consumption.cookies)c.fail('PAID_PREFIX_BINDING_MISMATCH');
  if(count===0)return result(base,archive,action,null,'NO_PAID_HINTS');
  const hints=assignments.clientHintState(archive.data.record.assignment);if(hints.revealedHintCount!==count*2||hints.revealedHints.length!==count*2)c.fail('PAID_PREFIX_BINDING_MISMATCH');

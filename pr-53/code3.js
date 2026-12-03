@@ -247,7 +247,7 @@ gdjs.SolutionSceneCode.GDResourceHudLockpicksTextObjects1= [];
 gdjs.SolutionSceneCode.GDResourceHudLockpicksTextObjects2= [];
 
 
-gdjs.SolutionSceneCode.userFunc0x1178880 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0xb7ae30 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-051/L&L-059: Zentrale, fail-closed Backendumgebung und letzte Lösung.
 const backendGame = runtimeScene.getGame();
@@ -643,7 +643,220 @@ for (const badge of runtimeScene.getObjects("StagingBadge")) {
 }
 // Unmarked environments retain their existing independent runtime.
 };
-gdjs.SolutionSceneCode.userFunc0xa70208 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0x11a0f58 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// Local first-visit help: separate preferences, never resource actions.
+const game = runtimeScene.getGame();
+if (!game.__lockLootHelp) {
+  const createHelpPreferences = function createHelpPreferences(storage) {
+  const key = 'lockloot.help.v1';
+  const ids = new Set(['menu', 'selection', 'crew', 'crewCode', 'notebook', 'training', 'solution', 'journal', 'calendar', 'shop']);
+  const statuses = new Set(['seen', 'skipped', 'completed']);
+  let available = true, menus = {};
+  try {
+    const raw = storage().getItem(key);
+    if (raw) {
+      let value; try { value = JSON.parse(raw); } catch {}
+      if (value?.schemaVersion === 1 && value.menus && typeof value.menus === 'object' && !Array.isArray(value.menus)) {
+        for (const [id, status] of Object.entries(value.menus)) if (ids.has(id) && statuses.has(status)) menus[id] = status;
+      }
+    }
+  } catch { available = false; }
+  function mark(id, status) {
+    if (!ids.has(id) || !statuses.has(status)) throw Error('HELP_PREFERENCE_INVALID');
+    if (menus[id] === status) return;
+    menus[id] = status;
+    if (available) try { storage().setItem(key, JSON.stringify({schemaVersion: 1, menus})); } catch { available = false; }
+  }
+  return Object.freeze({key, mayAuto: id => available && ids.has(id) && !menus[id], status: id => menus[id] || null,
+    seen(id) { if (!menus[id]) mark(id, 'seen'); }, skip: id => { if (menus[id] !== 'completed') mark(id, 'skipped'); }, complete: id => mark(id, 'completed')});
+};
+  const createFirstVisitHelp = function createFirstVisitHelp({game, gdjs, storage = () => window.localStorage, now = () => Date.now()}) {
+  const prefs = createHelpPreferences(storage), sceneIds = {MainMenu: 'menu', PersonalSelectionScene: 'selection', TrainingScene: 'training', SolutionScene: 'solution', JournalScene: 'journal', TreasureCalendarScene: 'calendar', ShopSzene: 'shop'};
+  const guardedScenes = new Set(['TrainingScene','SolutionScene','JournalScene','TreasureCalendarScene','ShopSzene']);
+  let current = null, menu = null, host = null, root = null, bubble = null, highlight = null, pointer = null, entry = null;
+  let title = null, body = null, counter = null, next = null, skip = null, index = 0, releaseUntil = 0, disposed = false;
+  const en = () => game.__lockLootI18n?.language === 'en';
+  const art = name => { const resource = gdjs.projectData.resources.resources.find(r => r.name === name && r.kind === 'image'); return resource ? new URL(resource.file, document.baseURI).href : ''; };
+  const tr = (de, english) => en() ? english : de;
+  const style = (node, values) => Object.assign(node.style, values);
+  function blocksInput(scene) { return !disposed && (!!root && current === scene || now() < releaseUntil); }
+  function flag(scene) { if (scene && guardedScenes.has(scene.getName())) scene.getVariables().get('HelpInputBlocked').setNumber(blocksInput(scene) ? 1 : 0); }
+  function close() {
+    if (!root) return;
+    root.remove(); root = bubble = highlight = pointer = null;
+    releaseUntil = Math.max(releaseUntil, now() + 200); flag(current);
+    if (entry?.isConnected) { entry.hidden = false; entry.focus({preventScroll: true}); }
+  }
+  function leave() { close(); entry?.remove(); entry = null; current = null; menu = null; host = null; }
+  function rect(name) {
+    if (typeof name !== 'string') return null;
+    if (name.startsWith('dom:')) {
+      const node = document.querySelector(name.slice(4));
+      if (!node || node.hidden || !node.getClientRects().length) return null;
+      const r = node.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && r.x >= 0 && r.y >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 ? {x:r.x,y:r.y,width:r.width,height:r.height} : null;
+    }
+    const object = current?.getObjects(name)[0];
+    if (!object || object.isHidden()) return null;
+    const canvas = game.getRenderer().getCanvas().getBoundingClientRect();
+    const sx = canvas.width / game.getGameResolutionWidth(), sy = canvas.height / game.getGameResolutionHeight();
+    let ox = object.getDrawableX?.() ?? object.getX(), oy = object.getDrawableY?.() ?? object.getY(), ow=object.getWidth(), oh=object.getHeight();
+    if (object.getLayer() === 'Interaction') { const layer=current.getLayer('Interaction'), a=layer.convertInverseCoords(ox,oy), b=layer.convertInverseCoords(ox+ow,oy+oh); ox=a[0]; oy=a[1]; ow=b[0]-a[0]; oh=b[1]-a[1]; }
+    const r = {x: canvas.left + ox * sx, y: canvas.top + oy * sy, width: ow * sx, height: oh * sy};
+    return r.width > 0 && r.height > 0 && r.x >= 0 && r.y >= 0 && r.x + r.width <= innerWidth + 1 && r.y + r.height <= innerHeight + 1 ? r : null;
+  }
+  function context(scene) {
+    const notebook = document.querySelector('dialog[data-lock-loot-notebook="dialog"][open]');
+    if (scene.getName()==='TrainingScene' && notebook) return {menu:'notebook',host:notebook};
+    const crew=document.querySelector('[data-lock-loot-crew-dialog]');
+    if (crew && ['TrainingScene','PersonalSelectionScene'].includes(scene.getName())) return {menu:crew.dataset.lockLootCrewDialog==='code'?'crewCode':'crew',host:crew};
+    return {menu:sceneIds[scene.getName()]||null,host:null};
+  }
+  function revealTarget() { const target=steps()[index]?.target; if (host && target?.startsWith('dom:')) document.querySelector(target.slice(4))?.scrollIntoView({block:'center',inline:'nearest'}); }
+  function steps() {
+    if (menu === 'notebook') return [
+      {target:'dom:[data-note-position="0"]',title:tr('Notizen je Stelle','Notes for each position'),text:tr('Wähle die Stelle, für die du dir mögliche Ziffern merken möchtest.','Choose the code position whose possible digits you want to track.')},
+      {target:'dom:[data-note-digit="0"]',title:tr('Ziffern streichen','Cross out digits'),text:tr('Tippe eine Ziffer an, um sie zu streichen. Ein weiterer Tipp lässt sie wieder zu.','Tap a digit to cross it out. Tap it again to allow it.')},
+      {target:'dom:.ll-note-save',title:tr('Für diese Kiste','For this chest'),text:tr('Die Notizen gehören zu dieser Kiste. Sie ändern deinen eingegebenen Code nicht.','These notes belong to this chest. They do not change the code you have entered.')}
+    ];
+    if (menu === 'crew') return [
+      {target:'dom:[data-crew-action="create"]',title:tr('Deine eigene Crew','Your own crew'),text:tr('Wähle dies, um eine eigene Crew vorzubereiten. Nach dem Start teilst du ihren Code mit deinen Freunden.','Choose this to prepare your own crew. After starting, share its code with your friends.')},
+      {target:'dom:[data-crew-input]',title:tr('Bei Freunden mitspielen','Join your friends'),text:tr('Gib hier den Crew-Code deiner Freunde ein. Übernimm den Code und tippe danach auf „Starten“.','Enter your friends’ crew code here. Use the code, then tap Start to join their chest.')}
+    ];
+    if (menu === 'crewCode') return [
+      {target:'dom:[data-crew-code="public"]',title:tr('Eure gemeinsame Kiste','Your shared chest'),text:tr('Mit diesem Crew-Code spielen deine Freunde denselben Code. Jeder löst die Kiste für sich.','This crew code gives your friends the same puzzle code. Each player solves the chest independently.')},
+      {target:'dom:[data-crew-action="copy"]',title:tr('Freunde einladen','Invite friends'),text:tr('Kopiere den Crew-Code und schicke ihn deinen Freunden.','Copy the crew code and send it to your friends.')}
+    ];
+    if (menu === 'menu') return [{target:'MainMenuPlayButton', title:tr('Dein Abenteuer','Your adventure'), text:tr('Mit „Spielen“ startest du eine Kiste oder setzt deine aktive Kiste fort.','Play starts a chest or continues the one you are already solving.')}];
+    if (menu === 'training') return [
+      {target:'parrot',title:tr('Hinweise kaufen','Get hints'),text:tr('Beim Papagei kaufst du je 2 Hinweise für 1 Keks.','The parrot sells 2 hints for 1 cookie per package.')},
+      {target:'digit0',title:tr('Den Code einstellen','Set the code'),text:tr('Tippe eine Ziffer an, um sie zu ändern. Stelle so deinen vermuteten Code ein.','Tap a digit to change it. Set the code you think opens the chest.')},
+      {target:'Lock_Sprite',title:tr('Deinen Code versuchen','Try your code'),text:tr('Tippe auf das Schloss, um deinen Code zu prüfen. Ein Versuch kostet 1 Dietrich.','Tap the lock to check your code. One attempt costs 1 lockpick.')},
+      {target:'dom:.ll-note-mini',title:tr('Dein Notizblock','Your notebook'),text:tr('Öffne hier deinen Notizblock. Dort kannst du mögliche Ziffern streichen und festhalten.','Open your notebook here. Keep track of possible digits and cross them out.')},
+      {target:'dom:[data-note-select="0"]',title:tr('Eine Stelle auswählen','Choose a position'),text:tr('Tippe oberhalb einer Stelle, um ihre Notizen auszuwählen.','Tap above a code position to select its notes.')}
+    ];
+    if (menu === 'solution') { const list=[{target:'SolutionSlot0',title:tr('Die geöffnete Kiste','The solved chest'),text:tr('Hier siehst du den richtigen Code deiner zuletzt geöffneten Kiste.','This is the correct code of the last chest you opened.')}]; if (current.__lockLootSolutionState?.hints?.length) list.push({target:'SolutionHintButton0',title:tr('Den Lösungsweg ansehen','Read the explanation'),text:tr('Tippe auf einen gekauften Hinweis. Seine Erklärung zeigt dir den Lösungsweg.','Tap a hint you purchased to read how it leads to the solution.')}); return list; }
+    if (menu === 'journal') return [
+      {target:'JournalOwnStats',title:tr('Deine bisherigen Rätsel','Your progress'),text:tr('Hier stehen deine geöffneten Kisten und die Kekse und Dietriche, die du eingesetzt hast.','See the chests you have opened and the cookies and lockpicks you have used.')},
+      {target:'JournalEdit',title:tr('Dein Spielername','Your player name'),text:tr('Hier kannst du dir einen Namen geben oder ihn ändern.','Set or change your player name here.')}
+    ];
+    if (menu === 'shop') return [
+      {target:'ShopTabCookies',title:tr('Deinen Vorrat ansehen','Browse supplies'),text:tr('Wechsle hier zwischen Keksen und Dietrichen.','Switch between cookies and lockpicks here.')},
+      {target:'dom:[data-lock-loot-privacy="button"]',title:tr('Informationen zum Spiel','Game information'),text:tr('Hier findest du Datenschutz und Impressum.','Find legal and privacy information here.')}
+    ];
+    const selected = current.__lockLootPersonalSelection?.selection;
+    if (menu === 'selection' && selected) {
+      const modes = {PERSONAL: ['Bei „Persönlich“ löst du deine eigene Kiste allein.', 'In Personal mode, you solve your own chest.'],
+        TREASURE: ['Bei der Schatzjagd gewinnt, wer die gemeinsame Kiste zuerst richtig öffnet.', 'In a treasure hunt, the first player to solve the shared chest wins.'],
+        CREW: ['In einer Crew löst jeder den gemeinsamen Code für sich.', 'In a crew, each player solves the shared code independently.']};
+      return [
+        {target: ({PERSONAL: 'PersonalModePlate', TREASURE: 'PersonalHuntModePlate', CREW: 'PersonalCrewModePlate'})[selected.modeId], title: tr('Spielmodus wählen', 'Choose your mode'), text: tr(...(modes[selected.modeId] || modes.PERSONAL))},
+        {target: 'PersonalLength' + selected.codeLength + 'Plate', title: tr('Die Stellenzahl', 'Code length'), text: tr('Wähle, aus wie vielen Ziffern dein Code besteht: 8, 10 oder 12.', 'Choose how many digits your code has: 8, 10 or 12.')},
+        {target: 'PersonalProfile' + selected.profileId + 'Plate', title: tr('Die Schwierigkeit', 'Difficulty'), text: tr('Wähle aus fünf Schwierigkeitsstufen. Je kniffliger die Hinweise, desto größer die Beute.', 'Choose from five difficulty levels. More challenging hints bring greater rewards.')},
+        {target: 'PersonalPackage' + selected.packageCount + 'Plate', title: tr('Zwei Hinweise je Paket', 'Two hints per package'), text: tr('Lege fest, wie viele Pakete verfügbar sind: 5 bis 10. Später kaufst du bei Bedarf je 2 Hinweise für 1 Keks.', 'Choose how many hint packages are available: 5 to 10. Buy them as needed later: 2 hints for 1 cookie.')},
+        {target: 'PersonalTotalFactor', title: tr('Dein Gesamtfaktor', 'Your total factor'), text: tr('Die vier Einstellungen ergeben diesen Faktor. Ein höherer Faktor bringt mehr Beute.', 'The four settings combine into this multiplier. A higher number means more treasure.')}
+      ];
+    }
+    if (menu === 'calendar') {
+      const available = !!current.__lockLootCalendarScene?.backendAvailable;
+      return [
+        {target: 'CalendarClaimButton', title: tr('Deine tägliche Beute', 'Your daily treasure'), text: available ? tr('Tippe hier, um deine heutige Belohnung abzuholen.', 'Tap here to collect today’s reward.') : tr('In dieser Testfassung gibt es noch keine tägliche Belohnung. Den Shop kannst du trotzdem öffnen.', 'This test build has no daily reward yet. You can still open the shop.')},
+        {target: 'CalendarNextButton', title: tr('Dein Fortschritt', 'Your progress'), text: tr('Mit diesen Pfeilen blätterst du zu den weiteren Belohnungen.', 'Use these arrows to browse the other rewards.')},
+        {target: 'CalendarShopButton', title: tr('Der Weg zum Shop', 'Finding the shop'), text: tr('Hier öffnest du den Shop. Dort findest du auch Impressum und Datenschutz.', 'Open the shop here. You’ll also find legal and privacy information there.')}
+      ];
+    }
+    return [];
+  }
+  function otherModal() { return [...document.querySelectorAll('dialog[open],[role="dialog"][aria-modal="true"]')].some(node => !root?.contains(node) && node!==host && !(host?.dataset.lockLootCrewDialog && node===host.querySelector(':scope > section'))); }
+  function ready() {
+    if (!current || !game.__lockLootI18n || document.hidden || innerHeight <= innerWidth || otherModal()) return false;
+    if (host) return host.isConnected && (menu !== 'notebook' || current.__lockLootPersonalTraining?.phase==='ready');
+    if (menu === 'selection') { const s = current.__lockLootPersonalSelection; return s?.phase === 'ready' && !s.active && !s.needsFresh && !s.pendingMutation; }
+    if (menu === 'menu') return !!current.__lockLootL046Menu && !current.__lockLootL046Menu.languagePanelOpen && (!game.__lockLootPersonalRuntime || game.__lockLootPersonalRuntime.phase === 'ready');
+    if (menu === 'training') { const state=current.__lockLootPersonalTraining; return state?.phase==='ready' && !!state.chest && !state.needsFresh && !state.controller && !state.showFeedback; }
+    if (menu === 'solution') return !!current.__lockLootSolutionState?.dataAvailable && current.getVariables().get('dialogState').getAsString()==='learning';
+    if (menu === 'journal') return current.__lockLootJournalHelpReady===true && !current.__lockLootL061Journal?.dialog;
+    if (menu === 'shop') return !!current.__lockLootShopScene;
+    return menu === 'calendar' && !!current.__lockLootCalendarScene && !current.__lockLootCalendarScene.pending;
+  }
+  function layout() {
+    const list = steps(), step = list[index], r = step && rect(step.target);
+    if (!r) { close(); return; }
+    root.lang = en() ? 'en' : 'de';
+    title.textContent = step.title; body.textContent = step.text; counter.textContent = (index + 1) + '/' + list.length;
+    next.textContent = index === list.length - 1 ? tr('Verstanden', 'Got it') : tr('Weiter', 'Next');
+    skip.textContent = tr('Überspringen', 'Skip');
+    style(highlight, {left: (r.x - 3) + 'px', top: (r.y - 3) + 'px', width: (r.width + 6) + 'px', height: (r.height + 6) + 'px'});
+    bubble.style.width = Math.min(264, innerWidth - 32) + 'px';
+    const b = bubble.getBoundingClientRect(), left = Math.max(16, Math.min(innerWidth - b.width - 16, r.x + r.width / 2 - b.width / 2));
+    const below = r.y + r.height + 16 + b.height <= innerHeight - 16;
+    const top = below ? r.y + r.height + 16 : Math.max(16, r.y - b.height - 16);
+    style(bubble, {left: left + 'px', top: top + 'px'});
+    const px = Math.max(left + 18, Math.min(left + b.width - 30, r.x + r.width / 2 - 7));
+    style(pointer, {left: px + 'px', top: (below ? top - 7 : top + b.height - 7) + 'px', transform: 'rotate(45deg)', border: '2px solid #a47730', borderRight: below ? 'none' : '2px solid #a47730', borderBottom: below ? 'none' : '2px solid #a47730', borderLeft: below ? '2px solid #a47730' : 'none', borderTop: below ? '2px solid #a47730' : 'none'});
+    root.dataset.helpStep = String(index); root.dataset.helpTarget = step.target;
+  }
+  function open() {
+    if (!ready() || !steps().length || !rect(steps()[0].target)) return;
+    close(); index = 0; prefs.seen(menu);
+    root = document.createElement('div'); root.dataset.lockLootHelp = 'overlay';
+    style(root, {position: 'fixed', inset: '0', zIndex: '99990', touchAction: 'none'});
+    highlight = document.createElement('div'); style(highlight, {position: 'fixed', boxSizing: 'border-box', border: '2px solid #ffdc7b', borderRadius: '9px', boxShadow: '0 0 0 9999px #071a2666,0 0 8px #f4cd76', pointerEvents: 'none'});
+    pointer = document.createElement('div'); style(pointer, {position: 'fixed', width: '14px', height: '14px', background: '#efdbaf', boxSizing: 'border-box', pointerEvents: 'none'});
+    bubble = document.createElement('section'); bubble.setAttribute('role', 'dialog'); bubble.setAttribute('aria-modal', 'true'); bubble.setAttribute('aria-labelledby', 'lockloot-help-title');
+    style(bubble, {position: 'fixed', boxSizing: 'border-box', maxHeight: 'calc(100dvh - 32px)', overflowY: 'auto', padding: '11px 12px 7px', border: '2px solid #a47730', borderRadius: '12px', background: '#efdbaf url("' + art('mainmenu_language_panel_l049.png') + '") center/160% 180% no-repeat', color: '#432c18', boxShadow: '0 5px 16px #07141c88', fontFamily: 'Arial,sans-serif'});
+    const heading = document.createElement('div'); style(heading, {display: 'flex', alignItems: 'start', gap: '8px'});
+    title = document.createElement('h2'); title.id = 'lockloot-help-title'; title.tabIndex = -1; style(title, {font: 'bold 17px/1.15 Georgia,serif', margin: '0', flex: '1', outline: 'none'});
+    counter = document.createElement('span'); style(counter, {fontSize: '12px', lineHeight: '22px', color: '#6f5430'}); heading.append(title, counter);
+    body = document.createElement('p'); style(body, {fontSize: '14.5px', lineHeight: '1.3', margin: '7px 0 4px'});
+    const controls = document.createElement('div'); style(controls, {display: 'flex', gap: '8px', justifyContent: 'space-between', alignItems: 'center'});
+    skip = document.createElement('button'); skip.type = 'button'; skip.dataset.helpSkip = ''; style(skip, {background: 'transparent', border: '0', padding: '4px 0', minHeight: '44px', color: '#6b4c29', textDecoration: 'underline', fontSize: '13px', cursor: 'pointer'});
+    next = document.createElement('button'); next.type = 'button'; next.dataset.helpNext = ''; style(next, {background: 'transparent url("' + art('mainmenu_button.png') + '") center/100% 100% no-repeat', border: '0', borderRadius: '7px', minWidth: '100px', textShadow: '0 1px 2px #321704', padding: '8px 13px', minHeight: '44px', color: '#fff3d4', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer'});
+    skip.addEventListener('click', () => { prefs.skip(menu); close(); });
+    next.addEventListener('click', () => { if (index + 1 < steps().length) { index++; revealTarget(); layout(); title.focus({preventScroll: true}); } else { prefs.complete(menu); close(); } });
+    controls.append(skip, next); bubble.append(heading, body, controls); root.append(highlight, pointer, bubble);
+    for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'mousedown', 'mouseup', 'click', 'touchstart', 'touchend', 'touchcancel', 'wheel']) root.addEventListener(type, event => { event.stopPropagation(); if (event.target === root) event.preventDefault(); }, {passive: false});
+    root.addEventListener('keydown', event => { event.stopPropagation(); if (event.key === 'Tab') { event.preventDefault(); const focus = [skip, next], at = focus.indexOf(document.activeElement); focus[(at + (event.shiftKey ? -1 : 1) + focus.length) % focus.length].focus(); } else if (event.key === 'Escape') { event.preventDefault(); prefs.skip(menu); close(); } });
+    (host || document.body).append(root); if (entry) entry.hidden = true; revealTarget(); layout(); title.focus({preventScroll: true}); flag(current);
+  }
+  function ensureEntry() {
+    if (entry) return;
+    entry = document.createElement('button'); entry.type = 'button'; entry.dataset.lockLootHelpEntry = ''; entry.textContent = '?';
+    style(entry, {position: 'fixed', zIndex: '99980', width: '44px', height: '44px', padding: '0', border: '1px solid #ac853c', borderRadius: '50%', background: '#143c40dd', color: '#fff0bd', font: 'bold 23px Georgia,serif', cursor: 'pointer', boxShadow: '0 1px 3px #0006'});
+    entry.addEventListener('click', event => { event.preventDefault(); event.stopPropagation(); open(); });
+    for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend']) entry.addEventListener(type, event => event.stopPropagation());
+    (host || document.body).append(entry);
+  }
+  function tick(scene) {
+    if (disposed) return;
+    const nextContext=context(scene);
+    if (current !== scene || menu !== nextContext.menu || host !== nextContext.host) { leave(); current = scene; menu = nextContext.menu; host = nextContext.host; }
+    flag(scene);
+    if (!menu) return;
+    if (!ready()) { close(); if (entry) entry.hidden = true; flag(scene); return; }
+    ensureEntry();
+    const canvas = game.getRenderer().getCanvas().getBoundingClientRect();
+    const solutionBack=menu==="solution"?rect("SolutionBack"):null;
+    const entryTop = menu==='shop' ? canvas.top+canvas.height*.79 : solutionBack ? solutionBack.y+solutionBack.height+6 : host ? 12 : menu === 'menu' ? canvas.top + canvas.height * 0.205 : menu === 'training' ? canvas.top + canvas.height * 0.835 : menu === 'selection' && canvas.width < 340 ? canvas.top + canvas.height * 0.815 : canvas.top + 4;
+    const entryLeft = menu==="notebook" ? Math.min(innerWidth,host.clientWidth)-52 : host ? innerWidth - 56 : menu === 'menu' ? canvas.left + canvas.width / 2 - 22 : Math.min(innerWidth - 48, canvas.right - 48);
+    style(entry, {position:menu==='notebook'?'absolute':'fixed',left: entryLeft + 'px', top:(menu==='notebook'?Math.max(22,innerHeight*.06-17):entryTop)+'px'});
+    entry.setAttribute('aria-label', tr('Hilfe erneut öffnen', 'Open help again')); entry.hidden = !!root;
+    if (!root && prefs.mayAuto(menu) && now() >= releaseUntil) open();
+    if (root) layout(); flag(scene);
+  }
+  const unload = scene => { if (scene === current) leave(); };
+  const hidden = () => { if (document.hidden) close(); };
+  const pagehide = () => { close(); if (entry) entry.hidden = true; };
+  gdjs.registerRuntimeSceneUnloadingCallback(unload); document.addEventListener('visibilitychange', hidden); window.addEventListener('pagehide', pagehide);
+  return Object.freeze({tick, blocksInput, hostsModal:(scene,id)=>current===scene&&menu===id&&!!host?.isConnected, open, close, state: () => ({menu, step: index, open: !!root, status: menu ? prefs.status(menu) : null}),
+    dispose() { if (disposed) return; leave(); disposed = true; document.removeEventListener('visibilitychange', hidden); window.removeEventListener('pagehide', pagehide); const i = gdjs.callbacksRuntimeSceneUnloading.indexOf(unload); if (i >= 0) gdjs.callbacksRuntimeSceneUnloading.splice(i, 1); }});
+};
+  game.__lockLootHelp = createFirstVisitHelp({game, gdjs});
+}
+game.__lockLootHelp.tick(runtimeScene);
+};
+gdjs.SolutionSceneCode.userFunc0x11a1090 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Eine zentrale, lokale und szenenübergreifende Musiksteuerung für alle aktiven Spielerszenen.
 const musicGame = runtimeScene.getGame();
@@ -870,7 +1083,7 @@ if (!musicGame[musicControllerKey]) {
 }
 musicGame[musicControllerKey].updateForScene(runtimeScene);
 };
-gdjs.SolutionSceneCode.userFunc0xa836f8 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0xe1cb48 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Zentrales lokales Lokalisierungssystem; keine Cloud- oder Firebase-Abhängigkeit.
 const localizationGame = runtimeScene.getGame();
@@ -909,11 +1122,11 @@ if (!localizationGame.__lockLootI18n) {
 const sceneLocalization = localizationGame.__lockLootI18n;
 localizationGame.getVariables().get("localizationLanguage").setString(sceneLocalization.language);
 };
-gdjs.SolutionSceneCode.userFunc0xfb5c50 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0xe1b6b8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Einmalige Auflösungsmusik und AUS-Schutz erfolgen zentral über MusicController_Events.
 };
-gdjs.SolutionSceneCode.userFunc0xa80b90 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0x1130490 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-025/L&L-056A: Rein darstellende Lernansicht. Es gibt bewusst keine Schlossversuche.
 // Datenquelle ist ausschließlich der tief eingefrorene, serverautoritativ geprüfte L&L-059-Snapshot.
@@ -1039,7 +1252,7 @@ const hintListPaging = dialogState === "learning" && hintListPageCount > 1;
 if (hintListPageCount > 1) for (const name of ["SolutionHintListPrevious", "SolutionHintListNext", "SolutionHintListPreviousLabel", "SolutionHintListNextLabel"]) {
   if (!runtimeScene.getObjects(name).length) { const object = runtimeScene.createObject(name); if (object) { object.setLayer('UI'); object.setZOrder(name.endsWith('Label') ? 73 : 72); object.hide(true); } }
 }
-if (hintListPaging && gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left")) {
+if (hintListPaging && !solutionGame.__lockLootHelp?.blocksInput(runtimeScene) && gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left")) {
   const next = runtimeScene.getObjects("SolutionHintListNext");
   const previous = runtimeScene.getObjects("SolutionHintListPrevious");
   let changed = false;
@@ -2568,7 +2781,7 @@ gdjs.SolutionSceneCode.mapOfGDgdjs_9546SolutionSceneCode_9546GDSolutionBackObjec
 gdjs.SolutionSceneCode.mapOfGDgdjs_9546SolutionSceneCode_9546GDSolutionDialogSecondaryObjects1Objects = Hashtable.newFrom({"SolutionDialogSecondary": gdjs.SolutionSceneCode.GDSolutionDialogSecondaryObjects1});
 gdjs.SolutionSceneCode.mapOfGDgdjs_9546SolutionSceneCode_9546GDSolutionDialogSecondaryObjects1Objects = Hashtable.newFrom({"SolutionDialogSecondary": gdjs.SolutionSceneCode.GDSolutionDialogSecondaryObjects1});
 gdjs.SolutionSceneCode.mapOfGDgdjs_9546SolutionSceneCode_9546GDSolutionDialogPrimaryObjects1Objects = Hashtable.newFrom({"SolutionDialogPrimary": gdjs.SolutionSceneCode.GDSolutionDialogPrimaryObjects1});
-gdjs.SolutionSceneCode.userFunc0x10b6c50 = function GDJSInlineCode(runtimeScene) {
+gdjs.SolutionSceneCode.userFunc0xb85470 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Statische SolutionScene-Spielertexte aus dem zentralen Katalog.
 const i18n = runtimeScene.getGame().__lockLootI18n;
@@ -2588,7 +2801,7 @@ gdjs.SolutionSceneCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.SolutionSceneCode.userFunc0x1178880(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0xb7ae30(runtimeScene);
 
 }
 
@@ -2596,7 +2809,7 @@ gdjs.SolutionSceneCode.userFunc0x1178880(runtimeScene);
 {
 
 
-gdjs.SolutionSceneCode.userFunc0xa70208(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0x11a0f58(runtimeScene);
 
 }
 
@@ -2604,7 +2817,7 @@ gdjs.SolutionSceneCode.userFunc0xa70208(runtimeScene);
 {
 
 
-gdjs.SolutionSceneCode.userFunc0xa836f8(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0x11a1090(runtimeScene);
 
 }
 
@@ -2612,7 +2825,7 @@ gdjs.SolutionSceneCode.userFunc0xa836f8(runtimeScene);
 {
 
 
-gdjs.SolutionSceneCode.userFunc0xfb5c50(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0xe1cb48(runtimeScene);
 
 }
 
@@ -2620,7 +2833,15 @@ gdjs.SolutionSceneCode.userFunc0xfb5c50(runtimeScene);
 {
 
 
-gdjs.SolutionSceneCode.userFunc0xa80b90(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0xe1b6b8(runtimeScene);
+
+}
+
+
+{
+
+
+gdjs.SolutionSceneCode.userFunc0x1130490(runtimeScene);
 
 }
 
@@ -2646,6 +2867,11 @@ isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Lef
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(9).getAsNumber() > 0);
+}
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(10).getAsNumber() == 0);
+}
 }
 }
 }
@@ -2685,6 +2911,11 @@ if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(9).getAsNumber() > 1);
 }
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(10).getAsNumber() == 0);
+}
+}
 }
 }
 }
@@ -2722,6 +2953,11 @@ isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Lef
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(9).getAsNumber() > 2);
+}
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(10).getAsNumber() == 0);
+}
 }
 }
 }
@@ -2761,6 +2997,11 @@ if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(9).getAsNumber() > 3);
 }
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(10).getAsNumber() == 0);
+}
+}
 }
 }
 }
@@ -2798,6 +3039,11 @@ isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Lef
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(9).getAsNumber() > 4);
+}
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(10).getAsNumber() == 0);
+}
 }
 }
 }
@@ -2837,6 +3083,11 @@ if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(9).getAsNumber() > 5);
 }
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(10).getAsNumber() == 0);
+}
+}
 }
 }
 }
@@ -2874,6 +3125,11 @@ isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Lef
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(9).getAsNumber() > 6);
+}
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(10).getAsNumber() == 0);
+}
 }
 }
 }
@@ -2913,6 +3169,11 @@ if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(9).getAsNumber() > 7);
 }
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(10).getAsNumber() == 0);
+}
+}
 }
 }
 }
@@ -2950,6 +3211,11 @@ isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Lef
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(9).getAsNumber() > 8);
+}
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(10).getAsNumber() == 0);
+}
 }
 }
 }
@@ -2989,6 +3255,11 @@ if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 {isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(9).getAsNumber() > 9);
 }
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(10).getAsNumber() == 0);
+}
+}
 }
 }
 }
@@ -3019,6 +3290,11 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.SolutionSceneCode.ma
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(10).getAsNumber() == 0);
+}
+}
 }
 }
 if (isConditionTrue_0) {
@@ -3043,6 +3319,11 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.SolutionSceneCode.ma
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(10).getAsNumber() == 0);
+}
+}
 }
 }
 if (isConditionTrue_0) {
@@ -3071,6 +3352,11 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.SolutionSceneCode.ma
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(10).getAsNumber() == 0);
+}
+}
 }
 }
 }
@@ -3096,6 +3382,11 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.SolutionSceneCode.ma
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(10).getAsNumber() == 0);
+}
+}
 }
 }
 if (isConditionTrue_0) {
@@ -3120,6 +3411,11 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.SolutionSceneCode.ma
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(10).getAsNumber() == 0);
+}
+}
 }
 }
 if (isConditionTrue_0) {
@@ -3133,7 +3429,7 @@ if (isConditionTrue_0) {
 {
 
 
-gdjs.SolutionSceneCode.userFunc0x10b6c50(runtimeScene);
+gdjs.SolutionSceneCode.userFunc0xb85470(runtimeScene);
 
 }
 
@@ -3156,6 +3452,11 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.SolutionSceneCode.ma
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(10).getAsNumber() == 0);
+}
+}
 }
 }
 }
@@ -3189,6 +3490,11 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.SolutionSceneCode.ma
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(10).getAsNumber() == 0);
+}
+}
 }
 }
 }
@@ -3223,6 +3529,11 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.SolutionSceneCode.ma
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(10).getAsNumber() == 0);
+}
+}
 }
 }
 }
@@ -3257,6 +3568,11 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.SolutionSceneCode.ma
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(10).getAsNumber() == 0);
+}
+}
 }
 }
 }
@@ -3291,6 +3607,11 @@ isConditionTrue_0 = gdjs.evtTools.input.cursorOnObject(gdjs.SolutionSceneCode.ma
 if (isConditionTrue_0) {
 isConditionTrue_0 = false;
 isConditionTrue_0 = gdjs.evtTools.input.isMouseButtonReleased(runtimeScene, "Left");
+if (isConditionTrue_0) {
+isConditionTrue_0 = false;
+{isConditionTrue_0 = (runtimeScene.getScene().getVariables().getFromIndex(10).getAsNumber() == 0);
+}
+}
 }
 }
 }

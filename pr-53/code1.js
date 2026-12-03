@@ -100,7 +100,7 @@ gdjs.PersonalSelectionSceneCode.GDResourceHudCookiesTextObjects1= [];
 gdjs.PersonalSelectionSceneCode.GDResourceHudLockpicksTextObjects1= [];
 
 
-gdjs.PersonalSelectionSceneCode.userFunc0xa70208 = function GDJSInlineCode(runtimeScene) {
+gdjs.PersonalSelectionSceneCode.userFunc0xe08430 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-060: Lokale Desktop- und Dateivorschau bleibt durchgehend proportional im 720x1280-Handyformat.
 const trainingPortraitGame = runtimeScene.getGame();
@@ -126,14 +126,14 @@ if (trainingPortraitEnabled) {
   if (typeof document !== 'undefined') { for (const element of [document.documentElement, document.body]) { element.style.setProperty('background', '#123f50', 'important'); element.style.setProperty('background-color', '#123f50', 'important'); } }
 }
 };
-gdjs.PersonalSelectionSceneCode.userFunc0xa836f8 = function GDJSInlineCode(runtimeScene) {
+gdjs.PersonalSelectionSceneCode.userFunc0xe1cb48 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Local first-visit help: separate preferences, never resource actions.
 const game = runtimeScene.getGame();
 if (!game.__lockLootHelp) {
   const createHelpPreferences = function createHelpPreferences(storage) {
   const key = 'lockloot.help.v1';
-  const ids = new Set(['menu', 'selection', 'crew', 'training', 'solution', 'journal', 'calendar', 'shop']);
+  const ids = new Set(['menu', 'selection', 'crew', 'crewCode', 'notebook', 'training', 'solution', 'journal', 'calendar', 'shop']);
   const statuses = new Set(['seen', 'skipped', 'completed']);
   let available = true, menus = {};
   try {
@@ -155,32 +155,79 @@ if (!game.__lockLootHelp) {
     seen(id) { if (!menus[id]) mark(id, 'seen'); }, skip: id => { if (menus[id] !== 'completed') mark(id, 'skipped'); }, complete: id => mark(id, 'completed')});
 };
   const createFirstVisitHelp = function createFirstVisitHelp({game, gdjs, storage = () => window.localStorage, now = () => Date.now()}) {
-  const prefs = createHelpPreferences(storage), sceneIds = {PersonalSelectionScene: 'selection', TreasureCalendarScene: 'calendar'};
-  let current = null, menu = null, root = null, bubble = null, highlight = null, pointer = null, entry = null;
+  const prefs = createHelpPreferences(storage), sceneIds = {MainMenu: 'menu', PersonalSelectionScene: 'selection', TrainingScene: 'training', SolutionScene: 'solution', JournalScene: 'journal', TreasureCalendarScene: 'calendar', ShopSzene: 'shop'};
+  const guardedScenes = new Set(['TrainingScene','SolutionScene','JournalScene','TreasureCalendarScene','ShopSzene']);
+  let current = null, menu = null, host = null, root = null, bubble = null, highlight = null, pointer = null, entry = null;
   let title = null, body = null, counter = null, next = null, skip = null, index = 0, releaseUntil = 0, disposed = false;
   const en = () => game.__lockLootI18n?.language === 'en';
   const art = name => { const resource = gdjs.projectData.resources.resources.find(r => r.name === name && r.kind === 'image'); return resource ? new URL(resource.file, document.baseURI).href : ''; };
   const tr = (de, english) => en() ? english : de;
   const style = (node, values) => Object.assign(node.style, values);
   function blocksInput(scene) { return !disposed && (!!root && current === scene || now() < releaseUntil); }
-  function flag(scene) { if (scene?.getName() === 'TreasureCalendarScene') scene.getVariables().get('HelpInputBlocked').setNumber(blocksInput(scene) ? 1 : 0); }
+  function flag(scene) { if (scene && guardedScenes.has(scene.getName())) scene.getVariables().get('HelpInputBlocked').setNumber(blocksInput(scene) ? 1 : 0); }
   function close() {
     if (!root) return;
     root.remove(); root = bubble = highlight = pointer = null;
     releaseUntil = Math.max(releaseUntil, now() + 200); flag(current);
     if (entry?.isConnected) { entry.hidden = false; entry.focus({preventScroll: true}); }
   }
-  function leave() { close(); entry?.remove(); entry = null; current = null; menu = null; }
+  function leave() { close(); entry?.remove(); entry = null; current = null; menu = null; host = null; }
   function rect(name) {
+    if (typeof name !== 'string') return null;
+    if (name.startsWith('dom:')) {
+      const node = document.querySelector(name.slice(4));
+      if (!node || node.hidden || !node.getClientRects().length) return null;
+      const r = node.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && r.x >= 0 && r.y >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1 ? {x:r.x,y:r.y,width:r.width,height:r.height} : null;
+    }
     const object = current?.getObjects(name)[0];
     if (!object || object.isHidden()) return null;
     const canvas = game.getRenderer().getCanvas().getBoundingClientRect();
     const sx = canvas.width / game.getGameResolutionWidth(), sy = canvas.height / game.getGameResolutionHeight();
-    const r = {x: canvas.left + (object.getDrawableX?.() ?? object.getX()) * sx, y: canvas.top + (object.getDrawableY?.() ?? object.getY()) * sy,
-      width: object.getWidth() * sx, height: object.getHeight() * sy};
+    let ox = object.getDrawableX?.() ?? object.getX(), oy = object.getDrawableY?.() ?? object.getY(), ow=object.getWidth(), oh=object.getHeight();
+    if (object.getLayer() === 'Interaction') { const layer=current.getLayer('Interaction'), a=layer.convertInverseCoords(ox,oy), b=layer.convertInverseCoords(ox+ow,oy+oh); ox=a[0]; oy=a[1]; ow=b[0]-a[0]; oh=b[1]-a[1]; }
+    const r = {x: canvas.left + ox * sx, y: canvas.top + oy * sy, width: ow * sx, height: oh * sy};
     return r.width > 0 && r.height > 0 && r.x >= 0 && r.y >= 0 && r.x + r.width <= innerWidth + 1 && r.y + r.height <= innerHeight + 1 ? r : null;
   }
+  function context(scene) {
+    const notebook = document.querySelector('dialog[data-lock-loot-notebook="dialog"][open]');
+    if (scene.getName()==='TrainingScene' && notebook) return {menu:'notebook',host:notebook};
+    const crew=document.querySelector('[data-lock-loot-crew-dialog]');
+    if (crew && ['TrainingScene','PersonalSelectionScene'].includes(scene.getName())) return {menu:crew.dataset.lockLootCrewDialog==='code'?'crewCode':'crew',host:crew};
+    return {menu:sceneIds[scene.getName()]||null,host:null};
+  }
+  function revealTarget() { const target=steps()[index]?.target; if (host && target?.startsWith('dom:')) document.querySelector(target.slice(4))?.scrollIntoView({block:'center',inline:'nearest'}); }
   function steps() {
+    if (menu === 'notebook') return [
+      {target:'dom:[data-note-position="0"]',title:tr('Notizen je Stelle','Notes for each position'),text:tr('Wähle die Stelle, für die du dir mögliche Ziffern merken möchtest.','Choose the code position whose possible digits you want to track.')},
+      {target:'dom:[data-note-digit="0"]',title:tr('Ziffern streichen','Cross out digits'),text:tr('Tippe eine Ziffer an, um sie zu streichen. Ein weiterer Tipp lässt sie wieder zu.','Tap a digit to cross it out. Tap it again to allow it.')},
+      {target:'dom:.ll-note-save',title:tr('Für diese Kiste','For this chest'),text:tr('Die Notizen gehören zu dieser Kiste. Sie ändern deinen eingegebenen Code nicht.','These notes belong to this chest. They do not change the code you have entered.')}
+    ];
+    if (menu === 'crew') return [
+      {target:'dom:[data-crew-action="create"]',title:tr('Deine eigene Crew','Your own crew'),text:tr('Wähle dies, um eine eigene Crew vorzubereiten. Nach dem Start teilst du ihren Code mit deinen Freunden.','Choose this to prepare your own crew. After starting, share its code with your friends.')},
+      {target:'dom:[data-crew-input]',title:tr('Bei Freunden mitspielen','Join your friends'),text:tr('Gib hier den Crew-Code deiner Freunde ein. Übernimm den Code und tippe danach auf „Starten“.','Enter your friends’ crew code here. Use the code, then tap Start to join their chest.')}
+    ];
+    if (menu === 'crewCode') return [
+      {target:'dom:[data-crew-code="public"]',title:tr('Eure gemeinsame Kiste','Your shared chest'),text:tr('Mit diesem Crew-Code spielen deine Freunde denselben Code. Jeder löst die Kiste für sich.','This crew code gives your friends the same puzzle code. Each player solves the chest independently.')},
+      {target:'dom:[data-crew-action="copy"]',title:tr('Freunde einladen','Invite friends'),text:tr('Kopiere den Crew-Code und schicke ihn deinen Freunden.','Copy the crew code and send it to your friends.')}
+    ];
+    if (menu === 'menu') return [{target:'MainMenuPlayButton', title:tr('Dein Abenteuer','Your adventure'), text:tr('Mit „Spielen“ startest du eine Kiste oder setzt deine aktive Kiste fort.','Play starts a chest or continues the one you are already solving.')}];
+    if (menu === 'training') return [
+      {target:'parrot',title:tr('Hinweise kaufen','Get hints'),text:tr('Beim Papagei kaufst du je 2 Hinweise für 1 Keks.','The parrot sells 2 hints for 1 cookie per package.')},
+      {target:'digit0',title:tr('Den Code einstellen','Set the code'),text:tr('Tippe eine Ziffer an, um sie zu ändern. Stelle so deinen vermuteten Code ein.','Tap a digit to change it. Set the code you think opens the chest.')},
+      {target:'Lock_Sprite',title:tr('Deinen Code versuchen','Try your code'),text:tr('Tippe auf das Schloss, um deinen Code zu prüfen. Ein Versuch kostet 1 Dietrich.','Tap the lock to check your code. One attempt costs 1 lockpick.')},
+      {target:'dom:.ll-note-mini',title:tr('Dein Notizblock','Your notebook'),text:tr('Öffne hier deinen Notizblock. Dort kannst du mögliche Ziffern streichen und festhalten.','Open your notebook here. Keep track of possible digits and cross them out.')},
+      {target:'dom:[data-note-select="0"]',title:tr('Eine Stelle auswählen','Choose a position'),text:tr('Tippe oberhalb einer Stelle, um ihre Notizen auszuwählen.','Tap above a code position to select its notes.')}
+    ];
+    if (menu === 'solution') { const list=[{target:'SolutionSlot0',title:tr('Die geöffnete Kiste','The solved chest'),text:tr('Hier siehst du den richtigen Code deiner zuletzt geöffneten Kiste.','This is the correct code of the last chest you opened.')}]; if (current.__lockLootSolutionState?.hints?.length) list.push({target:'SolutionHintButton0',title:tr('Den Lösungsweg ansehen','Read the explanation'),text:tr('Tippe auf einen gekauften Hinweis. Seine Erklärung zeigt dir den Lösungsweg.','Tap a hint you purchased to read how it leads to the solution.')}); return list; }
+    if (menu === 'journal') return [
+      {target:'JournalOwnStats',title:tr('Deine bisherigen Rätsel','Your progress'),text:tr('Hier stehen deine geöffneten Kisten und die Kekse und Dietriche, die du eingesetzt hast.','See the chests you have opened and the cookies and lockpicks you have used.')},
+      {target:'JournalEdit',title:tr('Dein Spielername','Your player name'),text:tr('Hier kannst du dir einen Namen geben oder ihn ändern.','Set or change your player name here.')}
+    ];
+    if (menu === 'shop') return [
+      {target:'ShopTabCookies',title:tr('Deinen Vorrat ansehen','Browse supplies'),text:tr('Wechsle hier zwischen Keksen und Dietrichen.','Switch between cookies and lockpicks here.')},
+      {target:'dom:[data-lock-loot-privacy="button"]',title:tr('Informationen zum Spiel','Game information'),text:tr('Hier findest du Datenschutz und Impressum.','Find legal and privacy information here.')}
+    ];
     const selected = current.__lockLootPersonalSelection?.selection;
     if (menu === 'selection' && selected) {
       const modes = {PERSONAL: ['Bei „Persönlich“ löst du deine eigene Kiste allein.', 'In Personal mode, you solve your own chest.'],
@@ -204,10 +251,16 @@ if (!game.__lockLootHelp) {
     }
     return [];
   }
-  function otherModal() { return [...document.querySelectorAll('dialog[open],[role="dialog"][aria-modal="true"]')].some(node => !root?.contains(node)); }
+  function otherModal() { return [...document.querySelectorAll('dialog[open],[role="dialog"][aria-modal="true"]')].some(node => !root?.contains(node) && node!==host && !(host?.dataset.lockLootCrewDialog && node===host.querySelector(':scope > section'))); }
   function ready() {
     if (!current || !game.__lockLootI18n || document.hidden || innerHeight <= innerWidth || otherModal()) return false;
+    if (host) return host.isConnected && (menu !== 'notebook' || current.__lockLootPersonalTraining?.phase==='ready');
     if (menu === 'selection') { const s = current.__lockLootPersonalSelection; return s?.phase === 'ready' && !s.active && !s.needsFresh && !s.pendingMutation; }
+    if (menu === 'menu') return !!current.__lockLootL046Menu && !current.__lockLootL046Menu.languagePanelOpen && (!game.__lockLootPersonalRuntime || game.__lockLootPersonalRuntime.phase === 'ready');
+    if (menu === 'training') { const state=current.__lockLootPersonalTraining; return state?.phase==='ready' && !!state.chest && !state.needsFresh && !state.controller && !state.showFeedback; }
+    if (menu === 'solution') return !!current.__lockLootSolutionState?.dataAvailable && current.getVariables().get('dialogState').getAsString()==='learning';
+    if (menu === 'journal') return current.__lockLootJournalHelpReady===true && !current.__lockLootL061Journal?.dialog;
+    if (menu === 'shop') return !!current.__lockLootShopScene;
     return menu === 'calendar' && !!current.__lockLootCalendarScene && !current.__lockLootCalendarScene.pending;
   }
   function layout() {
@@ -244,11 +297,11 @@ if (!game.__lockLootHelp) {
     skip = document.createElement('button'); skip.type = 'button'; skip.dataset.helpSkip = ''; style(skip, {background: 'transparent', border: '0', padding: '4px 0', minHeight: '44px', color: '#6b4c29', textDecoration: 'underline', fontSize: '13px', cursor: 'pointer'});
     next = document.createElement('button'); next.type = 'button'; next.dataset.helpNext = ''; style(next, {background: 'transparent url("' + art('mainmenu_button.png') + '") center/100% 100% no-repeat', border: '0', borderRadius: '7px', minWidth: '100px', textShadow: '0 1px 2px #321704', padding: '8px 13px', minHeight: '44px', color: '#fff3d4', fontWeight: 'bold', fontSize: '14px', cursor: 'pointer'});
     skip.addEventListener('click', () => { prefs.skip(menu); close(); });
-    next.addEventListener('click', () => { if (index + 1 < steps().length) { index++; layout(); title.focus({preventScroll: true}); } else { prefs.complete(menu); close(); } });
+    next.addEventListener('click', () => { if (index + 1 < steps().length) { index++; revealTarget(); layout(); title.focus({preventScroll: true}); } else { prefs.complete(menu); close(); } });
     controls.append(skip, next); bubble.append(heading, body, controls); root.append(highlight, pointer, bubble);
     for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'mousedown', 'mouseup', 'click', 'touchstart', 'touchend', 'touchcancel', 'wheel']) root.addEventListener(type, event => { event.stopPropagation(); if (event.target === root) event.preventDefault(); }, {passive: false});
     root.addEventListener('keydown', event => { event.stopPropagation(); if (event.key === 'Tab') { event.preventDefault(); const focus = [skip, next], at = focus.indexOf(document.activeElement); focus[(at + (event.shiftKey ? -1 : 1) + focus.length) % focus.length].focus(); } else if (event.key === 'Escape') { event.preventDefault(); prefs.skip(menu); close(); } });
-    document.body.append(root); if (entry) entry.hidden = true; layout(); title.focus({preventScroll: true}); flag(current);
+    (host || document.body).append(root); if (entry) entry.hidden = true; revealTarget(); layout(); title.focus({preventScroll: true}); flag(current);
   }
   function ensureEntry() {
     if (entry) return;
@@ -256,18 +309,21 @@ if (!game.__lockLootHelp) {
     style(entry, {position: 'fixed', zIndex: '99980', width: '44px', height: '44px', padding: '0', border: '1px solid #ac853c', borderRadius: '50%', background: '#143c40dd', color: '#fff0bd', font: 'bold 23px Georgia,serif', cursor: 'pointer', boxShadow: '0 1px 3px #0006'});
     entry.addEventListener('click', event => { event.preventDefault(); event.stopPropagation(); open(); });
     for (const type of ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend']) entry.addEventListener(type, event => event.stopPropagation());
-    document.body.append(entry);
+    (host || document.body).append(entry);
   }
   function tick(scene) {
     if (disposed) return;
-    if (current !== scene) { leave(); current = scene; menu = sceneIds[scene.getName()] || null; }
+    const nextContext=context(scene);
+    if (current !== scene || menu !== nextContext.menu || host !== nextContext.host) { leave(); current = scene; menu = nextContext.menu; host = nextContext.host; }
     flag(scene);
     if (!menu) return;
     if (!ready()) { close(); if (entry) entry.hidden = true; flag(scene); return; }
     ensureEntry();
     const canvas = game.getRenderer().getCanvas().getBoundingClientRect();
-    const entryTop = menu === 'selection' && canvas.width < 340 ? canvas.top + canvas.height * 0.815 : canvas.top + 4;
-    style(entry, {left: Math.min(innerWidth - 48, canvas.right - 48) + 'px', top: entryTop + 'px'});
+    const solutionBack=menu==="solution"?rect("SolutionBack"):null;
+    const entryTop = menu==='shop' ? canvas.top+canvas.height*.79 : solutionBack ? solutionBack.y+solutionBack.height+6 : host ? 12 : menu === 'menu' ? canvas.top + canvas.height * 0.205 : menu === 'training' ? canvas.top + canvas.height * 0.835 : menu === 'selection' && canvas.width < 340 ? canvas.top + canvas.height * 0.815 : canvas.top + 4;
+    const entryLeft = menu==="notebook" ? Math.min(innerWidth,host.clientWidth)-52 : host ? innerWidth - 56 : menu === 'menu' ? canvas.left + canvas.width / 2 - 22 : Math.min(innerWidth - 48, canvas.right - 48);
+    style(entry, {position:menu==='notebook'?'absolute':'fixed',left: entryLeft + 'px', top:(menu==='notebook'?Math.max(22,innerHeight*.06-17):entryTop)+'px'});
     entry.setAttribute('aria-label', tr('Hilfe erneut öffnen', 'Open help again')); entry.hidden = !!root;
     if (!root && prefs.mayAuto(menu) && now() >= releaseUntil) open();
     if (root) layout(); flag(scene);
@@ -276,14 +332,14 @@ if (!game.__lockLootHelp) {
   const hidden = () => { if (document.hidden) close(); };
   const pagehide = () => { close(); if (entry) entry.hidden = true; };
   gdjs.registerRuntimeSceneUnloadingCallback(unload); document.addEventListener('visibilitychange', hidden); window.addEventListener('pagehide', pagehide);
-  return Object.freeze({tick, blocksInput, open, close, state: () => ({menu, step: index, open: !!root, status: menu ? prefs.status(menu) : null}),
+  return Object.freeze({tick, blocksInput, hostsModal:(scene,id)=>current===scene&&menu===id&&!!host?.isConnected, open, close, state: () => ({menu, step: index, open: !!root, status: menu ? prefs.status(menu) : null}),
     dispose() { if (disposed) return; leave(); disposed = true; document.removeEventListener('visibilitychange', hidden); window.removeEventListener('pagehide', pagehide); const i = gdjs.callbacksRuntimeSceneUnloading.indexOf(unload); if (i >= 0) gdjs.callbacksRuntimeSceneUnloading.splice(i, 1); }});
 };
   game.__lockLootHelp = createFirstVisitHelp({game, gdjs});
 }
 game.__lockLootHelp.tick(runtimeScene);
 };
-gdjs.PersonalSelectionSceneCode.userFunc0xa6dfd8 = function GDJSInlineCode(runtimeScene) {
+gdjs.PersonalSelectionSceneCode.userFunc0x1002348 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-051/L&L-059: Zentrale, fail-closed Backendumgebung und letzte Lösung.
 const backendGame = runtimeScene.getGame();
@@ -679,7 +735,7 @@ for (const badge of runtimeScene.getObjects("StagingBadge")) {
 }
 // Unmarked environments retain their existing independent runtime.
 };
-gdjs.PersonalSelectionSceneCode.userFunc0xa80b90 = function GDJSInlineCode(runtimeScene) {
+gdjs.PersonalSelectionSceneCode.userFunc0xe1cbf8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Eine zentrale, lokale und szenenübergreifende Musiksteuerung für alle aktiven Spielerszenen.
 const musicGame = runtimeScene.getGame();
@@ -906,7 +962,7 @@ if (!musicGame[musicControllerKey]) {
 }
 musicGame[musicControllerKey].updateForScene(runtimeScene);
 };
-gdjs.PersonalSelectionSceneCode.userFunc0xa81678 = function GDJSInlineCode(runtimeScene) {
+gdjs.PersonalSelectionSceneCode.userFunc0xe19768 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Zentrales lokales Lokalisierungssystem; keine Cloud- oder Firebase-Abhängigkeit.
 const localizationGame = runtimeScene.getGame();
@@ -945,7 +1001,7 @@ if (!localizationGame.__lockLootI18n) {
 const sceneLocalization = localizationGame.__lockLootI18n;
 localizationGame.getVariables().get("localizationLanguage").setString(sceneLocalization.language);
 };
-gdjs.PersonalSelectionSceneCode.userFunc0xa82048 = function GDJSInlineCode(runtimeScene) {
+gdjs.PersonalSelectionSceneCode.userFunc0xe1b6b8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const personal = runtimeScene.getGame().__lockLootPersonalRuntime;
 if (personal?.phase === 'ready') personal.bridge.tickSelection(runtimeScene);
@@ -956,7 +1012,7 @@ gdjs.PersonalSelectionSceneCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.PersonalSelectionSceneCode.userFunc0xa70208(runtimeScene);
+gdjs.PersonalSelectionSceneCode.userFunc0xe08430(runtimeScene);
 
 }
 
@@ -964,7 +1020,7 @@ gdjs.PersonalSelectionSceneCode.userFunc0xa70208(runtimeScene);
 {
 
 
-gdjs.PersonalSelectionSceneCode.userFunc0xa836f8(runtimeScene);
+gdjs.PersonalSelectionSceneCode.userFunc0xe1cb48(runtimeScene);
 
 }
 
@@ -972,7 +1028,7 @@ gdjs.PersonalSelectionSceneCode.userFunc0xa836f8(runtimeScene);
 {
 
 
-gdjs.PersonalSelectionSceneCode.userFunc0xa6dfd8(runtimeScene);
+gdjs.PersonalSelectionSceneCode.userFunc0x1002348(runtimeScene);
 
 }
 
@@ -980,7 +1036,7 @@ gdjs.PersonalSelectionSceneCode.userFunc0xa6dfd8(runtimeScene);
 {
 
 
-gdjs.PersonalSelectionSceneCode.userFunc0xa80b90(runtimeScene);
+gdjs.PersonalSelectionSceneCode.userFunc0xe1cbf8(runtimeScene);
 
 }
 
@@ -988,7 +1044,7 @@ gdjs.PersonalSelectionSceneCode.userFunc0xa80b90(runtimeScene);
 {
 
 
-gdjs.PersonalSelectionSceneCode.userFunc0xa81678(runtimeScene);
+gdjs.PersonalSelectionSceneCode.userFunc0xe19768(runtimeScene);
 
 }
 
@@ -996,7 +1052,7 @@ gdjs.PersonalSelectionSceneCode.userFunc0xa81678(runtimeScene);
 {
 
 
-gdjs.PersonalSelectionSceneCode.userFunc0xa82048(runtimeScene);
+gdjs.PersonalSelectionSceneCode.userFunc0xe1b6b8(runtimeScene);
 
 }
 

@@ -113,7 +113,7 @@ export function createJournalEvaluation(value, options = {}) {
   // Modern action proofs bind identity even when an abandoned CREW preparation
   // created it before a PERSONAL start whose HEAD remains v2. HEAD alone cannot
   // prove absence. Legacy v3 proof recomputation has an identity-free frame.
-  const historicalIdentity = action => action.documentVersion === 5 && action.data.identityDigest !== null ? raw.identity : null;
+  const historicalIdentity = action => [5,6,7].includes(action.documentVersion) && action.data.identityDigest !== null ? raw.identity : null;
   let terminal = current.snapshot ? null : publicResult(current, 'UNAVAILABLE', 'PLAYER_MISSING');
   let init = null;
   if (raw.init !== null && current.snapshot) {
@@ -173,7 +173,7 @@ export function createJournalEvaluation(value, options = {}) {
           player: proof.afterPlayer, chest: null, start: null}, target.documents, spent) : null;
         check();
         followsClosure(target.documents, proof, spent, calendar !== null);
-        const summary = action.documentVersion === 5 ? proof.response.summary : proof.response.actionResult.summary;
+        const summary = [5,6,7].includes(action.documentVersion) ? proof.response.summary : proof.response.actionResult.summary;
         const nextTotals = {openedChests: add(totals.openedChests, 1),
           cookiesConsumed: add(totals.cookiesConsumed, summary.consumption.cookies),
           lockpicksConsumed: add(totals.lockpicksConsumed, summary.consumption.lockpicks)};

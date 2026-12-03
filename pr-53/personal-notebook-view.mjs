@@ -15,6 +15,8 @@ const CSS = `
 .ll-note-marker:before{content:'';position:absolute;left:50%;top:-18px;transform:translateX(-50%);border-left:9px solid transparent;border-right:9px solid transparent;border-top:12px solid #00e1df;filter:drop-shadow(0 1px 1px #12565b)}
 dialog.ll-notebook{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#123b49;color:#352312;overflow:auto;overscroll-behavior:contain}
 dialog.ll-notebook::backdrop{background:#123b49}
+dialog.ll-notebook:has(>[data-lock-loot-help-entry]) .ll-note-title{padding-right:40px;font-size:clamp(22px,6.8vw,32px);height:max(52px,calc(12dvh - 26px))}
+dialog.ll-notebook:has(>[data-lock-loot-help-entry]) .ll-note-top-back{top:max(22px,calc(6dvh - 17px))}
 .ll-note-book{position:relative;width:100%;max-width:480px;min-height:100%;margin:0 auto;padding:18px 7% 20px 10%;background:center/100% 100% no-repeat;font-family:Georgia,serif}
 .ll-note-top-back{position:absolute;left:2px;top:22px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent center/100% 100% no-repeat}
 .ll-note-title{height:52px;margin:0 0 16px 4%;display:flex;align-items:center;justify-content:center;color:#fff2cd;text-shadow:0 2px 2px #071e28;font-size:clamp(24px,7.8vw,36px);white-space:nowrap}
@@ -39,8 +41,8 @@ dialog.ll-notebook::backdrop{background:#123b49}
 @media(max-width:340px){.ll-note-title{font-size:25px}.ll-note-card{padding-left:2px;padding-right:2px}.ll-note-card strong{font-size:14px}.ll-note-card-digits{font-size:14px}.ll-note-settings{font-size:14px}.ll-note-factor{font-size:18px}}
 `;
 
-export function createNotebookView({databaseName,uid,onModalChange=()=>{}}) {
-  const store=createNotebookStore();
+export function createNotebookView({databaseName,uid,onModalChange=()=>{},storage}) {
+  const store=createNotebookStore(storage?{storage}:{});
   let scene=null,owner=null,chest=null,notes=null,root=null,mini=null,marker=null,dialog=null,toast=null,style=null,targets=[],cards=[],digitButtons=[],saveText=null,editTitle=null,miniDigits=[],miniTitle=null,miniCaption=null,lastSignature='',blocked=false;
   const en=()=>scene?.getGame().__lockLootI18n?.language==='en';
   const label=(de,english)=>en()?english:de;
@@ -48,7 +50,8 @@ export function createNotebookView({databaseName,uid,onModalChange=()=>{}}) {
   const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;};
   const stop=e=>e.stopPropagation();
   function isolate(node) { for(const type of ['pointerdown','pointerup','pointermove','pointercancel','mousedown','mouseup','mousemove','touchstart','touchend','touchmove','touchcancel','click','dblclick','keydown','keyup','contextmenu'])node.addEventListener(type,stop); }
-  function activate(button,run,capture=false) {
+  function activate(button,action,capture=false) {
+    const run=()=>{if(!scene?.getGame().__lockLootHelp?.blocksInput(scene))action();};
     let pointer=null;
     button.type='button';
     if(!capture){button.addEventListener('click',e=>{e.stopPropagation();run();});return;}
@@ -123,8 +126,9 @@ export function createNotebookView({databaseName,uid,onModalChange=()=>{}}) {
     if(!next||next.getName()!=='TrainingScene'||state?.phase==='closed'||!state?.chest){leave();return;}
     const identity={databaseName,uid,chestId:state.chest.chestId,codeLength:state.chest.selection.codeLength};
     if(scene!==next||!owner||notebookKey(owner)!==notebookKey(identity)){leave();scene=next;owner=identity;chest=state.chest;notes=store.read(owner);mount();render();}
-    blocked=externalBlocked||state.phase!=='ready';chest=state.chest;
-    if(blocked&&dialog)close();root.hidden=externalBlocked;
+    const help=scene.getGame().__lockLootHelp,helpBlocked=!!help?.blocksInput(scene);
+    blocked=externalBlocked||helpBlocked||state.phase!=='ready';chest=state.chest;
+    if((externalBlocked||state.phase!=='ready'||helpBlocked&&!help.hostsModal?.(scene,'notebook'))&&dialog)close();root.hidden=externalBlocked;
     mini.disabled=blocked;targets.forEach(b=>b.disabled=blocked);
     const signature=en()+':'+JSON.stringify(notes);if(signature!==lastSignature){render();lastSignature=signature;}
     toast.textContent=message||(notes.warning?label('Notizen werden nur für diese Sitzung gespeichert.','Notes are saved only for this session.'):'');toast.hidden=!toast.textContent||externalBlocked||!!dialog;

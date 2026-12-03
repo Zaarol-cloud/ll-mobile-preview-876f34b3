@@ -1,10 +1,14 @@
+import * as weekly from './personal-player-weekly-contract.mjs';
+import * as progression from './personal-player-progression-contract.mjs';
 import * as c from './d205-activation-contract.mjs';
 import * as b from './d205-handover-contract.mjs';
 import * as normal from './personal-player-v3-last-solution-contract.mjs';
+import * as bonus from './personal-player-surprise-contract.mjs';
 import {INIT_ID,initTransition} from './personal-player-action-contract.mjs';
 import {createPersonalCalendarContract,LEVEL_COUNT,MAX_DOCUMENT_BYTES as MAX_CALENDAR_DOCUMENT_BYTES,MAX_EVIDENCE_BYTES} from './personal-calendar-contract.mjs';
 const {exact,canonical,copy,sha256}=c.helpers;
 export const MAX_ORIGIN_READS=13,MAX_ORIGIN_KEYS=32768;
+export const MAX_BONUS_META_BYTES=8*1024*1024;
 export const MAX_CALENDAR_READS=LEVEL_COUNT+1,MAX_CALENDAR_READ_BYTES=MAX_EVIDENCE_BYTES+MAX_CALENDAR_DOCUMENT_BYTES;
 const error=code=>Object.assign(Error(code),{code});
 // This reader owns no writer, upgrade, preparation or recovery path. The final
@@ -22,7 +26,7 @@ export function createOriginReadonly(value){
   const q=idb.open(ctx.databaseName,1);q.onupgradeneeded=()=>q.transaction.abort();q.onerror=()=>finish(error('READONLY_OPEN_FAILED'));q.onblocked=()=>finish(error('DB_BLOCKED'));q.onsuccess=()=>{const db=q.result;if(done||closed||op.control.signal.aborted){db.close();finish(error('READ_ABORTED'));return;}try{op.check();if(db.version!==1||db.objectStoreNames.length!==1||!db.objectStoreNames.contains('documents'))c.fail('DB_SCHEMA_MISMATCH');handles.add(db);db.onversionchange=()=>{for(const control of controls)control.abort();db.close();handles.delete(db);};finish(null,db);}catch(e){db.close();finish(e);}};
  }));}
  function phase(db,op,expected,sourceRaw,calendarRefs){op.check();return new Promise((resolve,reject)=>{
-  let tx,failure,reads=0,calendarReads=0,calendarBytes=0,finished=false,keyCount=0,keyDigest=sha256('lockloot/origin-keys/v1');const calendarKeys=[],witnesses=[],frame={uid:ctx.uid,head:null,player:null,identity:null,archive:null,start:null,end:null,action:null},migration={manifest:null,source:null,player:null,origin:null,assets:null,learning:null,init:null};
+  let tx,failure,reads=0,calendarReads=0,calendarBytes=0,finished=false,bonusMetaBytes=0,keyCount=0,keyDigest=sha256('lockloot/origin-keys/v1');const calendarKeys=[],witnesses=[],frame={uid:ctx.uid,head:null,player:null,identity:null,archive:null,start:null,end:null,action:null},migration={manifest:null,source:null,player:null,origin:null,assets:null,learning:null,init:null};
   const abort=e=>{failure ||= e;try{tx.abort();}catch{}},stop=()=>abort(error('READ_ABORTED'));
   try{tx=db.transaction('documents','readonly');metrics.transactions++;
    const cleanup=()=>{op.control.signal.removeEventListener('abort',stop);metrics.maxReadsPerPhase=Math.max(metrics.maxReadsPerPhase,reads);metrics.maxCalendarReadsPerPhase=Math.max(metrics.maxCalendarReadsPerPhase,calendarReads);};
@@ -31,9 +35,10 @@ export function createOriginReadonly(value){
    function get(reference,done){const isCalendar=reference.kind==='CALENDAR_ASSETS'||reference.kind==='CALENDAR_CLAIM';if(isCalendar?++calendarReads>MAX_CALENDAR_READS:++reads>MAX_ORIGIN_READS)c.fail('ORIGIN_READ_LIMIT');metrics.readRequests++;const key=b.key(reference),q=store.get(key);q.onsuccess=()=>{if(finished||failure)return;try{op.check();let doc=null;if(q.result!==undefined){const row=exact(q.result,['key','document']);if(row.key!==key)c.fail('STORED_KEY_MISMATCH');doc=row.document;if(isCalendar&&(!doc||b.key({uid:doc.uid,kind:doc.kind,id:doc.id})!==key))c.fail('STORED_KEY_MISMATCH');const limit=isCalendar?MAX_CALENDAR_DOCUMENT_BYTES:reference.kind==='LEGACY_SOURCE'?2*8*1024*1024+65536:2*1024*1024;const raw=JSON.stringify(doc);if(typeof raw!=='string'||raw.length>limit)c.fail('ORIGIN_DOCUMENT_LIMIT');const bytes=new TextEncoder().encode(raw).length;if(bytes>limit)c.fail('ORIGIN_DOCUMENT_LIMIT');if(isCalendar&&(calendarBytes+=bytes)>MAX_CALENDAR_READ_BYTES)c.fail('ORIGIN_CALENDAR_RESOURCE_LIMIT');}witnesses.push({ref:reference,document:doc});done(doc);}catch(e){abort(e);}};}
    function scan(){const q=store.openKeyCursor();q.onsuccess=()=>{if(finished||failure)return;try{op.check();const row=q.result;if(!row)return;if(++keyCount>MAX_ORIGIN_KEYS)c.fail('ORIGIN_KEY_LIMIT');metrics.keyReads++;if(typeof row.key!=='string'||row.key.length>1024)c.fail('ORIGIN_TARGET_CONFLICT');const r=exact(JSON.parse(row.key),['uid','kind','id']);if(b.key(r)!==row.key||r.uid!==ctx.uid)c.fail('ORIGIN_TARGET_CONFLICT');
     const isCalendar=r.kind==='CALENDAR_ASSETS'||r.kind==='CALENDAR_CLAIM';if(isCalendar){if(calendarKeys.length>=MAX_CALENDAR_READS)c.fail('ORIGIN_CALENDAR_KEY_LIMIT');calendarKeys.push(row.key);if(expected&&!expected.calendarKeys.has(row.key))c.fail('ORIGIN_ORPHAN_CALENDAR');}
-    else if(!(r.kind==='ATTEMPT_CONTROL'&&r.id==='current')&&!['PLAYER','HEAD','LOCAL_IDENTITY','CHEST','ARCHIVE','REQUEST','ACTION','MIGRATION','LEGACY_SOURCE','IMPORT_ORIGIN','LEGACY_ASSETS','LEGACY_LEARNING'].includes(r.kind))c.fail('ORIGIN_ORPHAN_EVIDENCE');
+    else if(!(r.kind==='ATTEMPT_CONTROL'&&r.id==='current')&&!['BONUS_CONTROL','BONUS_ASSETS','PROGRESSION','WEEKLY'].includes(r.kind)&&!['PLAYER','HEAD','LOCAL_IDENTITY','CHEST','ARCHIVE','REQUEST','ACTION','MIGRATION','LEGACY_SOURCE','IMPORT_ORIGIN','LEGACY_ASSETS','LEGACY_LEARNING'].includes(r.kind))c.fail('ORIGIN_ORPHAN_EVIDENCE');
     if(expected&&!expected.hasMigration&&['MIGRATION','LEGACY_SOURCE','IMPORT_ORIGIN','LEGACY_ASSETS','LEGACY_LEARNING'].includes(r.kind))c.fail('ORIGIN_ORPHAN_EVIDENCE');
-    keyDigest=sha256(canonical({previous:keyDigest,key:row.key}));row.continue();}catch(e){abort(e);}};}
+    keyDigest=sha256(canonical({previous:keyDigest,key:row.key}));
+    if(['BONUS_CONTROL','BONUS_ASSETS','PROGRESSION','WEEKLY'].includes(r.kind)){if(['BONUS_ASSETS','PROGRESSION','WEEKLY'].includes(r.kind)&&r.id!=='current')c.fail('ORIGIN_TARGET_CONFLICT');const q=store.get(row.key);metrics.readRequests++;q.onsuccess=()=>{if(finished||failure)return;try{op.check();const value=q.result;if(!value||value.key!==row.key)c.fail('ORIGIN_ORPHAN_EVIDENCE');if(r.kind==='BONUS_CONTROL')bonus.requireBonusControl(value,{uid:ctx.uid,chestId:r.id});else if(r.kind==='BONUS_ASSETS')bonus.requireBonusAssets(value,ctx.uid);else if(r.kind==='WEEKLY')weekly.requireWeeklyControl(value,ctx.uid);else progression.requireProgressionControl(value,ctx.uid);const bytes=new TextEncoder().encode(JSON.stringify(value)).length;if(bytes>8192||(bonusMetaBytes+=bytes)>MAX_BONUS_META_BYTES)c.fail('ORIGIN_BONUS_RESOURCE_LIMIT');row.continue();}catch(e){abort(e);}};}else row.continue();}catch(e){abort(e);}};}
    if(expected){for(const witness of expected.witnesses)get(witness.ref,doc=>{if(canonical(doc)!==canonical(witness.document))c.fail('READSET_CHANGED');if(c.readSource(cfg.sourcePort)!==sourceRaw)c.fail('SOURCE_CHANGED');});scan();return;}
    if(calendarRefs){for(const reference of calendarRefs)get(reference,()=>{});return;}
    scan();
