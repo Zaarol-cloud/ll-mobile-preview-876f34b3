@@ -141,7 +141,7 @@ gdjs.MainMenuCode.GDResourceHudLockpicksTextObjects1= [];
 gdjs.MainMenuCode.GDResourceHudLockpicksTextObjects2= [];
 
 
-gdjs.MainMenuCode.userFunc0x103ba60 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0x102efb0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-051/L&L-059: Zentrale, fail-closed Backendumgebung und letzte Lösung.
 const backendGame = runtimeScene.getGame();
@@ -537,7 +537,7 @@ for (const badge of runtimeScene.getObjects("StagingBadge")) {
 }
 // Unmarked environments retain their existing independent runtime.
 };
-gdjs.MainMenuCode.userFunc0xbd0850 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xf623f0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Demo update notice: separate local preference, no game-state mutation.
 const game = runtimeScene.getGame();
@@ -625,11 +625,11 @@ const createUpdateNotice = function createUpdateNotice({game, gdjs, updates, sto
     const i = gdjs.callbacksRuntimeSceneUnloading.indexOf(unload);if (i >= 0) gdjs.callbacksRuntimeSceneUnloading.splice(i,1);
   }});
 };
-game.__lockLootUpdateNotice = createUpdateNotice({game,gdjs,updates:[{"id":"demo-20261204-grafik-v1","date":"2026-12-04","de":["Grafik überarbeitet: Menüs, Kiste und Figuren.","Neu: Dieser Zettel zeigt dir künftig die Änderungen eines Updates."],"en":["Refined artwork for menus, the chest and characters.","New: This note will show you what changed in each update."]},{"id":"demo-20261203-lernhilfen-navigation","date":"2026-12-03","de":["Spickzettel erklären mathematische Begriffe mit einfachen Rechenschritten.","Letzte Lösung: verständlichere Erklärungen zu deinen Hinweisen.","Überschriften und Zurück-Schaltflächen verbessert."],"en":["Cheat sheets explain mathematical terms with simple steps.","Last solution: clearer explanations for your hints.","Improved headings and Back buttons."]}]});
+game.__lockLootUpdateNotice = createUpdateNotice({game,gdjs,updates:[{"id":"demo-20261205-hauptmenue-wasser","date":"2026-12-05","de":["Hauptmenü: Wellen laufen jetzt zur Bucht.","Brandung überarbeitet: durchgehender Übergang ohne versetzte Streifen."],"en":["Main menu: waves now travel towards the cove.","Refined surf: a continuous shoreline without offset strips."]},{"id":"demo-20261204-grafik-v1","date":"2026-12-04","de":["Grafik überarbeitet: Menüs, Kiste und Figuren.","Neu: Dieser Zettel zeigt dir künftig die Änderungen eines Updates."],"en":["Refined artwork for menus, the chest and characters.","New: This note will show you what changed in each update."]},{"id":"demo-20261203-lernhilfen-navigation","date":"2026-12-03","de":["Spickzettel erklären mathematische Begriffe mit einfachen Rechenschritten.","Letzte Lösung: verständlichere Erklärungen zu deinen Hinweisen.","Überschriften und Zurück-Schaltflächen verbessert."],"en":["Cheat sheets explain mathematical terms with simple steps.","Last solution: clearer explanations for your hints.","Improved headings and Back buttons."]}]});
 }
 game.__lockLootUpdateNotice.tick(runtimeScene);
 };
-gdjs.MainMenuCode.userFunc0xf5c6e8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xf5f900 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Local first-visit help: separate preferences, never resource actions.
 const game = runtimeScene.getGame();
@@ -843,7 +843,7 @@ if (!game.__lockLootHelp) {
 }
 game.__lockLootHelp.tick(runtimeScene);
 };
-gdjs.MainMenuCode.userFunc0xf797e0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xf793f8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Eine zentrale, lokale und szenenübergreifende Musiksteuerung für alle aktiven Spielerszenen.
 const musicGame = runtimeScene.getGame();
@@ -1070,7 +1070,7 @@ if (!musicGame[musicControllerKey]) {
 }
 musicGame[musicControllerKey].updateForScene(runtimeScene);
 };
-gdjs.MainMenuCode.userFunc0xde8518 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xf6a5b8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-061: Das bestehende Hauptmenü bleibt im lokalen und mobilen Hochformat vollständig sichtbar.
 const journalMenuGame = runtimeScene.getGame();
@@ -1162,7 +1162,7 @@ if (typeof document !== "undefined") for (const element of [document.documentEle
   element.style.setProperty("background-color", "#102f36", "important");
 }
 };
-gdjs.MainMenuCode.userFunc0x10e2770 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xf7da78 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Zentrales lokales Lokalisierungssystem; keine Cloud- oder Firebase-Abhängigkeit.
 const localizationGame = runtimeScene.getGame();
@@ -1201,11 +1201,11 @@ if (!localizationGame.__lockLootI18n) {
 const sceneLocalization = localizationGame.__lockLootI18n;
 localizationGame.getVariables().get("localizationLanguage").setString(sceneLocalization.language);
 };
-gdjs.MainMenuCode.userFunc0x1036b00 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xf8cdf0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Initialisierung und Laufzeitaktualisierung erfolgen zentral über MusicController_Events.
 };
-gdjs.MainMenuCode.userFunc0x1037320 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0x1034950 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-024: Rein visuelle Steuerung des modularen Hauptmenüs.
 // Die bestehende modulare Welt und alle anderen Szenen bleiben unverändert.
@@ -1274,7 +1274,7 @@ for (let index = 0; index < sparkles.length; index += 1) {
 
 
 };
-gdjs.MainMenuCode.userFunc0xf774a0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0x1037e48 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-046/L&L-047/L&L-052/L&L-059: Hauptnavigation, persistente Musik, Sprachwahl und serverautoritative letzte Lösung.
 const menuGame = runtimeScene.getGame();
@@ -1461,7 +1461,7 @@ if (!menuPortraitNoticeVisible && !menuGame.__lockLootHelp?.blocksInput(runtimeS
   } else if (menuState.languagePanelOpen) menuState.languagePanelOpen = false;
 }
 };
-gdjs.MainMenuCode.userFunc0x103c108 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xf68278 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-061 MENU-BOOK CORE: exakt derselbe geprüfte Journal-Controller.
 const menuBookCoreGame = runtimeScene.getGame();
@@ -1799,7 +1799,7 @@ module.exports = Object.freeze({URLS, createLocalJournalTransport, createJournal
   menuBookCoreGame.__lockLootJournalCore = module.exports;
 }
 };
-gdjs.MainMenuCode.userFunc0xf68d10 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xf66990 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-061 MENU-BOOK VIEW
 // L&L-061: Kompaktes Hauptmenübuch mit verifiziertem Platz 1.
@@ -2087,17 +2087,76 @@ if (menuBookState.active && menuBookCurrent() && !menuBookPanelOpen &&
   }
 }
 };
-gdjs.MainMenuCode.userFunc0xf672a0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xf87ea0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const personal = runtimeScene.getGame().__lockLootPersonalRuntime;
 if (personal?.phase === 'ready') { personal.bridge.noWallet(runtimeScene); if (runtimeScene.getName() === 'TrainingScene') personal.bridge.tickTraining(runtimeScene); }
+};
+gdjs.MainMenuCode.userFunc0xf65698 = function GDJSInlineCode(runtimeScene) {
+"use strict";
+// MAINMENU_WATER_20261205
+const createMainMenuWater = function createMainMenuWater({PIXI,scene}) {
+  const sea=scene.getObjects('MainMenuSea')[0]?.getRendererObject?.();
+  const waves=scene.getObjects('MainMenuWave');
+  if(!sea||typeof PIXI?.Filter!=='function'||waves.length!==2)throw Error('MAINMENU_WATER_TARGET_MISSING');
+  const previousFilters=sea.filters, originals=waves.map(o=>({o,x:o.getX(),y:o.getY(),w:o.getWidth(),h:o.getHeight(),opacity:o.getOpacity(),hidden:o.isHidden()}));
+  const fragment=`
+    precision mediump float;
+    varying vec2 vTextureCoord;
+    uniform sampler2D uSampler;
+    uniform float waterTime;
+    void main(void) {
+      vec2 uv=vTextureCoord;
+      float depth=clamp(uv.y,0.0,1.0);
+      float fade=smoothstep(0.01,0.12,depth)*(1.0-smoothstep(0.88,1.0,depth));
+      float phase=log(1.0+depth*8.0)*14.0-waterTime*1.35;
+      float bend=0.65*sin(uv.x*17.0+depth*7.0)+0.23*sin(uv.x*49.0-depth*11.0);
+      float swell=sin(phase+bend);
+      vec4 color=texture2D(uSampler,vTextureCoord);
+      float broken=0.40+0.60*smoothstep(-0.2,0.8,sin(uv.x*91.0+depth*43.0)+sin(uv.x*157.0-depth*19.0));
+      float crest=pow(max(0.0,swell),12.0)*broken;
+      float ripple=sin(phase*2.35+sin(uv.x*73.0)*0.7);
+      float light=(crest*(0.095+depth*0.065)+ripple*0.012-swell*0.012)*fade;
+      color.rgb=clamp(color.rgb+vec3(0.55,0.83,0.90)*light*color.a,vec3(0.0),vec3(color.a));
+      gl_FragColor=color;
+    }`;
+  const filter=new PIXI.Filter(undefined,fragment,{waterTime:0});
+  filter.padding=0;
+  sea.filters=[...(previousFilters||[]),filter];
+  let time=0,disposed=false;
+  function tick(dt){
+    if(disposed)return;
+    if(!Number.isFinite(dt)||dt<0)throw Error('INVALID_WATER_DELTA');
+    time=(time+Math.min(dt,0.1))%3600;filter.uniforms.waterTime=time;
+    // One uninterrupted shoreline replaces two overlapping, out-of-phase strips.
+    const first=waves[0];first.setPosition(-1,438+Math.sin(time*1.35)*2.5);
+    first.setWidth(722);first.setHeight(86);first.setOpacity(215+Math.sin(time*1.35)*15);first.hide(false);
+    waves[1].hide(true);
+  }
+  function dispose(){if(disposed)return;disposed=true;
+    if(sea.filters?.includes(filter))sea.filters=sea.filters.filter(f=>f!==filter);
+    if(sea.filters?.length===0)sea.filters=previousFilters;
+    filter.destroy();
+    for(const v of originals){v.o.setPosition(v.x,v.y);v.o.setWidth(v.w);v.o.setHeight(v.h);v.o.setOpacity(v.opacity);v.o.hide(v.hidden);}
+  }
+  return {tick,dispose,stats:()=>({time,disposed,filters:sea.filters?.length||0})};
+};
+if (!runtimeScene.__lockLootMenuWater && !runtimeScene.__lockLootMenuWaterError) {
+  try { runtimeScene.__lockLootMenuWater=createMainMenuWater({PIXI,scene:runtimeScene}); } catch(e) { runtimeScene.__lockLootMenuWaterError=String(e); }
+}
+runtimeScene.__lockLootMenuWater?.tick(runtimeScene.getElapsedTime()/1000);
+const menuWaterGame=runtimeScene.getGame();
+if(!menuWaterGame.__lockLootMenuWaterCleanup) {
+  gdjs.registerRuntimeSceneUnloadingCallback(s=>{s.__lockLootMenuWater?.dispose();});
+  menuWaterGame.__lockLootMenuWaterCleanup=true;
+}
 };
 gdjs.MainMenuCode.eventsList0 = function(runtimeScene) {
 
 {
 
 
-gdjs.MainMenuCode.userFunc0x103ba60(runtimeScene);
+gdjs.MainMenuCode.userFunc0x102efb0(runtimeScene);
 
 }
 
@@ -2105,7 +2164,7 @@ gdjs.MainMenuCode.userFunc0x103ba60(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xbd0850(runtimeScene);
+gdjs.MainMenuCode.userFunc0xf623f0(runtimeScene);
 
 }
 
@@ -2113,7 +2172,7 @@ gdjs.MainMenuCode.userFunc0xbd0850(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xf5c6e8(runtimeScene);
+gdjs.MainMenuCode.userFunc0xf5f900(runtimeScene);
 
 }
 
@@ -2121,7 +2180,7 @@ gdjs.MainMenuCode.userFunc0xf5c6e8(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xf797e0(runtimeScene);
+gdjs.MainMenuCode.userFunc0xf793f8(runtimeScene);
 
 }
 
@@ -2129,7 +2188,7 @@ gdjs.MainMenuCode.userFunc0xf797e0(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xde8518(runtimeScene);
+gdjs.MainMenuCode.userFunc0xf6a5b8(runtimeScene);
 
 }
 
@@ -2137,7 +2196,7 @@ gdjs.MainMenuCode.userFunc0xde8518(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0x10e2770(runtimeScene);
+gdjs.MainMenuCode.userFunc0xf7da78(runtimeScene);
 
 }
 
@@ -2145,7 +2204,7 @@ gdjs.MainMenuCode.userFunc0x10e2770(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0x1036b00(runtimeScene);
+gdjs.MainMenuCode.userFunc0xf8cdf0(runtimeScene);
 
 }
 
@@ -2153,7 +2212,7 @@ gdjs.MainMenuCode.userFunc0x1036b00(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0x1037320(runtimeScene);
+gdjs.MainMenuCode.userFunc0x1034950(runtimeScene);
 
 }
 
@@ -2161,7 +2220,7 @@ gdjs.MainMenuCode.userFunc0x1037320(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xf774a0(runtimeScene);
+gdjs.MainMenuCode.userFunc0x1037e48(runtimeScene);
 
 }
 
@@ -2169,7 +2228,7 @@ gdjs.MainMenuCode.userFunc0xf774a0(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0x103c108(runtimeScene);
+gdjs.MainMenuCode.userFunc0xf68278(runtimeScene);
 
 }
 
@@ -2177,7 +2236,7 @@ gdjs.MainMenuCode.userFunc0x103c108(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xf68d10(runtimeScene);
+gdjs.MainMenuCode.userFunc0xf66990(runtimeScene);
 
 }
 
@@ -2185,7 +2244,7 @@ gdjs.MainMenuCode.userFunc0xf68d10(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xf672a0(runtimeScene);
+gdjs.MainMenuCode.userFunc0xf87ea0(runtimeScene);
 
 }
 
@@ -2200,6 +2259,14 @@ if (isConditionTrue_0) {
 {gdjs.evtsExt__LockLootPrivacy__DisableMetrics.func(runtimeScene, null);
 }
 }
+
+}
+
+
+{
+
+
+gdjs.MainMenuCode.userFunc0xf65698(runtimeScene);
 
 }
 

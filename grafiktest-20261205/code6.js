@@ -63,7 +63,7 @@ gdjs.ShopSzeneCode.GDResourceHudLockpicksTextObjects1= [];
 gdjs.ShopSzeneCode.GDResourceHudLockpicksTextObjects2= [];
 
 
-gdjs.ShopSzeneCode.userFunc0x1036ce8 = function GDJSInlineCode(runtimeScene) {
+gdjs.ShopSzeneCode.userFunc0xf689b0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Keep the existing 720x1280 shop complete on tall phones; restore all shared state on leave.
 const shopFitGame=runtimeScene.getGame();
@@ -86,7 +86,7 @@ const shopFitStyle={position:'fixed',left:Math.floor((window.innerWidth-shopFitW
 for(const [key,value] of Object.entries(shopFitStyle))runtimeScene.__lockLootShopFit.canvas.style.setProperty(key,value,'important');
 for(const element of [document.documentElement,document.body]){element.style.setProperty('background','#170d06','important');element.style.setProperty('background-color','#170d06','important');}
 };
-gdjs.ShopSzeneCode.userFunc0x10e2820 = function GDJSInlineCode(runtimeScene) {
+gdjs.ShopSzeneCode.userFunc0xf87ea0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Local first-visit help: separate preferences, never resource actions.
 const game = runtimeScene.getGame();
@@ -300,7 +300,7 @@ if (!game.__lockLootHelp) {
 }
 game.__lockLootHelp.tick(runtimeScene);
 };
-gdjs.ShopSzeneCode.userFunc0x10da698 = function GDJSInlineCode(runtimeScene) {
+gdjs.ShopSzeneCode.userFunc0x103d908 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-051/L&L-059: Zentrale, fail-closed Backendumgebung und letzte Lösung.
 const backendGame = runtimeScene.getGame();
@@ -696,7 +696,7 @@ for (const badge of runtimeScene.getObjects("StagingBadge")) {
 }
 // Unmarked environments retain their existing independent runtime.
 };
-gdjs.ShopSzeneCode.userFunc0xf8a140 = function GDJSInlineCode(runtimeScene) {
+gdjs.ShopSzeneCode.userFunc0xf6a5b8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Eine zentrale, lokale und szenenübergreifende Musiksteuerung für alle aktiven Spielerszenen.
 const musicGame = runtimeScene.getGame();
@@ -923,7 +923,7 @@ if (!musicGame[musicControllerKey]) {
 }
 musicGame[musicControllerKey].updateForScene(runtimeScene);
 };
-gdjs.ShopSzeneCode.userFunc0xf797e0 = function GDJSInlineCode(runtimeScene) {
+gdjs.ShopSzeneCode.userFunc0xf5f900 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Zentrales lokales Lokalisierungssystem; keine Cloud- oder Firebase-Abhängigkeit.
 const localizationGame = runtimeScene.getGame();
@@ -966,7 +966,7 @@ gdjs.ShopSzeneCode.mapOfGDgdjs_9546ShopSzeneCode_9546GDShopTabCookiesObjects1Obj
 gdjs.ShopSzeneCode.mapOfGDgdjs_9546ShopSzeneCode_9546GDShopTabLockpicksObjects1Objects = Hashtable.newFrom({"ShopTabLockpicks": gdjs.ShopSzeneCode.GDShopTabLockpicksObjects1});
 gdjs.ShopSzeneCode.mapOfGDgdjs_9546ShopSzeneCode_9546GDShopCardFrameObjects1Objects = Hashtable.newFrom({"ShopCardFrame": gdjs.ShopSzeneCode.GDShopCardFrameObjects1});
 gdjs.ShopSzeneCode.mapOfGDgdjs_9546ShopSzeneCode_9546GDShopPremiumPanelObjects1Objects = Hashtable.newFrom({"ShopPremiumPanel": gdjs.ShopSzeneCode.GDShopPremiumPanelObjects1});
-gdjs.ShopSzeneCode.userFunc0x1037320 = function GDJSInlineCode(runtimeScene) {
+gdjs.ShopSzeneCode.userFunc0xf818a8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-044: Zentralen Shopkatalog laden, Wallet anzeigen und Käufe sicher deaktiviert lassen.
 const shopVariables = runtimeScene.getVariables();
@@ -1135,7 +1135,7 @@ if (shopState && shopAction) {
 };
 gdjs.ShopSzeneCode.mapOfGDgdjs_9546ShopSzeneCode_9546GDShopCalendarButtonObjects1Objects = Hashtable.newFrom({"ShopCalendarButton": gdjs.ShopSzeneCode.GDShopCalendarButtonObjects1});
 gdjs.ShopSzeneCode.mapOfGDgdjs_9546ShopSzeneCode_9546GDShopBackButtonObjects1Objects = Hashtable.newFrom({"ShopBackButton": gdjs.ShopSzeneCode.GDShopBackButtonObjects1});
-gdjs.ShopSzeneCode.userFunc0x1036b00 = function GDJSInlineCode(runtimeScene) {
+gdjs.ShopSzeneCode.userFunc0x1037e48 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Statische Shop-Spielertexte aus dem zentralen Katalog.
 const i18n = runtimeScene.getGame().__lockLootI18n;
@@ -1148,7 +1148,7 @@ if (!runtimeScene.__lockLootL047Shop || runtimeScene.__lockLootL047Shop !== i18n
   const state = runtimeScene.__lockLootShopScene; if (state && typeof shopRender === "function") shopRender(state);
 }
 };
-gdjs.ShopSzeneCode.userFunc0xf5c6e8 = function GDJSInlineCode(runtimeScene) {
+gdjs.ShopSzeneCode.userFunc0xf7da78 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-048: Zentrales, rein lesendes Ressourcen-HUD aus bestätigten Serverantworten.
 const resourceHudGame = runtimeScene.getGame();
@@ -1235,7 +1235,7 @@ gdjs.ShopSzeneCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.ShopSzeneCode.userFunc0x1036ce8(runtimeScene);
+gdjs.ShopSzeneCode.userFunc0xf689b0(runtimeScene);
 
 }
 
@@ -1243,7 +1243,7 @@ gdjs.ShopSzeneCode.userFunc0x1036ce8(runtimeScene);
 {
 
 
-gdjs.ShopSzeneCode.userFunc0x10e2820(runtimeScene);
+gdjs.ShopSzeneCode.userFunc0xf87ea0(runtimeScene);
 
 }
 
@@ -1251,7 +1251,7 @@ gdjs.ShopSzeneCode.userFunc0x10e2820(runtimeScene);
 {
 
 
-gdjs.ShopSzeneCode.userFunc0x10da698(runtimeScene);
+gdjs.ShopSzeneCode.userFunc0x103d908(runtimeScene);
 
 }
 
@@ -1259,7 +1259,7 @@ gdjs.ShopSzeneCode.userFunc0x10da698(runtimeScene);
 {
 
 
-gdjs.ShopSzeneCode.userFunc0xf8a140(runtimeScene);
+gdjs.ShopSzeneCode.userFunc0xf6a5b8(runtimeScene);
 
 }
 
@@ -1267,7 +1267,7 @@ gdjs.ShopSzeneCode.userFunc0xf8a140(runtimeScene);
 {
 
 
-gdjs.ShopSzeneCode.userFunc0xf797e0(runtimeScene);
+gdjs.ShopSzeneCode.userFunc0xf5f900(runtimeScene);
 
 }
 
@@ -1371,7 +1371,7 @@ if (isConditionTrue_0) {
 {
 
 
-gdjs.ShopSzeneCode.userFunc0x1037320(runtimeScene);
+gdjs.ShopSzeneCode.userFunc0xf818a8(runtimeScene);
 
 }
 
@@ -1427,7 +1427,7 @@ if (isConditionTrue_0) {
 {
 
 
-gdjs.ShopSzeneCode.userFunc0x1036b00(runtimeScene);
+gdjs.ShopSzeneCode.userFunc0x1037e48(runtimeScene);
 
 }
 
@@ -1435,7 +1435,7 @@ gdjs.ShopSzeneCode.userFunc0x1036b00(runtimeScene);
 {
 
 
-gdjs.ShopSzeneCode.userFunc0xf5c6e8(runtimeScene);
+gdjs.ShopSzeneCode.userFunc0xf7da78(runtimeScene);
 
 }
 
