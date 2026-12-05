@@ -141,7 +141,7 @@ gdjs.MainMenuCode.GDResourceHudLockpicksTextObjects1= [];
 gdjs.MainMenuCode.GDResourceHudLockpicksTextObjects2= [];
 
 
-gdjs.MainMenuCode.userFunc0x102efb0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xbd8958 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-051/L&L-059: Zentrale, fail-closed Backendumgebung und letzte Lösung.
 const backendGame = runtimeScene.getGame();
@@ -537,7 +537,7 @@ for (const badge of runtimeScene.getObjects("StagingBadge")) {
 }
 // Unmarked environments retain their existing independent runtime.
 };
-gdjs.MainMenuCode.userFunc0xf623f0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xb0caa8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Demo update notice: separate local preference, no game-state mutation.
 const game = runtimeScene.getGame();
@@ -625,11 +625,11 @@ const createUpdateNotice = function createUpdateNotice({game, gdjs, updates, sto
     const i = gdjs.callbacksRuntimeSceneUnloading.indexOf(unload);if (i >= 0) gdjs.callbacksRuntimeSceneUnloading.splice(i,1);
   }});
 };
-game.__lockLootUpdateNotice = createUpdateNotice({game,gdjs,updates:[{"id":"demo-20261205-hauptmenue-wasser","date":"2026-12-05","de":["Hauptmenü: Wellen laufen jetzt zur Bucht.","Brandung überarbeitet: durchgehender Übergang ohne versetzte Streifen."],"en":["Main menu: waves now travel towards the cove.","Refined surf: a continuous shoreline without offset strips."]},{"id":"demo-20261204-grafik-v1","date":"2026-12-04","de":["Grafik überarbeitet: Menüs, Kiste und Figuren.","Neu: Dieser Zettel zeigt dir künftig die Änderungen eines Updates."],"en":["Refined artwork for menus, the chest and characters.","New: This note will show you what changed in each update."]},{"id":"demo-20261203-lernhilfen-navigation","date":"2026-12-03","de":["Spickzettel erklären mathematische Begriffe mit einfachen Rechenschritten.","Letzte Lösung: verständlichere Erklärungen zu deinen Hinweisen.","Überschriften und Zurück-Schaltflächen verbessert."],"en":["Cheat sheets explain mathematical terms with simple steps.","Last solution: clearer explanations for your hints.","Improved headings and Back buttons."]}]});
+game.__lockLootUpdateNotice = createUpdateNotice({game,gdjs,updates:[{"id":"demo-20261205-bucht-r7g","date":"2026-12-05","de":["Die Bucht hat neue Fels- und Palmenkulissen.","Weniger Bodenschmuck und eine angepasste Brandung machen den Strand übersichtlicher."],"en":["The cove now has new rocky and palm-lined scenery.","Less ground decoration and adjusted surf give the beach a cleaner look."]},{"id":"demo-20261205-hauptmenue-wasser","date":"2026-12-05","de":["Hauptmenü: Wellen laufen jetzt zur Bucht.","Brandung überarbeitet: durchgehender Übergang ohne versetzte Streifen."],"en":["Main menu: waves now travel towards the cove.","Refined surf: a continuous shoreline without offset strips."]},{"id":"demo-20261204-grafik-v1","date":"2026-12-04","de":["Grafik überarbeitet: Menüs, Kiste und Figuren.","Neu: Dieser Zettel zeigt dir künftig die Änderungen eines Updates."],"en":["Refined artwork for menus, the chest and characters.","New: This note will show you what changed in each update."]},{"id":"demo-20261203-lernhilfen-navigation","date":"2026-12-03","de":["Spickzettel erklären mathematische Begriffe mit einfachen Rechenschritten.","Letzte Lösung: verständlichere Erklärungen zu deinen Hinweisen.","Überschriften und Zurück-Schaltflächen verbessert."],"en":["Cheat sheets explain mathematical terms with simple steps.","Last solution: clearer explanations for your hints.","Improved headings and Back buttons."]}]});
 }
 game.__lockLootUpdateNotice.tick(runtimeScene);
 };
-gdjs.MainMenuCode.userFunc0xf5f900 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xe968d0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Local first-visit help: separate preferences, never resource actions.
 const game = runtimeScene.getGame();
@@ -843,7 +843,7 @@ if (!game.__lockLootHelp) {
 }
 game.__lockLootHelp.tick(runtimeScene);
 };
-gdjs.MainMenuCode.userFunc0xf793f8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xb0f968 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Eine zentrale, lokale und szenenübergreifende Musiksteuerung für alle aktiven Spielerszenen.
 const musicGame = runtimeScene.getGame();
@@ -1070,7 +1070,7 @@ if (!musicGame[musicControllerKey]) {
 }
 musicGame[musicControllerKey].updateForScene(runtimeScene);
 };
-gdjs.MainMenuCode.userFunc0xf6a5b8 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xa7edd8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-061: Das bestehende Hauptmenü bleibt im lokalen und mobilen Hochformat vollständig sichtbar.
 const journalMenuGame = runtimeScene.getGame();
@@ -1162,7 +1162,7 @@ if (typeof document !== "undefined") for (const element of [document.documentEle
   element.style.setProperty("background-color", "#102f36", "important");
 }
 };
-gdjs.MainMenuCode.userFunc0xf7da78 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xa77e90 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Zentrales lokales Lokalisierungssystem; keine Cloud- oder Firebase-Abhängigkeit.
 const localizationGame = runtimeScene.getGame();
@@ -1201,11 +1201,11 @@ if (!localizationGame.__lockLootI18n) {
 const sceneLocalization = localizationGame.__lockLootI18n;
 localizationGame.getVariables().get("localizationLanguage").setString(sceneLocalization.language);
 };
-gdjs.MainMenuCode.userFunc0xf8cdf0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0x1120e38 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Initialisierung und Laufzeitaktualisierung erfolgen zentral über MusicController_Events.
 };
-gdjs.MainMenuCode.userFunc0x1034950 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0x113a770 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-024: Rein visuelle Steuerung des modularen Hauptmenüs.
 // Die bestehende modulare Welt und alle anderen Szenen bleiben unverändert.
@@ -1274,7 +1274,7 @@ for (let index = 0; index < sparkles.length; index += 1) {
 
 
 };
-gdjs.MainMenuCode.userFunc0x1037e48 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xe09de8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-046/L&L-047/L&L-052/L&L-059: Hauptnavigation, persistente Musik, Sprachwahl und serverautoritative letzte Lösung.
 const menuGame = runtimeScene.getGame();
@@ -1461,7 +1461,7 @@ if (!menuPortraitNoticeVisible && !menuGame.__lockLootHelp?.blocksInput(runtimeS
   } else if (menuState.languagePanelOpen) menuState.languagePanelOpen = false;
 }
 };
-gdjs.MainMenuCode.userFunc0xf68278 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xe0aeb8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-061 MENU-BOOK CORE: exakt derselbe geprüfte Journal-Controller.
 const menuBookCoreGame = runtimeScene.getGame();
@@ -1799,7 +1799,7 @@ module.exports = Object.freeze({URLS, createLocalJournalTransport, createJournal
   menuBookCoreGame.__lockLootJournalCore = module.exports;
 }
 };
-gdjs.MainMenuCode.userFunc0xf66990 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xbd56c0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-061 MENU-BOOK VIEW
 // L&L-061: Kompaktes Hauptmenübuch mit verifiziertem Platz 1.
@@ -2087,12 +2087,12 @@ if (menuBookState.active && menuBookCurrent() && !menuBookPanelOpen &&
   }
 }
 };
-gdjs.MainMenuCode.userFunc0xf87ea0 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xa78540 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const personal = runtimeScene.getGame().__lockLootPersonalRuntime;
 if (personal?.phase === 'ready') { personal.bridge.noWallet(runtimeScene); if (runtimeScene.getName() === 'TrainingScene') personal.bridge.tickTraining(runtimeScene); }
 };
-gdjs.MainMenuCode.userFunc0xf65698 = function GDJSInlineCode(runtimeScene) {
+gdjs.MainMenuCode.userFunc0xa78618 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // MAINMENU_WATER_20261205
 const createMainMenuWater = function createMainMenuWater({PIXI,scene}) {
@@ -2156,7 +2156,7 @@ gdjs.MainMenuCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.MainMenuCode.userFunc0x102efb0(runtimeScene);
+gdjs.MainMenuCode.userFunc0xbd8958(runtimeScene);
 
 }
 
@@ -2164,7 +2164,7 @@ gdjs.MainMenuCode.userFunc0x102efb0(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xf623f0(runtimeScene);
+gdjs.MainMenuCode.userFunc0xb0caa8(runtimeScene);
 
 }
 
@@ -2172,7 +2172,7 @@ gdjs.MainMenuCode.userFunc0xf623f0(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xf5f900(runtimeScene);
+gdjs.MainMenuCode.userFunc0xe968d0(runtimeScene);
 
 }
 
@@ -2180,7 +2180,7 @@ gdjs.MainMenuCode.userFunc0xf5f900(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xf793f8(runtimeScene);
+gdjs.MainMenuCode.userFunc0xb0f968(runtimeScene);
 
 }
 
@@ -2188,7 +2188,7 @@ gdjs.MainMenuCode.userFunc0xf793f8(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xf6a5b8(runtimeScene);
+gdjs.MainMenuCode.userFunc0xa7edd8(runtimeScene);
 
 }
 
@@ -2196,7 +2196,7 @@ gdjs.MainMenuCode.userFunc0xf6a5b8(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xf7da78(runtimeScene);
+gdjs.MainMenuCode.userFunc0xa77e90(runtimeScene);
 
 }
 
@@ -2204,7 +2204,7 @@ gdjs.MainMenuCode.userFunc0xf7da78(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xf8cdf0(runtimeScene);
+gdjs.MainMenuCode.userFunc0x1120e38(runtimeScene);
 
 }
 
@@ -2212,7 +2212,7 @@ gdjs.MainMenuCode.userFunc0xf8cdf0(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0x1034950(runtimeScene);
+gdjs.MainMenuCode.userFunc0x113a770(runtimeScene);
 
 }
 
@@ -2220,7 +2220,7 @@ gdjs.MainMenuCode.userFunc0x1034950(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0x1037e48(runtimeScene);
+gdjs.MainMenuCode.userFunc0xe09de8(runtimeScene);
 
 }
 
@@ -2228,7 +2228,7 @@ gdjs.MainMenuCode.userFunc0x1037e48(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xf68278(runtimeScene);
+gdjs.MainMenuCode.userFunc0xe0aeb8(runtimeScene);
 
 }
 
@@ -2236,7 +2236,7 @@ gdjs.MainMenuCode.userFunc0xf68278(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xf66990(runtimeScene);
+gdjs.MainMenuCode.userFunc0xbd56c0(runtimeScene);
 
 }
 
@@ -2244,7 +2244,7 @@ gdjs.MainMenuCode.userFunc0xf66990(runtimeScene);
 {
 
 
-gdjs.MainMenuCode.userFunc0xf87ea0(runtimeScene);
+gdjs.MainMenuCode.userFunc0xa78540(runtimeScene);
 
 }
 
@@ -2266,7 +2266,7 @@ if (isConditionTrue_0) {
 {
 
 
-gdjs.MainMenuCode.userFunc0xf65698(runtimeScene);
+gdjs.MainMenuCode.userFunc0xa78618(runtimeScene);
 
 }
 

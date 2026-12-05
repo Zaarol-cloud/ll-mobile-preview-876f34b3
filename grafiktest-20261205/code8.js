@@ -51,7 +51,7 @@ gdjs.JournalSceneCode.GDResourceHudCookiesTextObjects1= [];
 gdjs.JournalSceneCode.GDResourceHudLockpicksTextObjects1= [];
 
 
-gdjs.JournalSceneCode.userFunc0xf85b60 = function GDJSInlineCode(runtimeScene) {
+gdjs.JournalSceneCode.userFunc0xa7edd8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-051/L&L-059: Zentrale, fail-closed Backendumgebung und letzte Lösung.
 const backendGame = runtimeScene.getGame();
@@ -447,7 +447,7 @@ for (const badge of runtimeScene.getObjects("StagingBadge")) {
 }
 // Unmarked environments retain their existing independent runtime.
 };
-gdjs.JournalSceneCode.userFunc0xf90bf0 = function GDJSInlineCode(runtimeScene) {
+gdjs.JournalSceneCode.userFunc0xdff850 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Local first-visit help: separate preferences, never resource actions.
 const game = runtimeScene.getGame();
@@ -661,7 +661,7 @@ if (!game.__lockLootHelp) {
 }
 game.__lockLootHelp.tick(runtimeScene);
 };
-gdjs.JournalSceneCode.userFunc0xf689b0 = function GDJSInlineCode(runtimeScene) {
+gdjs.JournalSceneCode.userFunc0xa77e90 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Eine zentrale, lokale und szenenübergreifende Musiksteuerung für alle aktiven Spielerszenen.
 const musicGame = runtimeScene.getGame();
@@ -888,7 +888,7 @@ if (!musicGame[musicControllerKey]) {
 }
 musicGame[musicControllerKey].updateForScene(runtimeScene);
 };
-gdjs.JournalSceneCode.userFunc0x103d908 = function GDJSInlineCode(runtimeScene) {
+gdjs.JournalSceneCode.userFunc0x117b2d0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Zentrales lokales Lokalisierungssystem; keine Cloud- oder Firebase-Abhängigkeit.
 const localizationGame = runtimeScene.getGame();
@@ -927,7 +927,7 @@ if (!localizationGame.__lockLootI18n) {
 const sceneLocalization = localizationGame.__lockLootI18n;
 localizationGame.getVariables().get("localizationLanguage").setString(sceneLocalization.language);
 };
-gdjs.JournalSceneCode.userFunc0xf6a5b8 = function GDJSInlineCode(runtimeScene) {
+gdjs.JournalSceneCode.userFunc0xe980d8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-061: Gemeinsame geprüfte Journal-Controllerquelle.
 const journalCoreGame = runtimeScene.getGame();
@@ -1265,7 +1265,7 @@ module.exports = Object.freeze({URLS, createLocalJournalTransport, createJournal
   journalCoreGame.__lockLootJournalCore = module.exports;
 }
 };
-gdjs.JournalSceneCode.userFunc0xf8aab0 = function GDJSInlineCode(runtimeScene) {
+gdjs.JournalSceneCode.userFunc0xe968d0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-061: Lokales Tagebuch. Der eingebettete Controller prüft alle Serverantworten.
 const journalGame = runtimeScene.getGame();
@@ -1684,7 +1684,7 @@ gdjs.JournalSceneCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.JournalSceneCode.userFunc0xf85b60(runtimeScene);
+gdjs.JournalSceneCode.userFunc0xa7edd8(runtimeScene);
 
 }
 
@@ -1692,7 +1692,7 @@ gdjs.JournalSceneCode.userFunc0xf85b60(runtimeScene);
 {
 
 
-gdjs.JournalSceneCode.userFunc0xf90bf0(runtimeScene);
+gdjs.JournalSceneCode.userFunc0xdff850(runtimeScene);
 
 }
 
@@ -1700,7 +1700,7 @@ gdjs.JournalSceneCode.userFunc0xf90bf0(runtimeScene);
 {
 
 
-gdjs.JournalSceneCode.userFunc0xf689b0(runtimeScene);
+gdjs.JournalSceneCode.userFunc0xa77e90(runtimeScene);
 
 }
 
@@ -1708,7 +1708,7 @@ gdjs.JournalSceneCode.userFunc0xf689b0(runtimeScene);
 {
 
 
-gdjs.JournalSceneCode.userFunc0x103d908(runtimeScene);
+gdjs.JournalSceneCode.userFunc0x117b2d0(runtimeScene);
 
 }
 
@@ -1716,7 +1716,7 @@ gdjs.JournalSceneCode.userFunc0x103d908(runtimeScene);
 {
 
 
-gdjs.JournalSceneCode.userFunc0xf6a5b8(runtimeScene);
+gdjs.JournalSceneCode.userFunc0xe980d8(runtimeScene);
 
 }
 
@@ -1724,7 +1724,7 @@ gdjs.JournalSceneCode.userFunc0xf6a5b8(runtimeScene);
 {
 
 
-gdjs.JournalSceneCode.userFunc0xf8aab0(runtimeScene);
+gdjs.JournalSceneCode.userFunc0xe968d0(runtimeScene);
 
 }
 

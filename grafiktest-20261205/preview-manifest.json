@@ -1,8 +1,8 @@
 {
   "source_repository": "Zaarol-cloud/lock-and-loot",
   "pr_number": 0,
-  "source_commit": "806de812d0084f1989cf44f30d80f6f6fb393d0c",
-  "built_at": "2026-12-05T07:46:47.003Z",
+  "source_commit": "5bde5b8e303695f5fdd4c43e4a5056b98e2f8847",
+  "built_at": "2026-12-05T11:20:18.829Z",
   "gdevelop_version": "5.6.288.44238",
   "mobile_layout": {
     "strategy": "contain",
@@ -20,7 +20,7 @@
     "profile": "GRAPHICS_TEST_20261205",
     "isolatedStorage": true,
     "showcaseWithoutBooking": true,
-    "assembly_sha256": "8de72ce94865ad9e682ae440bb6a7bea167bade303ac4fc11e8c742aab2445f7",
-    "source_project_sha256": "d32088481a004b4e5e8dffeebaba2c222ceb0a3acb7177e25316a2e60d3b16e5"
+    "assembly_sha256": "da0e4263398b2c941033d2444dd3745e44165a01877eaefe7383beb6383f4761",
+    "source_project_sha256": "785554ee8b3afee4fd64d31d9100724122caf000d3c0177e231ddbde18265f2a"
   }
 }

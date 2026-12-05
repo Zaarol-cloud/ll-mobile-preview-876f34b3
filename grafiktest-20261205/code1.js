@@ -101,7 +101,7 @@ gdjs.PersonalSelectionSceneCode.GDResourceHudCookiesTextObjects1= [];
 gdjs.PersonalSelectionSceneCode.GDResourceHudLockpicksTextObjects1= [];
 
 
-gdjs.PersonalSelectionSceneCode.userFunc0x102efb0 = function GDJSInlineCode(runtimeScene) {
+gdjs.PersonalSelectionSceneCode.userFunc0xb0caa8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-060: Lokale Desktop- und Dateivorschau bleibt durchgehend proportional im 720x1280-Handyformat.
 const trainingPortraitGame = runtimeScene.getGame();
@@ -154,7 +154,7 @@ if (selectionBack) { selectionBack.setPosition(604, 1156); selectionBack.setSize
 // Only the shared round help entry is interactive; selection has no language toggle.
 for (const name of ["PersonalBack", "PersonalLanguage"]) runtimeScene.getObjects(name)[0]?.hide(true);
 };
-gdjs.PersonalSelectionSceneCode.userFunc0xf6a5b8 = function GDJSInlineCode(runtimeScene) {
+gdjs.PersonalSelectionSceneCode.userFunc0x117b2d0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // Local first-visit help: separate preferences, never resource actions.
 const game = runtimeScene.getGame();
@@ -368,7 +368,7 @@ if (!game.__lockLootHelp) {
 }
 game.__lockLootHelp.tick(runtimeScene);
 };
-gdjs.PersonalSelectionSceneCode.userFunc0xf7da78 = function GDJSInlineCode(runtimeScene) {
+gdjs.PersonalSelectionSceneCode.userFunc0xe968d0 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-051/L&L-059: Zentrale, fail-closed Backendumgebung und letzte Lösung.
 const backendGame = runtimeScene.getGame();
@@ -764,7 +764,7 @@ for (const badge of runtimeScene.getObjects("StagingBadge")) {
 }
 // Unmarked environments retain their existing independent runtime.
 };
-gdjs.PersonalSelectionSceneCode.userFunc0xdee518 = function GDJSInlineCode(runtimeScene) {
+gdjs.PersonalSelectionSceneCode.userFunc0xe91e78 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-052: Eine zentrale, lokale und szenenübergreifende Musiksteuerung für alle aktiven Spielerszenen.
 const musicGame = runtimeScene.getGame();
@@ -991,7 +991,7 @@ if (!musicGame[musicControllerKey]) {
 }
 musicGame[musicControllerKey].updateForScene(runtimeScene);
 };
-gdjs.PersonalSelectionSceneCode.userFunc0xf5f900 = function GDJSInlineCode(runtimeScene) {
+gdjs.PersonalSelectionSceneCode.userFunc0xa7edd8 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 // L&L-047: Zentrales lokales Lokalisierungssystem; keine Cloud- oder Firebase-Abhängigkeit.
 const localizationGame = runtimeScene.getGame();
@@ -1030,7 +1030,7 @@ if (!localizationGame.__lockLootI18n) {
 const sceneLocalization = localizationGame.__lockLootI18n;
 localizationGame.getVariables().get("localizationLanguage").setString(sceneLocalization.language);
 };
-gdjs.PersonalSelectionSceneCode.userFunc0xf793f8 = function GDJSInlineCode(runtimeScene) {
+gdjs.PersonalSelectionSceneCode.userFunc0xa77e90 = function GDJSInlineCode(runtimeScene) {
 "use strict";
 const personal = runtimeScene.getGame().__lockLootPersonalRuntime;
 if (personal?.phase === 'ready') personal.bridge.tickSelection(runtimeScene);
@@ -1041,7 +1041,7 @@ gdjs.PersonalSelectionSceneCode.eventsList0 = function(runtimeScene) {
 {
 
 
-gdjs.PersonalSelectionSceneCode.userFunc0x102efb0(runtimeScene);
+gdjs.PersonalSelectionSceneCode.userFunc0xb0caa8(runtimeScene);
 
 }
 
@@ -1049,7 +1049,7 @@ gdjs.PersonalSelectionSceneCode.userFunc0x102efb0(runtimeScene);
 {
 
 
-gdjs.PersonalSelectionSceneCode.userFunc0xf6a5b8(runtimeScene);
+gdjs.PersonalSelectionSceneCode.userFunc0x117b2d0(runtimeScene);
 
 }
 
@@ -1057,7 +1057,7 @@ gdjs.PersonalSelectionSceneCode.userFunc0xf6a5b8(runtimeScene);
 {
 
 
-gdjs.PersonalSelectionSceneCode.userFunc0xf7da78(runtimeScene);
+gdjs.PersonalSelectionSceneCode.userFunc0xe968d0(runtimeScene);
 
 }
 
@@ -1065,7 +1065,7 @@ gdjs.PersonalSelectionSceneCode.userFunc0xf7da78(runtimeScene);
 {
 
 
-gdjs.PersonalSelectionSceneCode.userFunc0xdee518(runtimeScene);
+gdjs.PersonalSelectionSceneCode.userFunc0xe91e78(runtimeScene);
 
 }
 
@@ -1073,7 +1073,7 @@ gdjs.PersonalSelectionSceneCode.userFunc0xdee518(runtimeScene);
 {
 
 
-gdjs.PersonalSelectionSceneCode.userFunc0xf5f900(runtimeScene);
+gdjs.PersonalSelectionSceneCode.userFunc0xa7edd8(runtimeScene);
 
 }
 
@@ -1081,7 +1081,7 @@ gdjs.PersonalSelectionSceneCode.userFunc0xf5f900(runtimeScene);
 {
 
 
-gdjs.PersonalSelectionSceneCode.userFunc0xf793f8(runtimeScene);
+gdjs.PersonalSelectionSceneCode.userFunc0xa77e90(runtimeScene);
 
 }
 
